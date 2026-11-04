@@ -1,13 +1,6 @@
-import {
-ChangeDetectorRef,
-Component,
-OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
-import {
-ActivatedRoute,
-Router
-} from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { HttpClient } from '@angular/common/http';
 
@@ -18,1044 +11,569 @@ import { FilesService } from '../services/files';
 import { Categorie } from '../models/categorie';
 
 @Component({
-selector: 'app-produit-detail',
-standalone: false,
-templateUrl: './produit-detail.html',
-styleUrls: ['./produit-detail.css']
+  selector: 'app-produit-detail',
+  standalone: false,
+  templateUrl: './produit-detail.html',
+  styleUrls: ['./produit-detail.css'],
 })
 export class ProduitDetail implements OnInit {
+  private apiUrl = 'https://api.commecheznous.fr/api/v1';
 
-private apiUrl =
-'https://api.commecheznous.fr/api/v1';
+  produit: any = null;
 
-produit: any = null;
+  produitActuel: any = null;
 
-produitActuel: any = null;
+  variantes: any[] = [];
 
-variantes: any[] = [];
+  images: any[] = [];
 
-images: any[] = [];
+  categories: Categorie[] = [];
 
-categories: Categorie[] = [];
+  chargement = false;
 
-chargement = false;
+  chargementImages = false;
 
-chargementImages = false;
+  chargementCategories = false;
 
-chargementCategories = false;
+  erreur = '';
 
-erreur = '';
+  erreurImages = '';
 
-erreurImages = '';
+  erreurCategories = '';
 
-erreurCategories = '';
+  produitId!: string;
 
-produitId!: string;
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private produitsService: ProduitsService,
+    private categoriesService: CategoriesService,
+    private filesService: FilesService,
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
-constructor(
-private route: ActivatedRoute,
-private router: Router,
-private produitsService: ProduitsService,
-private categoriesService: CategoriesService,
-private filesService: FilesService,
-private http: HttpClient,
-private cdr: ChangeDetectorRef
-) {}
+  ngOnInit(): void {
+    this.produitId = this.route.snapshot.paramMap.get('id') || '';
 
-ngOnInit(): void {
+    if (!this.produitId) {
+      this.erreur = 'Identifiant du produit introuvable.';
 
-this.produitId =
-  this.route.snapshot.paramMap.get('id') || '';
+      this.cdr.detectChanges();
 
-if (!this.produitId) {
+      return;
+    }
 
-  this.erreur =
-    'Identifiant du produit introuvable.';
+    this.chargerCategories();
 
-  this.cdr.detectChanges();
+    this.chargerProduit();
+  }
 
-  return;
-}
+  chargerCategories(): void {
+    this.chargementCategories = true;
 
-this.chargerCategories();
+    this.erreurCategories = '';
 
-this.chargerProduit();
+    this.categoriesService.getCategories(1, 100, '', true).subscribe({
+      next: (response: any) => {
+        console.log('Réponse catégories détail produit :', response);
 
-}
+        const data = response?.data;
 
-chargerCategories(): void {
+        let liste: Categorie[] = [];
 
-this.chargementCategories = true;
+        if (Array.isArray(data)) {
+          liste = data;
+        } else if (Array.isArray(data?.items)) {
+          liste = data.items;
+        } else if (Array.isArray(data?.categories)) {
+          liste = data.categories;
+        } else if (Array.isArray(data?.data)) {
+          liste = data.data;
+        } else if (Array.isArray(response?.items)) {
+          liste = response.items;
+        } else if (Array.isArray(response?.categories)) {
+          liste = response.categories;
+        }
 
-this.erreurCategories = '';
+        this.categories = liste;
 
-this.categoriesService
-  .getCategories(
-    1,
-    100,
-    '',
-    true
-  )
-  .subscribe({
+        console.log('Catégories chargées :', this.categories);
 
-    next: (
-      response: any
-    ) => {
+        console.log('Nombre de catégories :', this.categories.length);
 
-      console.log(
-        'Réponse catégories détail produit :',
-        response
-      );
-
-      const data =
-        response?.data;
-
-      let liste: Categorie[] = [];
-
-      if (
-        Array.isArray(data)
-      ) {
-
-        liste =
-          data;
-
-      } else if (
-        Array.isArray(
-          data?.items
-        )
-      ) {
-
-        liste =
-          data.items;
-
-      } else if (
-        Array.isArray(
-          data?.categories
-        )
-      ) {
-
-        liste =
-          data.categories;
-
-      } else if (
-        Array.isArray(
-          data?.data
-        )
-      ) {
-
-        liste =
-          data.data;
-
-      } else if (
-        Array.isArray(
-          response?.items
-        )
-      ) {
-
-        liste =
-          response.items;
-
-      } else if (
-        Array.isArray(
-          response?.categories
-        )
-      ) {
-
-        liste =
-          response.categories;
-      }
-
-      this.categories =
-        liste;
-
-      console.log(
-        'Catégories chargées :',
-        this.categories
-      );
-
-      console.log(
-        'Nombre de catégories :',
-        this.categories.length
-      );
-
-      this.categories.forEach(
-        (
-          categorie: Categorie
-        ) => {
-
+        this.categories.forEach((categorie: Categorie) => {
           console.log(
             'CATÉGORIE :',
             categorie.name,
             '| ID :',
             categorie.id,
             '| parentId :',
-            categorie.parentId
+            categorie.parentId,
           );
+        });
 
+        this.chargementCategories = false;
+
+        this.cdr.detectChanges();
+      },
+
+      error: (error: any) => {
+        console.error('Erreur chargement catégories détail :', error);
+
+        this.categories = [];
+
+        this.chargementCategories = false;
+
+        this.erreurCategories =
+          error?.error?.message || error?.message || 'Impossible de charger les catégories.';
+
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  chargerProduit(): void {
+    this.chargement = true;
+
+    this.erreur = '';
+
+    this.produit = null;
+
+    this.produitActuel = null;
+
+    this.variantes = [];
+
+    this.images = [];
+
+    this.erreurImages = '';
+
+    this.cdr.detectChanges();
+
+    this.produitsService.getProduit(this.produitId).subscribe({
+      next: (response: any) => {
+        console.log('Réponse produit détail :', response);
+
+        if (response?.success === false) {
+          this.erreur = response?.message || 'Impossible de charger le produit.';
+
+          this.chargement = false;
+
+          this.cdr.detectChanges();
+
+          return;
         }
-      );
 
-      this.chargementCategories =
-        false;
+        const produitData =
+          response?.data?.product ||
+          response?.data?.produit ||
+          response?.data ||
+          response?.product ||
+          response?.produit ||
+          null;
 
-      this.cdr.detectChanges();
+        if (!produitData) {
+          this.erreur = 'Produit introuvable.';
 
-    },
+          this.chargement = false;
 
-    error: (
-      error: any
-    ) => {
+          this.cdr.detectChanges();
 
-      console.error(
-        'Erreur chargement catégories détail :',
-        error
-      );
+          return;
+        }
 
-      this.categories = [];
+        this.produit = produitData;
 
-      this.chargementCategories =
-        false;
+        this.produitActuel = produitData;
 
-      this.erreurCategories =
-        error?.error?.message ||
-        error?.message ||
-        'Impossible de charger les catégories.';
+        console.log('PRODUIT ACTUEL :', this.produitActuel);
 
-      this.cdr.detectChanges();
-    }
+        console.log('CATEGORY ID PRODUIT :', this.produitActuel?.categoryId);
 
-  });
-
-}
-
-chargerProduit(): void {
-
-this.chargement = true;
-
-this.erreur = '';
-
-this.produit = null;
-
-this.produitActuel = null;
-
-this.variantes = [];
-
-this.images = [];
-
-this.erreurImages = '';
-
-this.cdr.detectChanges();
-
-this.produitsService
-  .getProduit(
-    this.produitId
-  )
-  .subscribe({
-
-    next: (
-      response: any
-    ) => {
-
-      console.log(
-        'Réponse produit détail :',
-        response
-      );
-
-      if (
-        response?.success === false
-      ) {
-
-        this.erreur =
-          response?.message ||
-          'Impossible de charger le produit.';
-
-        this.chargement =
-          false;
-
-        this.cdr.detectChanges();
-
-        return;
-      }
-
-      const produitData =
-
-        response?.data?.product ||
-
-        response?.data?.produit ||
-
-        response?.data ||
-
-        response?.product ||
-
-        response?.produit ||
-
-        null;
-
-      if (!produitData) {
-
-        this.erreur =
-          'Produit introuvable.';
-
-        this.chargement =
-          false;
-
-        this.cdr.detectChanges();
-
-        return;
-      }
-
-      this.produit =
-        produitData;
-
-      this.produitActuel =
-        produitData;
-
-      console.log(
-        'PRODUIT ACTUEL :',
-        this.produitActuel
-      );
-
-      console.log(
-        'CATEGORY ID PRODUIT :',
-        this.produitActuel?.categoryId
-      );
-
-      this.variantes =
-
-        Array.isArray(
-          produitData.variants
-        )
-
+        this.variantes = Array.isArray(produitData.variants)
           ? produitData.variants
-
-          : Array.isArray(
-              produitData.variante
-            )
-
+          : Array.isArray(produitData.variante)
             ? produitData.variante
-
-            : Array.isArray(
-                produitData.variantes
-              )
-
+            : Array.isArray(produitData.variantes)
               ? produitData.variantes
-
               : [];
 
-      const imagesProduit =
+        const imagesProduit =
+          produitData.images || produitData.productImages || produitData.imagesProduit || [];
 
-        produitData.images ||
+        this.chargement = false;
 
-        produitData.productImages ||
+        if (Array.isArray(imagesProduit) && imagesProduit.length > 0) {
+          this.construireImages(imagesProduit);
+        }
 
-        produitData.imagesProduit ||
+        this.cdr.detectChanges();
 
-        [];
+        if (!Array.isArray(imagesProduit) || imagesProduit.length === 0) {
+          this.chargerImagesProduit(this.produitId);
+        }
+      },
 
-      this.chargement =
-        false;
+      error: (error: any) => {
+        console.error('Erreur chargement produit :', error);
 
-      if (
-        Array.isArray(
-          imagesProduit
-        ) &&
-        imagesProduit.length > 0
-      ) {
+        this.erreur =
+          error?.error?.message ||
+          error?.message ||
+          'Une erreur est survenue lors du chargement du produit.';
 
-        this.construireImages(
-          imagesProduit
-        );
-      }
+        this.chargement = false;
 
-      this.cdr.detectChanges();
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
-      if (
-        !Array.isArray(
-          imagesProduit
-        ) ||
-        imagesProduit.length === 0
-      ) {
+  chargerImagesProduit(productId: string): void {
+    this.chargementImages = true;
 
-        this.chargerImagesProduit(
-          this.produitId
-        );
-      }
+    this.erreurImages = '';
 
-    },
+    this.cdr.detectChanges();
 
-    error: (
-      error: any
-    ) => {
+    this.http
+      .get<any>(`${this.apiUrl}/admin/products/${productId}/images`, {
+        withCredentials: true,
+      })
+      .subscribe({
+        next: (response: any) => {
+          console.log('Réponse images produit :', response);
 
-      console.error(
-        'Erreur chargement produit :',
-        error
-      );
+          const images =
+            response?.data?.images ||
+            response?.data?.productImages ||
+            response?.data ||
+            response?.images ||
+            response?.productImages ||
+            [];
 
-      this.erreur =
+          if (Array.isArray(images) && images.length > 0) {
+            this.construireImages(images);
+          } else {
+            this.images = [];
+          }
 
-        error?.error?.message ||
+          this.chargementImages = false;
 
-        error?.message ||
+          this.cdr.detectChanges();
+        },
 
-        'Une erreur est survenue lors du chargement du produit.';
+        error: (error: any) => {
+          console.error('Erreur chargement images :', error);
 
-      this.chargement =
-        false;
+          this.images = [];
 
-      this.cdr.detectChanges();
-    }
+          this.erreurImages =
+            error?.error?.message ||
+            error?.message ||
+            'Impossible de charger les images du produit.';
 
-  });
+          this.chargementImages = false;
 
-}
+          this.cdr.detectChanges();
+        },
+      });
+  }
 
-chargerImagesProduit(
-productId: string
-): void {
-
-this.chargementImages = true;
-
-this.erreurImages = '';
-
-this.cdr.detectChanges();
-
-this.http
-  .get<any>(
-    `${this.apiUrl}/admin/products/${productId}/images`,
-    {
-      withCredentials: true
-    }
-  )
-  .subscribe({
-
-    next: (
-      response: any
-    ) => {
-
-      console.log(
-        'Réponse images produit :',
-        response
-      );
-
-      const images =
-
-        response?.data?.images ||
-
-        response?.data?.productImages ||
-
-        response?.data ||
-
-        response?.images ||
-
-        response?.productImages ||
-
-        [];
-
-      if (
-        Array.isArray(images) &&
-        images.length > 0
-      ) {
-
-        this.construireImages(
-          images
-        );
-
-      } else {
-
-        this.images = [];
-      }
-
-      this.chargementImages =
-        false;
-
-      this.cdr.detectChanges();
-    },
-
-    error: (
-      error: any
-    ) => {
-
-      console.error(
-        'Erreur chargement images :',
-        error
-      );
-
+  construireImages(imagesProduit: any[]): void {
+    if (!Array.isArray(imagesProduit)) {
       this.images = [];
 
-      this.erreurImages =
-
-        error?.error?.message ||
-
-        error?.message ||
-
-        'Impossible de charger les images du produit.';
-
-      this.chargementImages =
-        false;
-
-      this.cdr.detectChanges();
+      return;
     }
 
-  });
+    this.images = imagesProduit
 
-}
-
-construireImages(
-imagesProduit: any[]
-): void {
-
-if (
-  !Array.isArray(
-    imagesProduit
-  )
-) {
-
-  this.images = [];
-
-  return;
-}
-
-this.images =
-  imagesProduit
-
-    .map(
-      (
-        image: any
-      ) => {
-
+      .map((image: any) => {
         const fileId =
-
           image?.fileId ||
-
           image?.file?.id ||
-
           image?.file?.fileId ||
-
           image?.fichierId ||
-
           image?.fichier?.id ||
-
           image?.fichier?.fileId ||
-
           null;
 
         let url =
-
           image?.url ||
-
           image?.fileUrl ||
-
           image?.file?.url ||
-
           image?.fichier?.url ||
-
           image?.imageUrl ||
-
           null;
 
         if (url) {
-
           if (
-
-            url.startsWith(
-              'https://api.commecheznous.fr'
-            ) ||
-
-            url.startsWith(
-              'http://127.0.0.1:3000'
-            )
-
+            url.startsWith('https://api.commecheznous.fr') ||
+            url.startsWith('http://127.0.0.1:3000')
           ) {
-
-            url =
-              url.replace(
-                /^http:\/\/(localhost|127\.0\.0\.1):3000/,
-                ''
-              );
+            url = url.replace(/^http:\/\/(localhost|127\.0\.0\.1):3000/, '');
           }
         }
 
-        if (
-          !url &&
-          fileId
-        ) {
-
-          url =
-            `/api/v1/files/${fileId}`;
+        if (!url && fileId) {
+          url = `/api/v1/files/${fileId}`;
         }
 
         return {
-
           ...image,
 
-          id:
-
-            image?.id ||
-
-            image?.imageId ||
-
-            image?.productImageId ||
-
-            null,
+          id: image?.id || image?.imageId || image?.productImageId || null,
 
           fileId,
 
-          url
-
+          url,
         };
+      })
 
-      }
+      .filter((image: any) => !!image.url);
+
+    this.cdr.detectChanges();
+  }
+
+  getImageUrl(image: any): string {
+    if (!image) {
+      return '';
+    }
+
+    if (image.url) {
+      return image.url;
+    }
+
+    const fileId =
+      image.fileId ||
+      image.file?.id ||
+      image.file?.fileId ||
+      image.fichierId ||
+      image.fichier?.id ||
+      image.fichier?.fileId;
+
+    if (fileId) {
+      return `/api/v1/files/${fileId}`;
+    }
+
+    return '';
+  }
+
+  getImagePrincipale(): string {
+    if (this.images && this.images.length > 0) {
+      return this.getImageUrl(this.images[0]);
+    }
+
+    return '';
+  }
+
+  getCategoryId(): string {
+    if (!this.produitActuel) {
+      return '';
+    }
+
+    return String(
+      this.produitActuel.categoryId ||
+        this.produitActuel.categorieId ||
+        this.produitActuel.category?.id ||
+        this.produitActuel.categorie?.id ||
+        '',
     )
+      .trim()
+      .toLowerCase();
+  }
 
-    .filter(
-      (
-        image: any
-      ) =>
-        !!image.url
-    );
+  getCategorieProduit(): Categorie | null {
+    const categoryId = this.getCategoryId();
 
-this.cdr.detectChanges();
+    if (!categoryId) {
+      return null;
+    }
 
-}
-
-getImageUrl(
-image: any
-): string {
-
-if (!image) {
-
-  return '';
-}
-
-if (
-  image.url
-) {
-
-  return image.url;
-}
-
-const fileId =
-
-  image.fileId ||
-
-  image.file?.id ||
-
-  image.file?.fileId ||
-
-  image.fichierId ||
-
-  image.fichier?.id ||
-
-  image.fichier?.fileId;
-
-if (fileId) {
-
-  return `/api/v1/files/${fileId}`;
-}
-
-return '';
-
-}
-
-getImagePrincipale(): string {
-
-if (
-  this.images &&
-  this.images.length > 0
-) {
-
-  return this.getImageUrl(
-    this.images[0]
-  );
-}
-
-return '';
-
-}
-
-getCategoryId(): string {
-
-if (
-  !this.produitActuel
-) {
-
-  return '';
-}
-
-return String(
-
-  this.produitActuel.categoryId ||
-
-  this.produitActuel.categorieId ||
-
-  this.produitActuel.category?.id ||
-
-  this.produitActuel.categorie?.id ||
-
-  ''
-
-)
-  .trim()
-  .toLowerCase();
-
-}
-
-getCategorieProduit(): Categorie | null {
-
-const categoryId =
-  this.getCategoryId();
-
-if (!categoryId) {
-
-  return null;
-}
-
-const categorie =
-  this.categories.find(
-    (
-      item: Categorie
-    ) => {
-
+    const categorie = this.categories.find((item: Categorie) => {
       return (
-        String(
-          item?.id ?? ''
-        )
+        String(item?.id ?? '')
           .trim()
-          .toLowerCase() ===
-        categoryId
+          .toLowerCase() === categoryId
       );
+    });
 
+    return categorie || null;
+  }
+
+  getNomCategorie(): string {
+    const categorie = this.getCategorieProduit();
+
+    if (categorie?.name) {
+      return categorie.name;
     }
-  );
 
-return categorie || null;
+    if (this.produitActuel?.category?.name) {
+      return this.produitActuel.category.name;
+    }
 
-}
+    if (this.produitActuel?.categorie?.name) {
+      return this.produitActuel.categorie.name;
+    }
 
-getNomCategorie(): string {
+    if (this.produitActuel?.categoryName) {
+      return this.produitActuel.categoryName;
+    }
 
-const categorie =
-  this.getCategorieProduit();
+    return 'Non renseignée';
+  }
 
-if (
-  categorie?.name
-) {
+  getSousCategorie(): Categorie | null {
+    const categorie = this.getCategorieProduit();
 
-  return categorie.name;
-}
+    if (!categorie) {
+      return null;
+    }
 
-if (
-  this.produitActuel?.category?.name
-) {
+    if (categorie.parentId) {
+      return categorie;
+    }
 
-  return this.produitActuel.category.name;
-}
+    return null;
+  }
 
-if (
-  this.produitActuel?.categorie?.name
-) {
+  getNomSousCategorie(): string {
+    const categorie = this.getSousCategorie();
 
-  return this.produitActuel.categorie.name;
-}
+    if (categorie?.name) {
+      return categorie.name;
+    }
 
-if (
-  this.produitActuel?.categoryName
-) {
+    return 'Non renseignée';
+  }
 
-  return this.produitActuel.categoryName;
-}
+  getCategoriePrincipale(): Categorie | null {
+    const categorie = this.getCategorieProduit();
 
-return 'Non renseignée';
+    if (!categorie) {
+      return null;
+    }
 
-}
+    if (!categorie.parentId) {
+      return categorie;
+    }
 
-getSousCategorie(): Categorie | null {
-
-const categorie =
-  this.getCategorieProduit();
-
-if (!categorie) {
-
-  return null;
-}
-
-if (
-  categorie.parentId
-) {
-
-  return categorie;
-}
-
-return null;
-
-}
-
-getNomSousCategorie(): string {
-
-const categorie =
-  this.getSousCategorie();
-
-if (
-  categorie?.name
-) {
-
-  return categorie.name;
-}
-
-return 'Non renseignée';
-
-}
-
-getCategoriePrincipale(): Categorie | null {
-
-const categorie =
-  this.getCategorieProduit();
-
-if (!categorie) {
-
-  return null;
-}
-
-if (
-  !categorie.parentId
-) {
-
-  return categorie;
-}
-
-const categoriePrincipale =
-  this.categories.find(
-    (
-      item: Categorie
-    ) => {
-
+    const categoriePrincipale = this.categories.find((item: Categorie) => {
       return (
-        String(
-          item?.id ?? ''
-        )
+        String(item?.id ?? '')
           .trim()
-          .toLowerCase() ===
-        String(
-          categorie.parentId
-        )
-          .trim()
-          .toLowerCase()
+          .toLowerCase() === String(categorie.parentId).trim().toLowerCase()
       );
+    });
 
-    }
-  );
+    return categoriePrincipale || null;
+  }
 
-return categoriePrincipale || null;
+  getNomCategoriePrincipale(): string {
+    const categoriePrincipale = this.getCategoriePrincipale();
 
-}
-
-getNomCategoriePrincipale(): string {
-
-const categoriePrincipale =
-  this.getCategoriePrincipale();
-
-if (
-  categoriePrincipale?.name
-) {
-
-  return categoriePrincipale.name;
-}
-
-return 'Non renseignée';
-
-}
-
-getCategorieEtSousCategorie(): string {
-
-const categorie =
-  this.getCategorieProduit();
-
-if (!categorie) {
-
-  return 'Non renseignée';
-}
-
-if (
-  !categorie.parentId
-) {
-
-  return categorie.name;
-}
-
-const categoriePrincipale =
-  this.getCategoriePrincipale();
-
-if (
-  categoriePrincipale?.name
-) {
-
-  return (
-    categoriePrincipale.name +
-    ' / ' +
-    categorie.name
-  );
-}
-
-return categorie.name;
-
-}
-
-getStatutProduit(): string {
-
-if (
-  !this.produitActuel
-) {
-
-  return 'Non défini';
-}
-
-if (
-
-  this.produitActuel.isArchived === true ||
-
-  this.produitActuel.archived === true
-
-) {
-
-  return 'Archivé';
-}
-
-if (
-  this.produitActuel.status
-) {
-
-  return this.produitActuel.status;
-}
-
-if (
-  this.produitActuel.statut
-) {
-
-  return this.produitActuel.statut;
-}
-
-return 'Actif';
-
-}
-
-estArchive(): boolean {
-
-if (
-  !this.produitActuel
-) {
-
-  return false;
-}
-
-return (
-
-  this.produitActuel.isArchived === true ||
-
-  this.produitActuel.archived === true
-
-);
-
-}
-
-retournerProduits(): void {
-
-this.router.navigate([
-  '/admin/produits'
-]);
-
-}
-
-modifierProduit(): void {
-
-if (
-  !this.produitId
-) {
-
-  return;
-}
-
-this.router.navigate([
-  '/admin/produits/modifier',
-  this.produitId
-]);
-
-}
-
-supprimerProduit(): void {
-
-if (
-  !this.produitId
-) {
-
-  return;
-}
-
-const confirmation =
-  confirm(
-    'Êtes-vous sûr de vouloir supprimer ce produit ?'
-  );
-
-if (!confirmation) {
-
-  return;
-}
-
-this.produitsService
-  .deleteProduit(
-    this.produitId
-  )
-  .subscribe({
-
-    next: (
-      response: any
-    ) => {
-
-      console.log(
-        'Produit supprimé :',
-        response
-      );
-
-      this.router.navigate([
-        '/admin/produits'
-      ]);
-    },
-
-    error: (
-      error: any
-    ) => {
-
-      console.error(
-        'Erreur suppression produit :',
-        error
-      );
-
-      this.erreur =
-
-        error?.error?.message ||
-
-        error?.message ||
-
-        'Impossible de supprimer le produit.';
-
-      this.cdr.detectChanges();
+    if (categoriePrincipale?.name) {
+      return categoriePrincipale.name;
     }
 
-  });
+    return 'Non renseignée';
+  }
 
-}
+  getCategorieEtSousCategorie(): string {
+    const categorie = this.getCategorieProduit();
 
-recharger(): void {
+    if (!categorie) {
+      return 'Non renseignée';
+    }
 
-if (
-  this.produitId
-) {
+    if (!categorie.parentId) {
+      return categorie.name;
+    }
 
-  this.chargerCategories();
+    const categoriePrincipale = this.getCategoriePrincipale();
 
-  this.chargerProduit();
-}
+    if (categoriePrincipale?.name) {
+      return categoriePrincipale.name + ' / ' + categorie.name;
+    }
 
-}
+    return categorie.name;
+  }
 
+  getStatutProduit(): string {
+    if (!this.produitActuel) {
+      return 'Non défini';
+    }
+
+    if (this.produitActuel.isArchived === true || this.produitActuel.archived === true) {
+      return 'Archivé';
+    }
+
+    if (this.produitActuel.status) {
+      return this.produitActuel.status;
+    }
+
+    if (this.produitActuel.statut) {
+      return this.produitActuel.statut;
+    }
+
+    return 'Actif';
+  }
+
+  estArchive(): boolean {
+    if (!this.produitActuel) {
+      return false;
+    }
+
+    return this.produitActuel.isArchived === true || this.produitActuel.archived === true;
+  }
+
+  retournerProduits(): void {
+    this.router.navigate(['/admin/produits']);
+  }
+
+  modifierProduit(): void {
+    if (!this.produitId) {
+      return;
+    }
+
+    this.router.navigate(['/admin/produits/modifier', this.produitId]);
+  }
+
+  supprimerProduit(): void {
+    if (!this.produitId) {
+      return;
+    }
+
+    const confirmation = confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');
+
+    if (!confirmation) {
+      return;
+    }
+
+    this.produitsService.deleteProduit(this.produitId).subscribe({
+      next: (response: any) => {
+        console.log('Produit supprimé :', response);
+
+        this.router.navigate(['/admin/produits']);
+      },
+
+      error: (error: any) => {
+        console.error('Erreur suppression produit :', error);
+
+        this.erreur =
+          error?.error?.message || error?.message || 'Impossible de supprimer le produit.';
+
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  recharger(): void {
+    if (this.produitId) {
+      this.chargerCategories();
+
+      this.chargerProduit();
+    }
+  }
 }

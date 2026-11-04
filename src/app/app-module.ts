@@ -7,9 +7,7 @@ import { App } from './app';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './interceptors/auth-interceptor';
 import { ListCategorieProduit } from './list-categorie-produit/list-categorie-produit';
-import { CreateProduit } from './create-produit/create-produit';
 import { UpdateProduit } from './update-produit/update-produit';
-import { DetailProduit } from './detail-produit/detail-produit';
 import { Sidebar } from './sidebar/sidebar';
 import { Home } from './home/home';
 import { Login } from './login/login';
@@ -89,16 +87,14 @@ import { AdminAuditMak } from './admin-audit-mak/admin-audit-mak';
 import { AdminNotifications } from './admin-notifications/admin-notifications';
 import { AdminDashboardGeneral } from './admin-dashboard-general/admin-dashboard-general';
 
-import {
-  ClientProduitFiltresCouleurComponent
-} from './client-produit-filtres-couleur/client-produit-filtres-couleur';
+import { ClientProduitFiltresCouleurComponent } from './client-produit-filtres-couleur/client-produit-filtres-couleur';
+import { apiUrlInterceptor } from './interceptors/api-url.interceptor';
+import { ApiUrlPipe } from './pipes/api-url.pipe';
 @NgModule({
   declarations: [
     App,
     ListCategorieProduit,
-    CreateProduit,
     UpdateProduit,
-    DetailProduit,
     Sidebar,
     Home,
 
@@ -176,6 +172,8 @@ import {
     AdminNotifications,
     AdminDashboardGeneral,
     ClientProduitFiltresCouleurComponent,
+
+    ApiUrlPipe,
   ],
   imports: [
     BrowserModule,
@@ -189,7 +187,7 @@ import {
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, apiUrlInterceptor])),
   ],
   bootstrap: [App],
 })

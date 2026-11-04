@@ -6,7 +6,7 @@ import {
   OnChanges,
   OnDestroy,
   SimpleChanges,
-  ChangeDetectorRef
+  ChangeDetectorRef,
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -17,10 +17,9 @@ import { ClientPanier } from '../services/client-panier';
   selector: 'app-client-panier-tiroir',
   standalone: false,
   templateUrl: './client-panier-tiroir.html',
-  styleUrl: './client-panier-tiroir.css'
+  styleUrl: './client-panier-tiroir.css',
 })
 export class ClientPanierTiroir implements OnChanges, OnDestroy {
-
   @Input() ouvert = false;
 
   @Output() fermeture = new EventEmitter<void>();
@@ -33,20 +32,15 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   erreur = '';
   messageSucces = '';
 
-  private readonly imageParDefaut =
-    'assets/images/produit-defaut.png';
+  private readonly imageParDefaut = 'assets/images/produit-defaut.png';
 
-  private readonly timersQuantite =
-    new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly timersQuantite = new Map<string, ReturnType<typeof setTimeout>>();
 
-  private readonly quantitesEnAttente =
-    new Map<string, number>();
+  private readonly quantitesEnAttente = new Map<string, number>();
 
-  private readonly quantitesConfirmees =
-    new Map<string, number>();
+  private readonly quantitesConfirmees = new Map<string, number>();
 
-  private readonly sauvegardesEnCours =
-    new Set<string>();
+  private readonly sauvegardesEnCours = new Set<string>();
 
   private readonly abonnements = new Subscription();
 
@@ -55,7 +49,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   constructor(
     private panierService: ClientPanier,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
   ) {}
 
   // ==========================================
@@ -69,10 +63,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   }
 
   get miseAJourQuantiteEnCours(): boolean {
-    return (
-      this.timersQuantite.size > 0 ||
-      this.sauvegardesEnCours.size > 0
-    );
+    return this.timersQuantite.size > 0 || this.sauvegardesEnCours.size > 0;
   }
 
   // ==========================================
@@ -80,10 +71,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // ==========================================
 
   ngOnChanges(changements: SimpleChanges): void {
-    if (
-      changements['ouvert'] &&
-      changements['ouvert'].currentValue === true
-    ) {
+    if (changements['ouvert'] && changements['ouvert'].currentValue === true) {
       this.chargerPanier();
     }
 
@@ -93,7 +81,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.detruit = true;
 
-    this.timersQuantite.forEach(timer => {
+    this.timersQuantite.forEach((timer) => {
       clearTimeout(timer);
     });
 
@@ -128,15 +116,12 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
 
     this.fermerTiroir();
 
-    this.router.navigate(['/client/passer-commande']).then(
-      succes => {
-        if (!succes) {
-          this.erreur =
-            'Impossible d’ouvrir le formulaire de commande.';
-          this.actualiserVue();
-        }
+    this.router.navigate(['/client/passer-commande']).then((succes) => {
+      if (!succes) {
+        this.erreur = 'Impossible d’ouvrir le formulaire de commande.';
+        this.actualiserVue();
       }
-    );
+    });
   }
 
   // ==========================================
@@ -144,11 +129,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // ==========================================
 
   chargerPanier(): void {
-    if (
-      this.chargement ||
-      this.actionEnCours ||
-      this.miseAJourQuantiteEnCours
-    ) {
+    if (this.chargement || this.actionEnCours || this.miseAJourQuantiteEnCours) {
       return;
     }
 
@@ -182,8 +163,8 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
           this.erreur = this.lireErreur(error);
 
           this.actualiserVue();
-        }
-      })
+        },
+      }),
     );
   }
 
@@ -217,8 +198,8 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
           this.erreur = this.lireErreur(error);
 
           this.actualiserVue();
-        }
-      })
+        },
+      }),
     );
   }
 
@@ -237,21 +218,15 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
           this.erreur = this.lireErreur(error);
 
           this.actualiserVue();
-        }
-      })
+        },
+      }),
     );
   }
 
   private appliquerPanier(reponse: any): boolean {
     const candidats: any[] = [reponse];
 
-    const clesImbriquees = [
-      'data',
-      'cart',
-      'panier',
-      'result',
-      'payload'
-    ];
+    const clesImbriquees = ['data', 'cart', 'panier', 'result', 'payload'];
 
     const clesArticles = [
       'items',
@@ -260,7 +235,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       'cart_items',
       'cartLines',
       'cart_lines',
-      'lines'
+      'lines',
     ];
 
     while (candidats.length > 0) {
@@ -272,10 +247,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
         return true;
       }
 
-      if (
-        !candidat ||
-        typeof candidat !== 'object'
-      ) {
+      if (!candidat || typeof candidat !== 'object') {
         continue;
       }
 
@@ -290,10 +262,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       for (const cle of clesImbriquees) {
         const valeur = candidat[cle];
 
-        if (
-          valeur &&
-          typeof valeur === 'object'
-        ) {
+        if (valeur && typeof valeur === 'object') {
           candidats.push(valeur);
         }
       }
@@ -319,9 +288,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       article?.cart_item?.id ??
       article?.id;
 
-    return id !== undefined && id !== null
-      ? String(id)
-      : '';
+    return id !== undefined && id !== null ? String(id) : '';
   }
 
   obtenirNomArticle(article: any): string {
@@ -361,17 +328,9 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
 
     const elements: string[] = [];
 
-    const taille =
-      variante?.size ??
-      variante?.taille ??
-      article?.size ??
-      article?.taille;
+    const taille = variante?.size ?? variante?.taille ?? article?.size ?? article?.taille;
 
-    const couleur =
-      variante?.color ??
-      variante?.couleur ??
-      article?.color ??
-      article?.couleur;
+    const couleur = variante?.color ?? variante?.couleur ?? article?.color ?? article?.couleur;
 
     const pointure =
       variante?.shoeSize ??
@@ -396,16 +355,21 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       return elements.join(' · ');
     }
 
-    const reference =
-      variante?.sku ??
-      variante?.reference ??
-      variante?.name ??
-      article?.sku;
+    const reference = variante?.sku ?? variante?.reference ?? variante?.name ?? article?.sku;
 
     return reference ? String(reference) : '';
   }
 
   obtenirImage(article: any): string {
+    const fileId =
+      article?.primaryImageFileId ??
+      article?.variant?.primaryImageFileId ??
+      article?.variant?.images?.[0]?.fileId;
+
+    if (fileId) {
+      return `/api/v1/files/${fileId}`;
+    }
+
     const produit =
       article?.product ??
       article?.variant?.product ??
@@ -432,17 +396,10 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     }
 
     if (image && typeof image === 'object') {
-      image =
-        image.url ??
-        image.imageUrl ??
-        image.image_url ??
-        image.path ??
-        image.src;
+      image = image.url ?? image.imageUrl ?? image.image_url ?? image.path ?? image.src;
     }
 
-    return typeof image === 'string' && image.trim()
-      ? image
-      : this.imageParDefaut;
+    return typeof image === 'string' && image.trim() ? image : this.imageParDefaut;
   }
 
   gererErreurImage(event: Event): void {
@@ -459,17 +416,11 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // ==========================================
 
   obtenirQuantite(article: any): number {
-    const valeur =
-      article?.quantity ??
-      article?.quantite ??
-      article?.qty ??
-      1;
+    const valeur = article?.quantity ?? article?.quantite ?? article?.qty ?? 1;
 
     const quantite = this.convertirNombre(valeur);
 
-    return Number.isFinite(quantite) && quantite >= 1
-      ? Math.floor(quantite)
-      : 1;
+    return Number.isFinite(quantite) && quantite >= 1 ? Math.floor(quantite) : 1;
   }
 
   obtenirPrix(article: any): number {
@@ -480,11 +431,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       article?.product_variant?.product ??
       {};
 
-    const variante =
-      article?.variant ??
-      article?.productVariant ??
-      article?.product_variant ??
-      {};
+    const variante = article?.variant ?? article?.productVariant ?? article?.product_variant ?? {};
 
     const prixBrut =
       article?.unitPrice ??
@@ -501,12 +448,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       0;
 
     if (prixBrut && typeof prixBrut === 'object') {
-      return this.convertirNombre(
-        prixBrut.amount ??
-        prixBrut.value ??
-        prixBrut.price ??
-        0
-      );
+      return this.convertirNombre(prixBrut.amount ?? prixBrut.value ?? prixBrut.price ?? 0);
     }
 
     return this.convertirNombre(prixBrut);
@@ -521,46 +463,37 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       article?.subtotal ??
       article?.subTotal;
 
-    if (
-      totalBrut !== undefined &&
-      totalBrut !== null &&
-      totalBrut !== ''
-    ) {
+    if (totalBrut !== undefined && totalBrut !== null && totalBrut !== '') {
       if (typeof totalBrut === 'object') {
-        return this.convertirNombre(
-          totalBrut.amount ??
-          totalBrut.value ??
-          0
-        );
+        return this.convertirNombre(totalBrut.amount ?? totalBrut.value ?? 0);
       }
 
       return this.convertirNombre(totalBrut);
     }
 
-    return this.obtenirPrix(article) *
-      this.obtenirQuantite(article);
+    return this.obtenirPrix(article) * this.obtenirQuantite(article);
   }
 
   get totalQuantite(): number {
     return this.articles.reduce(
-      (total: number, article: any) =>
-        total + this.obtenirQuantite(article),
-      0
+      (total: number, article: any) => total + this.obtenirQuantite(article),
+      0,
     );
   }
 
   get totalPanier(): number {
     return this.articles.reduce(
-      (total: number, article: any) =>
-        total + this.obtenirTotalLigne(article),
-      0
+      (total: number, article: any) => total + this.obtenirTotalLigne(article),
+      0,
     );
   }
 
   formaterPrix(prix: number): string {
-    return new Intl.NumberFormat('fr-FR', {
-      maximumFractionDigits: 0
-    }).format(prix) + ' FCFA';
+    return (
+      new Intl.NumberFormat('fr-FR', {
+        maximumFractionDigits: 0,
+      }).format(prix) + ' FCFA'
+    );
   }
 
   private convertirNombre(valeur: any): number {
@@ -587,10 +520,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // MODIFICATION RAPIDE DE LA QUANTITÉ
   // ==========================================
 
-  modifierQuantite(
-    article: any,
-    nouvelleQuantite: number
-  ): void {
+  modifierQuantite(article: any, nouvelleQuantite: number): void {
     if (
       this.actionEnCours ||
       this.chargement ||
@@ -603,25 +533,20 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     const id = this.obtenirIdArticle(article);
 
     if (!id) {
-      this.erreur =
-        'Identifiant de la ligne du panier introuvable.';
+      this.erreur = 'Identifiant de la ligne du panier introuvable.';
 
       this.actualiserVue();
       return;
     }
 
-    const quantiteActuelle =
-      this.obtenirQuantite(article);
+    const quantiteActuelle = this.obtenirQuantite(article);
 
     if (nouvelleQuantite === quantiteActuelle) {
       return;
     }
 
     if (!this.quantitesConfirmees.has(id)) {
-      this.quantitesConfirmees.set(
-        id,
-        quantiteActuelle
-      );
+      this.quantitesConfirmees.set(id, quantiteActuelle);
     }
 
     this.quantitesEnAttente.set(id, nouvelleQuantite);
@@ -648,10 +573,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     this.actualiserVue();
   }
 
-  private actualiserQuantiteLocale(
-    id: string,
-    quantite: number
-  ): void {
+  private actualiserQuantiteLocale(id: string, quantite: number): void {
     this.articles = this.articles.map((ligne: any) => {
       if (this.obtenirIdArticle(ligne) !== id) {
         return ligne;
@@ -659,10 +581,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
 
       const copie = { ...ligne };
 
-      if (
-        'quantity' in copie ||
-        (!('quantite' in copie) && !('qty' in copie))
-      ) {
+      if ('quantity' in copie || (!('quantite' in copie) && !('qty' in copie))) {
         copie.quantity = quantite;
       }
 
@@ -674,8 +593,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
         copie.qty = quantite;
       }
 
-      const sousTotal =
-        this.obtenirPrix(copie) * quantite;
+      const sousTotal = this.obtenirPrix(copie) * quantite;
 
       const champsTotal = [
         'lineTotal',
@@ -683,14 +601,11 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
         'totalPrice',
         'total_price',
         'subtotal',
-        'subTotal'
+        'subTotal',
       ];
 
       champsTotal.forEach((champ: string) => {
-        if (
-          copie[champ] !== undefined &&
-          copie[champ] !== null
-        ) {
+        if (copie[champ] !== undefined && copie[champ] !== null) {
           copie[champ] = sousTotal;
         }
       });
@@ -702,11 +617,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   }
 
   private sauvegarderQuantite(id: string): void {
-    if (
-      this.detruit ||
-      this.actionEnCours ||
-      this.sauvegardesEnCours.has(id)
-    ) {
+    if (this.detruit || this.actionEnCours || this.sauvegardesEnCours.has(id)) {
       return;
     }
 
@@ -716,8 +627,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       return;
     }
 
-    const quantiteConfirmee =
-      this.quantitesConfirmees.get(id);
+    const quantiteConfirmee = this.quantitesConfirmees.get(id);
 
     if (quantiteConfirmee === quantite) {
       this.quantitesEnAttente.delete(id);
@@ -729,69 +639,52 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     this.actualiserVue();
 
     this.abonnements.add(
-      this.panierService
-        .modifierQuantite(id, quantite)
-        .subscribe({
-          next: () => {
-            this.quantitesConfirmees.set(id, quantite);
+      this.panierService.modifierQuantite(id, quantite).subscribe({
+        next: () => {
+          this.quantitesConfirmees.set(id, quantite);
 
-            if (
-              this.quantitesEnAttente.get(id) === quantite
-            ) {
-              this.quantitesEnAttente.delete(id);
-            }
-
-            this.messageSucces = 'Quantité mise à jour.';
-            this.erreur = '';
-
-            this.actualiserVue();
-          },
-
-          error: (error: any) => {
-            if (
-              this.quantitesEnAttente.get(id) === quantite
-            ) {
-              this.quantitesEnAttente.delete(id);
-
-              const derniereQuantiteConfirmee =
-                this.quantitesConfirmees.get(id);
-
-              if (
-                derniereQuantiteConfirmee !== undefined
-              ) {
-                this.actualiserQuantiteLocale(
-                  id,
-                  derniereQuantiteConfirmee
-                );
-              }
-
-              this.erreur = this.lireErreur(error);
-            }
-
-            console.error(
-              'Erreur lors de la modification de quantité :',
-              error
-            );
-
-            this.actualiserVue();
-            this.finaliserSauvegardeQuantite(id);
-          },
-
-          complete: () => {
-            this.finaliserSauvegardeQuantite(id);
+          if (this.quantitesEnAttente.get(id) === quantite) {
+            this.quantitesEnAttente.delete(id);
           }
-        })
+
+          this.messageSucces = 'Quantité mise à jour.';
+          this.erreur = '';
+
+          this.actualiserVue();
+        },
+
+        error: (error: any) => {
+          if (this.quantitesEnAttente.get(id) === quantite) {
+            this.quantitesEnAttente.delete(id);
+
+            const derniereQuantiteConfirmee = this.quantitesConfirmees.get(id);
+
+            if (derniereQuantiteConfirmee !== undefined) {
+              this.actualiserQuantiteLocale(id, derniereQuantiteConfirmee);
+            }
+
+            this.erreur = this.lireErreur(error);
+          }
+
+          console.error('Erreur lors de la modification de quantité :', error);
+
+          this.actualiserVue();
+          this.finaliserSauvegardeQuantite(id);
+        },
+
+        complete: () => {
+          this.finaliserSauvegardeQuantite(id);
+        },
+      }),
     );
   }
 
   private finaliserSauvegardeQuantite(id: string): void {
     this.sauvegardesEnCours.delete(id);
 
-    const quantiteAttendue =
-      this.quantitesEnAttente.get(id);
+    const quantiteAttendue = this.quantitesEnAttente.get(id);
 
-    const quantiteConfirmee =
-      this.quantitesConfirmees.get(id);
+    const quantiteConfirmee = this.quantitesConfirmees.get(id);
 
     this.actualiserVue();
 
@@ -822,10 +715,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // ==========================================
 
   supprimerArticle(article: any): void {
-    if (
-      this.actionEnCours ||
-      this.chargement
-    ) {
+    if (this.actionEnCours || this.chargement) {
       return;
     }
 
@@ -840,8 +730,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     const id = this.obtenirIdArticle(article);
 
     if (!id) {
-      this.erreur =
-        'Impossible de supprimer cet article : identifiant introuvable.';
+      this.erreur = 'Impossible de supprimer cet article : identifiant introuvable.';
 
       this.actualiserVue();
       return;
@@ -849,10 +738,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
 
     const anciennesLignes = [...this.articles];
 
-    this.articles = this.articles.filter(
-      (ligne: any) =>
-        this.obtenirIdArticle(ligne) !== id
-    );
+    this.articles = this.articles.filter((ligne: any) => this.obtenirIdArticle(ligne) !== id);
 
     this.quantitesEnAttente.delete(id);
     this.quantitesConfirmees.delete(id);
@@ -862,7 +748,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
     this.executerAction(
       this.panierService.supprimer(id),
       'Article supprimé du panier.',
-      anciennesLignes
+      anciennesLignes,
     );
   }
 
@@ -871,16 +757,12 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   // ==========================================
 
   viderPanier(): void {
-    if (
-      this.actionEnCours ||
-      this.chargement
-    ) {
+    if (this.actionEnCours || this.chargement) {
       return;
     }
 
     if (this.miseAJourQuantiteEnCours) {
-      this.erreur =
-        'Attendez la fin des modifications avant de vider le panier.';
+      this.erreur = 'Attendez la fin des modifications avant de vider le panier.';
 
       this.actualiserVue();
       return;
@@ -899,11 +781,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
 
     this.actualiserVue();
 
-    this.executerAction(
-      this.panierService.vider(),
-      'Le panier a été vidé.',
-      anciennesLignes
-    );
+    this.executerAction(this.panierService.vider(), 'Le panier a été vidé.', anciennesLignes);
   }
 
   // ==========================================
@@ -913,7 +791,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
   private executerAction(
     operation: Observable<any>,
     message: string,
-    anciennesLignes: any[]
+    anciennesLignes: any[],
   ): void {
     this.actionEnCours = true;
     this.erreur = '';
@@ -942,8 +820,8 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
           this.actionEnCours = false;
 
           this.actualiserVue();
-        }
-      })
+        },
+      }),
     );
   }
 
@@ -958,11 +836,7 @@ export class ClientPanierTiroir implements OnChanges, OnDestroy {
       return corps;
     }
 
-    const message =
-      corps?.message ??
-      corps?.error ??
-      corps?.details ??
-      error?.message;
+    const message = corps?.message ?? corps?.error ?? corps?.details ?? error?.message;
 
     if (Array.isArray(message)) {
       return message.join(' ');
