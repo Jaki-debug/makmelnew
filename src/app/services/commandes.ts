@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class CommandesService {
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1/admin/orders';
+  private readonly apiUrl = 'http://localhost:3000/api/v1/admin/orders';
 
   constructor(private http: HttpClient) {}
 

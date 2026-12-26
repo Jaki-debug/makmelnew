@@ -32,7 +32,7 @@ export interface ExportRapportMak {
 export class RapportsMakService {
 
   private readonly apiUrl =
-    'https://api.commecheznous.fr/api/v1/admin/reports';
+    'http://localhost:3000/api/v1/admin/reports';
 
   constructor(private http: HttpClient) {}
 

@@ -23,7 +23,7 @@ styleUrl: './admin-client-detail.css'
 export class AdminClientDetail implements OnInit {
 
 private apiUrl =
-'https://api.commecheznous.fr/api/v1/admin/customers';
+'http://localhost:3000/api/v1/admin/customers';
 
 client: any = null;
 

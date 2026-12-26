@@ -7,7 +7,8 @@ providedIn: 'root'
 })
 export class ClientAuthService {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1/customers';
+//private apiUrl = 'http://localhost:3000/api/v1/customers';
+private apiUrl = 'http://localhost:3000/api/v1/customers';
 
 private clientConnecteSubject = new BehaviorSubject<any>(
 this.getClientStocke()

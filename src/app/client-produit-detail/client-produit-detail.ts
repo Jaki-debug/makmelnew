@@ -34,6 +34,8 @@ export class ClientProduitDetail implements OnInit {
 
   imagesProduit: string[] = [];
 
+  private imageFileIdNavigation = '';
+
   varianteSelectionnee: VarianteProduit | null = null;
 
   ajoutEnCours = false;
@@ -56,7 +58,32 @@ export class ClientProduitDetail implements OnInit {
       this.imageUrl = state['imageUrl'];
     }
 
+    if (state?.['imageFileId']) {
+      this.imageFileIdNavigation = String(state['imageFileId']);
+    }
+
     this.chargerProduit();
+  }
+
+  /**
+   * Adresse du backend selon l'environnement.
+   * En local, le backend doit écouter sur le port 3000.
+   */
+  private getApiBaseUrl(): string {
+    const isLocal =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+
+    return isLocal
+      ? 'http://localhost:3000'
+      : 'http://localhost:3000';
+  }
+
+  /**
+   * Construire l'adresse complète d'une image stockée par le backend.
+   */
+  private getFileUrl(fileId: string): string {
+    return `${this.getApiBaseUrl()}/api/v1/files/${fileId}`;
   }
 
   /**
@@ -146,24 +173,22 @@ export class ClientProduitDetail implements OnInit {
       }
     };
 
+    // Image principale : priorité à l'identifiant transmis.
+    const primaryFileId =
+      this.imageFileIdNavigation ||
+      this.getFileId(produit);
+
+    if (primaryFileId) {
+      ajouterImage(this.getFileUrl(primaryFileId));
+    }
+
     // Image transmise depuis le catalogue.
     if (
+      !primaryFileId &&
       this.imageUrl &&
       this.imageUrl !== 'assets/images/products/product-default.jpg'
     ) {
       ajouterImage(this.normaliserUrlImage(this.imageUrl));
-    }
-
-    // Image principale.
-    const primaryFileId =
-      produit?.primaryImageFileId ||
-      produit?.primaryImage?.fileId ||
-      produit?.primaryImage?.file?.id ||
-      produit?.primaryImage?.file?.fileId ||
-      '';
-
-    if (primaryFileId) {
-      ajouterImage(`/api/v1/files/${primaryFileId}`);
     }
 
     // Images supplémentaires.
@@ -185,7 +210,7 @@ export class ClientProduitDetail implements OnInit {
         '';
 
       if (fileId) {
-        ajouterImage(`/api/v1/files/${fileId}`);
+        ajouterImage(this.getFileUrl(fileId));
         return;
       }
 
@@ -207,7 +232,7 @@ export class ClientProduitDetail implements OnInit {
       '';
 
     if (imageSimpleFileId) {
-      ajouterImage(`/api/v1/files/${imageSimpleFileId}`);
+      ajouterImage(this.getFileUrl(imageSimpleFileId));
     }
 
     const imageSimpleUrl =
@@ -222,16 +247,10 @@ export class ClientProduitDetail implements OnInit {
 
     // Dernier recours.
     if (images.length === 0) {
-      const fileId = this.getFileId(produit);
+      const existingImage = this.getExistingImageUrl(produit);
 
-      if (fileId) {
-        ajouterImage(`/api/v1/files/${fileId}`);
-      } else {
-        const existingImage = this.getExistingImageUrl(produit);
-
-        if (existingImage) {
-          ajouterImage(existingImage);
-        }
+      if (existingImage) {
+        ajouterImage(existingImage);
       }
     }
 
@@ -246,8 +265,6 @@ export class ClientProduitDetail implements OnInit {
 
   /**
    * Sélectionner une image parmi les miniatures.
-   * Cette méthode corrige l'erreur :
-   * Property 'selectionnerImage' does not exist.
    */
   selectionnerImage(image: string): void {
     if (!image) {
@@ -266,10 +283,26 @@ export class ClientProduitDetail implements OnInit {
       return '';
     }
 
-    return url.replace(
-      /^http:\/\/(localhost|127\.0\.0\.1):3000/,
-      ''
-    );
+    // Les chemins API relatifs doivent pointer vers le backend.
+    if (url.startsWith('/api/v1/')) {
+      return `${this.getApiBaseUrl()}${url}`;
+    }
+
+    try {
+      const parsedUrl = new URL(url);
+
+      if (
+        parsedUrl.hostname === 'localhost' ||
+        parsedUrl.hostname === '127.0.0.1' ||
+        parsedUrl.hostname === 'api.commecheznous.fr'
+      ) {
+        return `${this.getApiBaseUrl()}${parsedUrl.pathname}${parsedUrl.search}`;
+      }
+    } catch {
+      // Conserver les chemins qui ne sont pas des URL absolues.
+    }
+
+    return url;
   }
 
   /**
@@ -292,7 +325,7 @@ export class ClientProduitDetail implements OnInit {
       image.fichier?.id ||
       image.fichier?.fileId;
 
-    return fileId ? `/api/v1/files/${fileId}` : '';
+    return fileId ? this.getFileUrl(fileId) : '';
   }
 
   /**

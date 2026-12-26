@@ -1,3 +1,4 @@
+
 <!-- =====================================================
      EN-TÊTE
      ===================================================== -->
@@ -5,68 +6,88 @@
 <app-client-header></app-client-header>
 
 <main class="client-home">
+
   <!-- ===================================================
        BANNIÈRE PRINCIPALE
        =================================================== -->
 
   <section class="hero-section">
+
     <div class="hero-content">
+
       <span class="hero-label">MAK &amp; MEL</span>
 
       <h1>
-        Votre style,<br />
+        Votre style,<br>
         votre univers.
       </h1>
 
-      <p>Découvrez notre sélection de mode, beauté, chaussures, accessoires et bien plus encore.</p>
+      <p>
+        Découvrez notre sélection de mode, beauté,
+        chaussures, accessoires et bien plus encore.
+      </p>
 
       <div class="hero-actions">
-        <button type="button" class="btn-primary" routerLink="/client/produitcatalogue">
+
+        <button
+          type="button"
+          class="btn-primary"
+          routerLink="/client/produitcatalogue">
           Découvrir la boutique
         </button>
 
-        <button type="button" class="btn-secondary" routerLink="/client/produitcatalogue">
+        <button
+          type="button"
+          class="btn-secondary"
+          routerLink="/client/produitcatalogue">
           Voir les produits
         </button>
+
       </div>
     </div>
 
-    <div class="hero-visual">
-      <div class="hero-card">
-        <span>Bienvenue dans notre univers</span>
-        <strong>MAK &amp; MEL</strong>
-        <small>Mode · Beauté · Lifestyle</small>
-      </div>
     </div>
   </section>
 
-  <!-- ===================================================
-       CATÉGORIES PRINCIPALES
-       =================================================== -->
-
+  <!-- CATÉGORIES PRINCIPALES -->
   <section class="categories-section">
     <div class="section-header">
       <div>
-        <span class="section-label">NOS UNIVERS</span>
-        <h2>Explorez nos catégories</h2>
+        <span class="section-label">EXPLOREZ NOS UNIVERS</span>
+
+        <h2>Découvrez nos catégories</h2>
+
         <p>
-          Retrouvez nos principales catégories et découvrez les produits qui correspondent à vos
-          envies.
+          Retrouvez nos principales catégories et découvrez
+          les produits qui correspondent à vos envies.
         </p>
       </div>
     </div>
 
     <!-- Chargement -->
 
-    <div class="categories-loading" *ngIf="chargementCategories" role="status" aria-live="polite">
-      <span class="client-loading-spinner" aria-hidden="true"> </span>
+    <div
+      class="categories-loading"
+      *ngIf="chargementCategories"
+      role="status"
+      aria-live="polite">
+
+      <span
+        class="client-loading-spinner"
+        aria-hidden="true">
+      </span>
 
       <p>Chargement des catégories...</p>
+
     </div>
 
     <!-- Erreur -->
 
-    <div class="client-data-error" *ngIf="!chargementCategories && erreurCategories" role="alert">
+    <div
+      class="client-data-error"
+      *ngIf="!chargementCategories && erreurCategories"
+      role="alert">
+
       <h3>Catégories temporairement indisponibles</h3>
 
       <p>{{ erreurCategories }}</p>
@@ -76,8 +97,7 @@
       </button>
     </div>
 
-    <!-- Grille des catégories principales -->
-
+    <!-- LISTE DES CATÉGORIES -->
     <div
       class="categories-grid"
       *ngIf="!chargementCategories && !erreurCategories && categories.length > 0"
@@ -91,8 +111,8 @@
           "
           type="button"
           class="category-card category-card--image"
-          (click)="voirCategorie(categorie)"
-        >
+          (click)="voirCategorie(categorie)">
+
           <!-- Image de la catégorie -->
 
           <div class="category-photo-wrapper">
@@ -113,59 +133,72 @@
             <span class="category-photo-overlay"></span>
           </div>
 
-          <!-- Nom de la catégorie -->
-
           <div class="category-card__content">
             <h3>{{ categorie.name }}</h3>
 
-            <span class="category-discover"> Découvrir la catégorie </span>
+            <span class="category-discover">
+              Découvrir la catégorie
+            </span>
+
           </div>
         </button>
       </ng-container>
     </div>
 
-    <!-- Aucune catégorie principale disponible -->
-
+    <!-- AUCUNE CATÉGORIE -->
     <div
       class="categories-empty"
       *ngIf="!chargementCategories && !erreurCategories && categories.length === 0"
     >
       <div class="empty-icon" aria-hidden="true">◇</div>
 
-      <h3>Catégories disponibles bientôt</h3>
+      <h3>Nos catégories arrivent bientôt</h3>
 
       <p>Nos principales catégories seront affichées ici dès qu'elles seront disponibles.</p>
     </div>
   </section>
 
-  <!-- ===================================================
-       PRODUITS POPULAIRES
-       =================================================== -->
-
+  <!-- PRODUITS POPULAIRES -->
   <section class="products-section">
     <div class="section-header">
       <div>
         <span class="section-label">NOTRE SÉLECTION</span>
         <h2>Produits populaires</h2>
-        <p>Découvrez une sélection de produits disponibles dans notre boutique.</p>
+        <p>
+          Découvrez une sélection de produits disponibles
+          dans notre boutique.
+        </p>
       </div>
 
       <button type="button" class="view-all" routerLink="/client/produitcatalogue">
         Voir toute la boutique
+        <span aria-hidden="true">→</span>
       </button>
     </div>
 
     <!-- Chargement des produits -->
 
-    <div class="products-loading" *ngIf="chargementProduits" role="status" aria-live="polite">
-      <span class="client-loading-spinner" aria-hidden="true"> </span>
+    <div
+      class="products-loading"
+      *ngIf="chargementProduits"
+      role="status"
+      aria-live="polite">
+
+      <span
+        class="client-loading-spinner"
+        aria-hidden="true">
+      </span>
 
       <p>Chargement des produits...</p>
     </div>
 
     <!-- Erreur de chargement -->
 
-    <div class="client-data-error" *ngIf="!chargementProduits && erreurProduits" role="alert">
+    <div
+      class="client-data-error"
+      *ngIf="!chargementProduits && erreurProduits"
+      role="alert">
+
       <h3>Produits temporairement indisponibles</h3>
 
       <p>{{ erreurProduits }}</p>
@@ -175,16 +208,18 @@
       </button>
     </div>
 
-    <!-- Liste des produits -->
-
+    <!-- LISTE DES PRODUITS -->
     <div
       class="products-grid"
       *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length > 0"
     >
       <article
         class="product-card"
-        *ngFor="let produit of produitsPopulaires; trackBy: suivreProduit"
-      >
+        *ngFor="
+          let produit of produitsPopulaires;
+          trackBy: suivreProduit
+        ">
+
         <!-- Image du produit -->
 
         <button
@@ -200,11 +235,11 @@
             loading="lazy"
             decoding="async"
             (error)="imageErreur(produit)"
-          />
+          >
+
         </button>
 
-        <!-- Informations du produit -->
-
+        <!-- INFORMATIONS DU PRODUIT -->
         <div class="product-card__body">
           <h3>{{ nomProduit(produit) }}</h3>
 
@@ -219,14 +254,14 @@
 
             <button type="button" class="product-card__details" (click)="voirProduit(produit)">
               Voir le produit
+              <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
       </article>
     </div>
 
-    <!-- Aucun produit -->
-
+    <!-- AUCUN PRODUIT -->
     <div
       class="products-placeholder"
       *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length === 0"
@@ -243,30 +278,28 @@
     </div>
   </section>
 
-  <!-- ===================================================
-       BANNIÈRE FINALE
-       =================================================== -->
-
+  <!-- BANNIÈRE FINALE -->
   <section class="promotion-section">
     <div class="promotion-content">
+
       <span class="section-label">MAK &amp; MEL</span>
 
-      <h2>Découvrez toute notre collection.</h2>
+      <h2>Votre prochaine découverte vous attend.</h2>
 
       <p>
-        Parcourez notre boutique et trouvez les articles qui correspondent à votre style et à vos
-        envies.
+        Parcourez notre boutique et trouvez les articles
+        qui correspondent à votre style et à vos envies.
       </p>
 
-      <button type="button" class="btn-promotion" routerLink="/client/produitcatalogue">
+      <button
+        type="button"
+        class="btn-promotion"
+        routerLink="/client/produitcatalogue">
         Accéder à la boutique
       </button>
     </div>
   </section>
 </main>
 
-<!-- =====================================================
-     PIED DE PAGE
-     ===================================================== -->
-
+<!-- PIED DE PAGE -->
 <app-client-footer></app-client-footer>

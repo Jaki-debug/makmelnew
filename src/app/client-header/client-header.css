@@ -1,20 +1,53 @@
 
 /* =========================================
    HEADER CLIENT - MAK & MEL
-   Thème : Blanc et bleu profond
+   Thème : Chocolat, beige et champagne
 ========================================= */
 
 .client-header {
+  --header-blue: #593b2b;
+  --header-blue-dark: #40291e;
+  --header-blue-deep: #2c1b14;
+  --header-champagne: #c9a77d;
+  --header-champagne-light: #f3e7d8;
+  --header-beige: #faf5ee;
+  --header-border: #e8dccc;
+  --header-text: #33251e;
+  --header-muted: #897665;
+
   position: sticky;
   top: 0;
   z-index: 1000;
   width: 100%;
-  background: #ffffff;
-  color: #17365d;
-  border-bottom: 1px solid #e8edf3;
-  box-shadow: 0 3px 12px rgba(23, 54, 93, 0.08);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fffdf9;
+  color: var(--header-blue);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: 0 3px 14px rgba(64, 41, 30, 0.07);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
+
+.client-header *,
+.client-header *::before,
+.client-header *::after {
+  box-sizing: border-box;
+}
+
+.client-header button,
+.client-header input,
+.client-header select {
+  font: inherit;
+}
+
+.client-header button:focus-visible,
+.client-header a:focus-visible,
+.client-header .logo:focus-visible {
+  outline: 3px solid rgba(201, 167, 125, 0.65);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   CONTENEUR PRINCIPAL
+========================================= */
 
 .header-container {
   display: flex;
@@ -25,7 +58,6 @@
   min-height: 82px;
   margin: 0 auto;
   padding: 12px 30px;
-  box-sizing: border-box;
 }
 
 /* =========================================
@@ -43,15 +75,20 @@
 }
 
 .logo-main {
-  color: #17365d;
+  color: var(--header-blue);
   font-size: 25px;
   font-weight: 800;
   letter-spacing: 1.5px;
   line-height: 1.1;
+  transition: color 0.25s ease;
+}
+
+.logo:hover .logo-main {
+  color: var(--header-blue-dark);
 }
 
 .logo-sub {
-  color: #718096;
+  color: var(--header-muted);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -66,7 +103,7 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 20px;
+  gap: 24px;
 }
 
 .nav-link {
@@ -74,9 +111,9 @@
   padding: 10px 0;
   border: none;
   background: transparent;
-  color: #17365d;
+  color: var(--header-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -88,24 +125,20 @@
   bottom: 3px;
   left: 0;
   height: 2px;
-  background: #17365d;
+  background: var(--header-champagne);
+  border-radius: 5px;
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.2s ease;
+  transition: transform 0.25s ease;
 }
 
 .nav-link:hover {
-  color: #244f80;
+  color: var(--header-blue-dark);
 }
 
 .nav-link:hover::after {
   transform: scaleX(1);
-}
-
-.nav-link:focus-visible {
-  outline: 2px solid #17365d;
-  outline-offset: 4px;
 }
 
 /* =========================================
@@ -133,21 +166,20 @@
   max-width: 650px;
   height: 44px;
   overflow: hidden;
-  border: 1px solid #d7dee8;
-  border-radius: 7px;
-  background: #ffffff;
-  box-sizing: border-box;
+  border: 1px solid var(--header-border);
+  border-radius: 8px;
+  background: #fffdf9;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .search-box:focus-within {
-  border-color: #17365d;
-  box-shadow: 0 0 0 2px rgba(23, 54, 93, 0.1);
+  border-color: var(--header-champagne);
+  box-shadow: 0 0 0 3px rgba(201, 167, 125, 0.16);
 }
 
-/* Menu Tout et catégories */
+/* Menu catégories */
 
 .search-category {
   flex: 0 0 105px;
@@ -155,22 +187,19 @@
   min-width: 0;
   padding: 0 10px;
   border: none;
-  border-right: 1px solid #dfe5ed;
+  border-right: 1px solid var(--header-border);
   outline: none;
-  background: #f4f6f9;
-  color: #17365d;
+  background: var(--header-beige);
+  color: var(--header-blue);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
-.search-category:hover {
-  background: #e9eef5;
-}
-
+.search-category:hover,
 .search-category:focus {
-  background: #eef2f7;
+  background: var(--header-champagne-light);
 }
 
 /* Champ de recherche */
@@ -182,15 +211,14 @@
   padding: 0 13px;
   border: none;
   outline: none;
-  background: #ffffff;
-  color: #263449;
+  background: #fffdf9;
+  color: var(--header-text);
   font-family: inherit;
   font-size: 14px;
-  box-sizing: border-box;
 }
 
 .search-box input::placeholder {
-  color: #929cac;
+  color: #9a8c7e;
   opacity: 1;
 }
 
@@ -212,14 +240,14 @@
   width: 34px;
   padding: 0;
   border: none;
-  background: #ffffff;
-  color: #718096;
+  background: #fffdf9;
+  color: #918174;
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .search-clear:hover {
-  color: #17365d;
+  color: var(--header-blue);
 }
 
 .search-clear svg {
@@ -237,18 +265,21 @@
   width: 48px;
   padding: 0;
   border: none;
-  background: #17365d;
+  background: var(--header-blue);
   color: #ffffff;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .search-button:hover {
-  background: #244f80;
+  background: var(--header-blue-dark);
+  color: var(--header-champagne-light);
 }
 
 .search-button:active {
-  background: #102844;
+  background: var(--header-blue-deep);
 }
 
 .search-button svg {
@@ -270,10 +301,10 @@
   min-width: 44px;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #e4e8f0;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #17365d;
+  border: 1px solid var(--header-border);
+  border-radius: 9px;
+  background: #fffdf9;
+  color: var(--header-blue);
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -285,19 +316,14 @@
 }
 
 .cart-button:hover {
-  border-color: #bdcbe4;
-  background: #f4f7fc;
-  box-shadow: 0 4px 12px rgba(16, 35, 75, 0.08);
+  border-color: var(--header-champagne);
+  background: var(--header-beige);
+  box-shadow: 0 4px 12px rgba(64, 41, 30, 0.07);
   transform: translateY(-1px);
 }
 
 .cart-button:active {
   transform: translateY(0);
-}
-
-.cart-button:focus-visible {
-  outline: 3px solid rgba(58, 102, 180, 0.3);
-  outline-offset: 3px;
 }
 
 /* Icône du panier */
@@ -316,23 +342,23 @@
   display: block;
   width: 25px;
   height: 25px;
-  color: #17365d;
+  color: var(--header-blue);
   transition: color 0.2s ease;
 }
 
 .cart-button:hover .cart-icon {
-  color: #244f80;
+  color: var(--header-blue-dark);
 }
 
 /* Libellé */
 
 .cart-label {
-  color: #17365d;
+  color: var(--header-blue);
   font-size: 13px;
   font-weight: 700;
 }
 
-/* Badge du nombre d'articles */
+/* Badge nombre d'articles */
 
 .cart-count {
   position: absolute;
@@ -344,9 +370,9 @@
   min-width: 19px;
   height: 19px;
   padding: 0 5px;
-  border: 2px solid #ffffff;
+  border: 2px solid #fffdf9;
   border-radius: 999px;
-  background: #d84343;
+  background: #a96f49;
   color: #ffffff;
   font-size: 10px;
   font-weight: 800;
@@ -363,30 +389,29 @@
   flex-shrink: 0;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #17365d;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #17365d;
+  border: 1px solid var(--header-blue);
+  border-radius: 7px;
+  background: var(--header-blue);
+  color: #ffffff;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .login-button:hover {
-  border-color: #244f80;
-  background: #f0f4f9;
-  color: #244f80;
-}
-
-.login-button:focus-visible {
-  outline: 3px solid rgba(23, 54, 93, 0.2);
-  outline-offset: 2px;
+  border-color: var(--header-blue-dark);
+  background: var(--header-blue-dark);
+  color: var(--header-champagne-light);
+  box-shadow: 0 4px 12px rgba(64, 41, 30, 0.14);
+  transform: translateY(-1px);
 }
 
 /* =========================================
@@ -405,9 +430,9 @@
   min-height: 44px;
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
-  color: #17365d;
+  color: var(--header-blue);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -418,8 +443,8 @@
 
 .account-button:hover,
 .account-button[aria-expanded="true"] {
-  border-color: #dbe4ef;
-  background: #f5f7fa;
+  border-color: var(--header-border);
+  background: var(--header-beige);
 }
 
 .account-avatar {
@@ -430,7 +455,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #17365d;
+  background: var(--header-blue);
   color: #ffffff;
   font-size: 15px;
   font-weight: 800;
@@ -445,7 +470,7 @@
 }
 
 .account-label {
-  color: #718096;
+  color: var(--header-muted);
   font-size: 11px;
   line-height: 1;
 }
@@ -453,7 +478,7 @@
 .account-name {
   max-width: 110px;
   overflow: hidden;
-  color: #17365d;
+  color: var(--header-blue);
   font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -463,18 +488,13 @@
 .account-arrow {
   display: inline-block;
   margin-left: 2px;
-  color: #526780;
+  color: var(--header-muted);
   font-size: 16px;
   transition: transform 0.2s ease;
 }
 
 .account-arrow.open {
   transform: rotate(180deg);
-}
-
-.account-button:focus-visible {
-  outline: 2px solid #17365d;
-  outline-offset: 3px;
 }
 
 /* =========================================
@@ -488,10 +508,10 @@
   z-index: 1100;
   width: 210px;
   padding: 7px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(23, 54, 93, 0.12);
+  border: 1px solid var(--header-border);
+  border-radius: 10px;
+  background: #fffdf9;
+  box-shadow: 0 10px 30px rgba(64, 41, 30, 0.12);
   animation: accountMenuAppear 0.18s ease-out;
 }
 
@@ -501,9 +521,9 @@
   right: 24px;
   width: 10px;
   height: 10px;
-  border-top: 1px solid #e2e8f0;
-  border-left: 1px solid #e2e8f0;
-  background: #ffffff;
+  border-top: 1px solid var(--header-border);
+  border-left: 1px solid var(--header-border);
+  background: #fffdf9;
   content: "";
   transform: rotate(45deg);
 }
@@ -518,7 +538,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #17365d;
+  color: var(--header-blue);
   font-family: inherit;
   font-size: 13px;
   text-align: left;
@@ -529,13 +549,8 @@
 }
 
 .account-menu-item:hover {
-  background: #f0f4f9;
-  color: #244f80;
-}
-
-.account-menu-item:focus-visible {
-  outline: 2px solid #17365d;
-  outline-offset: -2px;
+  background: var(--header-beige);
+  color: var(--header-blue-dark);
 }
 
 .menu-icon {
@@ -543,27 +558,29 @@
   align-items: center;
   justify-content: center;
   width: 22px;
-  color: #526780;
+  color: #a68b6e;
   font-size: 17px;
 }
 
+/* Déconnexion */
+
 .logout-item {
-  color: #c0392b;
+  color: #b33b32;
 }
 
 .logout-item .menu-icon {
-  color: #c0392b;
+  color: #b33b32;
 }
 
 .logout-item:hover {
-  background: #fff1f0;
+  background: #fff1ef;
   color: #a5281b;
 }
 
 .menu-divider {
   height: 1px;
   margin: 5px 8px;
-  background: #e8edf3;
+  background: var(--header-border);
 }
 
 /* =========================================
@@ -673,10 +690,6 @@
     display: none;
   }
 
-  /*
-   * Les éléments du header deviennent des éléments
-   * directs de la grille mobile.
-   */
   .header-actions {
     display: contents;
   }
@@ -707,7 +720,8 @@
     width: 43px;
   }
 
-  /* Panier en haut, à côté du logo */
+  /* Panier en haut */
+
   .cart-button {
     grid-column: 2;
     grid-row: 1;
@@ -732,7 +746,8 @@
     display: none;
   }
 
-  /* Connexion à droite du panier */
+  /* Connexion */
+
   .login-button {
     grid-column: 3;
     grid-row: 1;
@@ -742,7 +757,8 @@
     font-size: 12px;
   }
 
-  /* Compte connecté à droite du panier */
+  /* Compte connecté */
+
   .account-wrapper {
     grid-column: 3;
     grid-row: 1;
@@ -873,26 +889,16 @@
 }
 
 /* =========================================
-   ACCESSIBILITÉ : RÉDUCTION DES ANIMATIONS
+   ACCESSIBILITÉ
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-link,
-  .nav-link::after,
-  .search-box,
-  .search-category,
-  .search-clear,
-  .search-button,
-  .cart-button,
-  .cart-icon,
-  .login-button,
-  .account-button,
-  .account-arrow,
-  .account-menu-item {
-    transition: none;
-  }
-
-  .account-menu {
-    animation: none;
+  .client-header *,
+  .client-header *::before,
+  .client-header *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

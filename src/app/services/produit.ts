@@ -1,5 +1,12 @@
+
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+
+import {
+  HttpClient,
+  HttpParams,
+  HttpHeaders
+} from '@angular/common/http';
+
 import { Observable } from 'rxjs';
 
 import {
@@ -12,9 +19,6 @@ import {
 
 /**
  * Filtres de recherche des produits.
- *
- * Attention : les paramètres envoyés doivent correspondre
- * aux paramètres réellement pris en charge par le backend.
  */
 export interface ProduitFiltres {
   minPrice?: number;
@@ -30,14 +34,34 @@ export interface ProduitFiltres {
 })
 export class ProduitsService {
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1';
+  private readonly apiUrl = 'http://localhost:3000/api/v1';
+
+  // private readonly apiUrl = 'http://localhost:3000/api/v1';
 
   constructor(
     private http: HttpClient
   ) {}
 
   // ============================================================
-  // CONSTRUCTION DES PARAMÈTRES DE RECHERCHE
+  // AUTHENTIFICATION API
+  // ============================================================
+
+  private getHeaders(): HttpHeaders {
+
+    const token = localStorage.getItem('accessToken');
+
+    if (!token) {
+      console.warn('Token accessToken introuvable.');
+      return new HttpHeaders();
+    }
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
+  // ============================================================
+  // CONSTRUCTION DES PARAMÈTRES
   // ============================================================
 
   private construireFiltres(
@@ -49,7 +73,6 @@ export class ProduitsService {
       return params;
     }
 
-    // Prix minimum
     if (
       filtres.minPrice !== undefined &&
       filtres.minPrice !== null &&
@@ -61,7 +84,6 @@ export class ProduitsService {
       );
     }
 
-    // Prix maximum
     if (
       filtres.maxPrice !== undefined &&
       filtres.maxPrice !== null &&
@@ -73,7 +95,6 @@ export class ProduitsService {
       );
     }
 
-    // Taille
     if (filtres.size?.trim()) {
       params = params.set(
         'size',
@@ -81,7 +102,6 @@ export class ProduitsService {
       );
     }
 
-    // Couleur
     if (filtres.color?.trim()) {
       params = params.set(
         'color',
@@ -89,7 +109,6 @@ export class ProduitsService {
       );
     }
 
-    // Marque
     if (filtres.brand?.trim()) {
       params = params.set(
         'brand',
@@ -97,8 +116,6 @@ export class ProduitsService {
       );
     }
 
-    // Disponibilité en stock.
-    // La valeur false est aussi envoyée lorsqu'elle est explicitement fournie.
     if (filtres.inStock !== undefined) {
       params = params.set(
         'inStock',
@@ -135,13 +152,11 @@ export class ProduitsService {
       );
     }
 
-    params = this.construireFiltres(params, filtres);
-
-    return params;
+    return this.construireFiltres(params, filtres);
   }
 
   // ============================================================
-  // LISTE DES PRODUITS DU BACK-OFFICE
+  // LISTE DES PRODUITS ADMIN
   // ============================================================
 
   getProduits(
@@ -161,12 +176,8 @@ export class ProduitsService {
       filtres
     );
 
-    // Statut du produit pour le back-office.
     if (status) {
-      params = params.set(
-        'status',
-        status
-      );
+      params = params.set('status', status);
     }
 
     console.log(
@@ -178,6 +189,7 @@ export class ProduitsService {
       `${this.apiUrl}/admin/products`,
       {
         params,
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -187,13 +199,6 @@ export class ProduitsService {
   // CATALOGUE PUBLIC
   // ============================================================
 
-  /**
-   * Recherche dans le catalogue public.
-   *
-   * Selon la documentation fournie, GET /products retourne
-   * les produits actifs et documente les filtres catégorie,
-   * prix, taille et couleur.
-   */
   getCatalogueProduits(
     page: number = 1,
     limit: number = 20,
@@ -210,15 +215,11 @@ export class ProduitsService {
       filtres
     );
 
-    console.log(
-      'PARAMÈTRES DU CATALOGUE :',
-      params.toString()
-    );
-
     return this.http.get<ProduitsListResponse>(
       `${this.apiUrl}/products`,
       {
         params,
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -256,6 +257,7 @@ export class ProduitsService {
     return this.http.get<ProduitResponse>(
       `${this.apiUrl}/admin/products/${encodeURIComponent(id)}`,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -273,6 +275,7 @@ export class ProduitsService {
       `${this.apiUrl}/admin/products`,
       data,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -291,13 +294,14 @@ export class ProduitsService {
       `${this.apiUrl}/admin/products/${encodeURIComponent(id)}`,
       data,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
   }
 
   // ============================================================
-  // SUPPRESSION / ARCHIVAGE D'UN PRODUIT
+  // SUPPRESSION / ARCHIVAGE
   // ============================================================
 
   deleteProduit(
@@ -307,6 +311,7 @@ export class ProduitsService {
     return this.http.delete<ProduitResponse>(
       `${this.apiUrl}/admin/products/${encodeURIComponent(id)}`,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -336,6 +341,7 @@ export class ProduitsService {
       `${this.apiUrl}/admin/products/${encodeURIComponent(productId)}/variants`,
       data,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -365,6 +371,7 @@ export class ProduitsService {
       `${this.apiUrl}/admin/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`,
       data,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );
@@ -382,6 +389,7 @@ export class ProduitsService {
     return this.http.delete(
       `${this.apiUrl}/admin/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`,
       {
+        headers: this.getHeaders(),
         withCredentials: true
       }
     );

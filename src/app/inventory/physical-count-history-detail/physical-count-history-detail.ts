@@ -69,7 +69,7 @@ this.erreur = '';
 
 this.http
   .get<PhysicalCountDetailResponse>(
-    `https://api.commecheznous.fr/api/v1/admin/inventory/counts/${this.inventoryId}`
+    `http://localhost:3000/api/v1/admin/inventory/counts/${this.inventoryId}`
   )
   .subscribe({
 

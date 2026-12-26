@@ -101,7 +101,7 @@ const params = new HttpParams()
   .set('limit', '100');
 
 this.http.get<any>(
-  'https://api.commecheznous.fr/api/v1/admin/inventory',
+  'http://localhost:3000/api/v1/admin/inventory',
   {
     params
   }
@@ -584,7 +584,7 @@ if (
 ) {
 
   url =
-    'https://api.commecheznous.fr/api/v1/admin/inventory/stock-in';
+    'http://localhost:3000/api/v1/admin/inventory/stock-in';
 
 }
 
@@ -594,7 +594,7 @@ if (
 ) {
 
   url =
-    'https://api.commecheznous.fr/api/v1/admin/inventory/stock-out';
+    'http://localhost:3000/api/v1/admin/inventory/stock-out';
 
 }
 
@@ -604,7 +604,7 @@ if (
 ) {
 
   url =
-    'https://api.commecheznous.fr/api/v1/admin/inventory/adjust';
+    'http://localhost:3000/api/v1/admin/inventory/adjust';
 
 }
 

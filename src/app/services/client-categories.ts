@@ -9,7 +9,7 @@ providedIn: 'root'
 })
 export class ClientCategoriesService {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1/categories';
+private apiUrl = 'http://localhost:3000/api/v1/categories';
 
 constructor(
 private http: HttpClient

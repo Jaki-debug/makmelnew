@@ -1,232 +1,390 @@
-<div class="categorie-create-page"> <div class="page-header">
-<div>
-  <h1>Nouvelle catégorie principale</h1>
 
-  <p>
-    Créez une nouvelle catégorie principale du catalogue.
-  </p>
-</div>
+<div class="categorie-create-page">
 
-<button
-  type="button"
-  class="back-button"
-  (click)="annuler()"
-  [disabled]="chargement || uploadEnCours"
->
-  ← Retour
-</button>
-</div> <div class="form-card">
-<div
-  class="alert error"
-  *ngIf="erreur"
->
-  {{ erreur }}
-</div>
-
-<div
-  class="alert success"
-  *ngIf="succes"
->
-  {{ succes }}
-</div>
-
-
-<form
-  (ngSubmit)="creerCategorie()"
->
-
-  <!-- NOM -->
-
-  <div class="form-group">
-
-    <label for="name">
-      Nom de la catégorie
-      <span>*</span>
-    </label>
-
-    <input
-      id="name"
-      name="name"
-      type="text"
-      [(ngModel)]="categorie.name"
-      placeholder="Ex. Vêtements"
-      [disabled]="chargement || uploadEnCours"
-      required
-    >
-
-  </div>
-
-
-  <!-- DESCRIPTION -->
-
-  <div class="form-group">
-
-    <label for="description">
-      Description
-    </label>
-
-    <textarea
-      id="description"
-      name="description"
-      [(ngModel)]="categorie.description"
-      placeholder="Description de la catégorie"
-      rows="4"
-      [disabled]="chargement || uploadEnCours"
-    ></textarea>
-
-  </div>
-
-
-  <!-- ORDRE + IMAGE -->
-
-  <div class="form-row">
-
-    <div class="form-group">
-
-      <label for="sortOrder">
-        Ordre d'affichage
-      </label>
-
-      <input
-        id="sortOrder"
-        name="sortOrder"
-        type="number"
-        [(ngModel)]="categorie.sortOrder"
-        min="0"
-        [disabled]="chargement || uploadEnCours"
-      >
-
-    </div>
-
-
-    <div class="form-group">
-
-      <label for="image">
-        Image de la catégorie
-      </label>
-
-      <input
-        id="image"
-        name="image"
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        (change)="selectionnerImage($event)"
-        [disabled]="chargement || uploadEnCours"
-      >
-
-      <small>
-        Formats acceptés : JPG, PNG, WEBP ou GIF.
-        Taille maximale : 20 Mo.
-      </small>
-
-    </div>
-
-  </div>
-
-
-  <!-- APERÇU IMAGE -->
-
-  <div
-    class="image-preview-container"
-    *ngIf="imagePreview"
-  >
-
-    <div class="image-preview">
-
-      <img
-        [src]="imagePreview"
-        alt="Aperçu de la catégorie"
-      >
-
-    </div>
-
-    <div class="image-preview-info">
-
-      <strong>
-        Image sélectionnée
-      </strong>
-
-      <span *ngIf="imageSelectionnee">
-        {{ imageSelectionnee.name }}
-      </span>
-
+  <div class="page-header">
+    <div>
+      <h1>Nouvelle catégorie principale</h1>
+      <p>
+        Créez une nouvelle catégorie principale du catalogue.
+      </p>
     </div>
 
     <button
       type="button"
-      class="remove-image-button"
-      (click)="supprimerImage()"
-      [disabled]="chargement || uploadEnCours"
-    >
-      Supprimer l'image
-    </button>
-
-  </div>
-
-
-  <!-- STATUT -->
-
-  <div class="status-group">
-
-    <label class="switch-label">
-
-      <input
-        type="checkbox"
-        name="isActive"
-        [(ngModel)]="categorie.isActive"
-        [disabled]="chargement || uploadEnCours"
-      >
-
-      <span>
-        Catégorie active
-      </span>
-
-    </label>
-
-  </div>
-
-
-  <!-- ACTIONS -->
-
-  <div class="form-actions">
-
-    <button
-      type="button"
-      class="cancel-button"
+      class="back-button"
       (click)="annuler()"
       [disabled]="chargement || uploadEnCours"
     >
-      Annuler
+      ← Retour
     </button>
+  </div>
 
+  <div class="form-card">
 
-    <button
-      type="submit"
-      class="submit-button"
-      [disabled]="chargement || uploadEnCours"
-    >
+    <div class="alert error" *ngIf="erreur">
+      {{ erreur }}
+    </div>
 
-      <span
-        *ngIf="!chargement && !uploadEnCours"
+    <div class="alert success" *ngIf="succes">
+      {{ succes }}
+    </div>
+
+    <form (ngSubmit)="creerCategorie()">
+
+      <!-- NOM -->
+
+      <div class="form-group">
+        <label for="name">
+          Nom de la catégorie
+          <span>*</span>
+        </label>
+
+        <input
+          id="name"
+          name="name"
+          type="text"
+          [(ngModel)]="categorie.name"
+          placeholder="Ex. Vêtements"
+          [disabled]="chargement || uploadEnCours"
+          required
+        >
+      </div>
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group">
+        <label for="description">
+          Description
+        </label>
+
+        <textarea
+          id="description"
+          name="description"
+          [(ngModel)]="categorie.description"
+          placeholder="Description de la catégorie"
+          rows="4"
+          [disabled]="chargement || uploadEnCours"
+        ></textarea>
+      </div>
+
+      <!-- CONFIGURATION DES CARACTERISTIQUES -->
+
+      <div class="characteristics-section">
+
+        <div class="characteristics-title">
+          <div>
+            <h2>Caractéristiques des produits</h2>
+            <p>
+              Définissez les informations spécifiques aux produits
+              de cette catégorie.
+            </p>
+          </div>
+
+          <label class="switch-label">
+            <input
+              type="checkbox"
+              name="configurationActive"
+              [(ngModel)]="configurationActive"
+              [disabled]="chargement || uploadEnCours"
+            >
+
+            <span>
+              Activer la configuration
+            </span>
+          </label>
+        </div>
+
+        <div *ngIf="configurationActive">
+
+          <div
+            class="characteristic-card"
+            *ngFor="let champ of caracteristiques; let i = index"
+          >
+
+            <div class="characteristic-header">
+              <h3>
+                Caractéristique {{ i + 1 }}
+              </h3>
+
+              <button
+                type="button"
+                class="remove-characteristic-button"
+                (click)="supprimerCaracteristique(i)"
+                [disabled]="chargement || uploadEnCours"
+              >
+                Supprimer
+              </button>
+            </div>
+
+            <!-- NOM ET TYPE -->
+
+            <div class="form-row">
+
+              <div class="form-group">
+                <label [for]="'nomChamp' + i">
+                  Nom du champ *
+                </label>
+
+                <input
+                  [id]="'nomChamp' + i"
+                  [name]="'nomChamp' + i"
+                  type="text"
+                  [(ngModel)]="champ.name"
+                  placeholder="Ex. Taille, Couleur, Matière"
+                  [disabled]="chargement || uploadEnCours"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label [for]="'typeChamp' + i">
+                  Type de champ
+                </label>
+
+                <select
+                  [id]="'typeChamp' + i"
+                  [name]="'typeChamp' + i"
+                  [(ngModel)]="champ.type"
+                  [disabled]="chargement || uploadEnCours"
+                >
+                  <option value="TEXT">Texte</option>
+                  <option value="NUMBER">Nombre</option>
+                  <option value="SELECT">Liste déroulante</option>
+                  <option value="CHECKBOX">Case à cocher</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- OPTIONS -->
+
+            <div
+              class="form-group"
+              *ngIf="champ.type === 'SELECT'"
+            >
+              <label [for]="'options' + i">
+                Options disponibles
+              </label>
+
+              <textarea
+                [id]="'options' + i"
+                [name]="'options' + i"
+                [(ngModel)]="champ.optionsText"
+                placeholder="Ex. S, M, L, XL, XXL"
+                rows="3"
+                [disabled]="chargement || uploadEnCours"
+              ></textarea>
+
+              <small>
+                Séparez les options par des virgules.
+              </small>
+            </div>
+
+            <!-- PARAMETRES -->
+
+            <div class="characteristic-settings">
+
+              <label class="switch-label">
+                <input
+                  type="checkbox"
+                  [name]="'actif' + i"
+                  [(ngModel)]="champ.isActive"
+                  [disabled]="chargement || uploadEnCours"
+                >
+
+                <span>
+                  Champ activé
+                </span>
+              </label>
+
+              <label class="switch-label">
+                <input
+                  type="checkbox"
+                  [name]="'obligatoire' + i"
+                  [(ngModel)]="champ.required"
+                  [disabled]="chargement || uploadEnCours"
+                >
+
+                <span>
+                  Champ obligatoire
+                </span>
+              </label>
+
+              <label class="switch-label">
+                <input
+                  type="checkbox"
+                  [name]="'filtre' + i"
+                  [(ngModel)]="champ.useAsFilter"
+                  [disabled]="chargement || uploadEnCours"
+                >
+
+                <span>
+                  Utiliser comme filtre dans la boutique
+                </span>
+              </label>
+
+            </div>
+
+          </div>
+
+          <!-- AJOUTER -->
+
+          <button
+            type="button"
+            class="add-characteristic-button"
+            (click)="ajouterCaracteristique()"
+            [disabled]="chargement || uploadEnCours"
+          >
+            + Ajouter une caractéristique
+          </button>
+
+          <p
+            class="empty-characteristics"
+            *ngIf="caracteristiques.length === 0"
+          >
+            Aucune caractéristique ajoutée.
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- ORDRE + IMAGE -->
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="sortOrder">
+            Ordre d'affichage
+          </label>
+
+          <input
+            id="sortOrder"
+            name="sortOrder"
+            type="number"
+            [(ngModel)]="categorie.sortOrder"
+            min="0"
+            [disabled]="chargement || uploadEnCours"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="image">
+            Image de la catégorie
+          </label>
+
+          <input
+            id="image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            (change)="selectionnerImage($event)"
+            [disabled]="chargement || uploadEnCours"
+          >
+
+          <small>
+            Formats acceptés : JPG, PNG, WEBP ou GIF.
+            Taille maximale : 20 Mo.
+          </small>
+        </div>
+
+      </div>
+
+      <!-- APERÇU IMAGE -->
+
+      <div
+        class="image-preview-container"
+        *ngIf="imagePreview"
       >
-        Créer la catégorie
-      </span>
 
-      <span
-        *ngIf="uploadEnCours"
-      >
-        Envoi de l'image...
-      </span>
+        <div class="image-preview">
+          <img
+            [src]="imagePreview"
+            alt="Aperçu de la catégorie"
+          >
+        </div>
 
-      <span
-        *ngIf="chargement && !uploadEnCours"
-      >
-        Création en cours...
-      </span>
+        <div class="image-preview-info">
+          <strong>
+            Image sélectionnée
+          </strong>
 
-    </button> 
+          <span *ngIf="imageSelectionnee">
+            {{ imageSelectionnee.name }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="remove-image-button"
+          (click)="supprimerImage()"
+          [disabled]="chargement || uploadEnCours"
+        >
+          Supprimer l'image
+        </button>
+
+      </div>
+
+      <!-- STATUT -->
+
+      <div class="status-group">
+        <label class="switch-label">
+
+          <input
+            type="checkbox"
+            name="isActive"
+            [(ngModel)]="categorie.isActive"
+            [disabled]="chargement || uploadEnCours"
+          >
+
+          <span>
+            Catégorie active
+          </span>
+
+        </label>
+      </div>
+
+      <!-- ACTIONS -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="annuler()"
+          [disabled]="chargement || uploadEnCours"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="chargement || uploadEnCours"
+        >
+
+          <span
+            *ngIf="!chargement && !uploadEnCours"
+          >
+            Créer la catégorie
+          </span>
+
+          <span *ngIf="uploadEnCours">
+            Envoi de l'image...
+          </span>
+
+          <span
+            *ngIf="chargement && !uploadEnCours"
+          >
+            Création en cours...
+          </span>
+
+        </button>
+
+      </div>
+
+    </form>
 
   </div>
 
-</form>
-</div> </div>
+</div>

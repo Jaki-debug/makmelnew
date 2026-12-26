@@ -35,7 +35,7 @@ export interface NotificationFilters {
 })
 export class NotificationsService {
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1';
+  private readonly apiUrl = 'http://localhost:3000/api/v1';
 
   constructor(private http: HttpClient) {}
 

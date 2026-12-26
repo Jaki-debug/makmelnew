@@ -20,7 +20,7 @@ import {
 })
 export class InventoryService {
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1/admin/inventory';
+  private readonly apiUrl = 'http://localhost:3000/api/v1/admin/inventory';
 
   constructor(private http: HttpClient) {}
 

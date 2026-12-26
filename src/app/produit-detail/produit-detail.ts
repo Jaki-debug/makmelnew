@@ -1,7 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-
 import { ActivatedRoute, Router } from '@angular/router';
-
 import { HttpClient } from '@angular/common/http';
 
 import { ProduitsService } from '../services/produit';
@@ -58,20 +56,16 @@ export class ProduitDetail implements OnInit {
 
     if (!this.produitId) {
       this.erreur = 'Identifiant du produit introuvable.';
-
       this.cdr.detectChanges();
-
       return;
     }
 
     this.chargerCategories();
-
     this.chargerProduit();
   }
 
   chargerCategories(): void {
     this.chargementCategories = true;
-
     this.erreurCategories = '';
 
     this.categoriesService.getCategories(1, 100, '', true).subscribe({
@@ -99,7 +93,6 @@ export class ProduitDetail implements OnInit {
         this.categories = liste;
 
         console.log('Catégories chargées :', this.categories);
-
         console.log('Nombre de catégories :', this.categories.length);
 
         this.categories.forEach((categorie: Categorie) => {
@@ -114,7 +107,6 @@ export class ProduitDetail implements OnInit {
         });
 
         this.chargementCategories = false;
-
         this.cdr.detectChanges();
       },
 
@@ -122,7 +114,6 @@ export class ProduitDetail implements OnInit {
         console.error('Erreur chargement catégories détail :', error);
 
         this.categories = [];
-
         this.chargementCategories = false;
 
         this.erreurCategories =
@@ -135,17 +126,11 @@ export class ProduitDetail implements OnInit {
 
   chargerProduit(): void {
     this.chargement = true;
-
     this.erreur = '';
-
     this.produit = null;
-
     this.produitActuel = null;
-
     this.variantes = [];
-
     this.images = [];
-
     this.erreurImages = '';
 
     this.cdr.detectChanges();
@@ -156,11 +141,8 @@ export class ProduitDetail implements OnInit {
 
         if (response?.success === false) {
           this.erreur = response?.message || 'Impossible de charger le produit.';
-
           this.chargement = false;
-
           this.cdr.detectChanges();
-
           return;
         }
 
@@ -174,20 +156,15 @@ export class ProduitDetail implements OnInit {
 
         if (!produitData) {
           this.erreur = 'Produit introuvable.';
-
           this.chargement = false;
-
           this.cdr.detectChanges();
-
           return;
         }
 
         this.produit = produitData;
-
         this.produitActuel = produitData;
 
         console.log('PRODUIT ACTUEL :', this.produitActuel);
-
         console.log('CATEGORY ID PRODUIT :', this.produitActuel?.categoryId);
 
         this.variantes = Array.isArray(produitData.variants)
@@ -223,7 +200,6 @@ export class ProduitDetail implements OnInit {
           'Une erreur est survenue lors du chargement du produit.';
 
         this.chargement = false;
-
         this.cdr.detectChanges();
       },
     });
@@ -231,7 +207,6 @@ export class ProduitDetail implements OnInit {
 
   chargerImagesProduit(productId: string): void {
     this.chargementImages = true;
-
     this.erreurImages = '';
 
     this.cdr.detectChanges();
@@ -259,7 +234,6 @@ export class ProduitDetail implements OnInit {
           }
 
           this.chargementImages = false;
-
           this.cdr.detectChanges();
         },
 
@@ -274,7 +248,6 @@ export class ProduitDetail implements OnInit {
             'Impossible de charger les images du produit.';
 
           this.chargementImages = false;
-
           this.cdr.detectChanges();
         },
       });
@@ -283,12 +256,10 @@ export class ProduitDetail implements OnInit {
   construireImages(imagesProduit: any[]): void {
     if (!Array.isArray(imagesProduit)) {
       this.images = [];
-
       return;
     }
 
     this.images = imagesProduit
-
       .map((image: any) => {
         const fileId =
           image?.fileId ||
@@ -310,6 +281,7 @@ export class ProduitDetail implements OnInit {
         if (url) {
           if (
             url.startsWith('https://api.commecheznous.fr') ||
+            url.startsWith('http://localhost:3000') ||
             url.startsWith('http://127.0.0.1:3000')
           ) {
             url = url.replace(/^http:\/\/(localhost|127\.0\.0\.1):3000/, '');
@@ -322,15 +294,11 @@ export class ProduitDetail implements OnInit {
 
         return {
           ...image,
-
           id: image?.id || image?.imageId || image?.productImageId || null,
-
           fileId,
-
           url,
         };
       })
-
       .filter((image: any) => !!image.url);
 
     this.cdr.detectChanges();
@@ -392,11 +360,7 @@ export class ProduitDetail implements OnInit {
     }
 
     const categorie = this.categories.find((item: Categorie) => {
-      return (
-        String(item?.id ?? '')
-          .trim()
-          .toLowerCase() === categoryId
-      );
+      return String(item?.id ?? '').trim().toLowerCase() === categoryId;
     });
 
     return categorie || null;
@@ -461,9 +425,8 @@ export class ProduitDetail implements OnInit {
 
     const categoriePrincipale = this.categories.find((item: Categorie) => {
       return (
-        String(item?.id ?? '')
-          .trim()
-          .toLowerCase() === String(categorie.parentId).trim().toLowerCase()
+        String(item?.id ?? '').trim().toLowerCase() ===
+        String(categorie.parentId).trim().toLowerCase()
       );
     });
 
@@ -554,7 +517,6 @@ export class ProduitDetail implements OnInit {
     this.produitsService.deleteProduit(this.produitId).subscribe({
       next: (response: any) => {
         console.log('Produit supprimé :', response);
-
         this.router.navigate(['/admin/produits']);
       },
 
@@ -572,7 +534,6 @@ export class ProduitDetail implements OnInit {
   recharger(): void {
     if (this.produitId) {
       this.chargerCategories();
-
       this.chargerProduit();
     }
   }

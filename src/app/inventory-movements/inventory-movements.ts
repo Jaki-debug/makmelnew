@@ -125,7 +125,7 @@ export class InventoryMovements implements OnInit {
       .set('limit', '100');
 
     this.http.get<any>(
-      'https://api.commecheznous.fr/api/v1/admin/inventory',
+      'http://localhost:3000/api/v1/admin/inventory',
       { params }
     ).subscribe({
       next: (response) => {
@@ -210,7 +210,7 @@ export class InventoryMovements implements OnInit {
       .set('limit', String(this.limit));
 
     this.http.get<InventoryMovementsResponse>(
-      'https://api.commecheznous.fr/api/v1/admin/inventory/movements',
+      'http://localhost:3000/api/v1/admin/inventory/movements',
       { params }
     ).subscribe({
       next: (response) => {

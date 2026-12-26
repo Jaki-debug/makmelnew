@@ -74,7 +74,7 @@ this.loading = true;
 this.error = '';
 
 this.http.get<InventoryAlertsResponse>(
-  'https://api.commecheznous.fr/api/v1/admin/inventory/alerts'
+  'http://localhost:3000/api/v1/admin/inventory/alerts'
 ).subscribe({
   next: (response) => {
     console.log('RÉPONSE ALERTES INVENTORY :', response);

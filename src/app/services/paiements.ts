@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class PaiementsService {
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1/admin/payments';
+  private readonly apiUrl = 'http://localhost:3000/api/v1/admin/payments';
 
   constructor(private http: HttpClient) {}
 

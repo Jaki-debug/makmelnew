@@ -57,6 +57,8 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
   categories: Categorie[] = [];
 
+  private categoriesCompletes: Categorie[] = [];
+
   categorieSelectionneeId = '';
 
   chargement = true;
@@ -71,7 +73,6 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
   erreurAjoutPanier = '';
 
-  // Filtres reçus du composant de filtres.
   filtresActifs: FiltresClientProduit = {};
 
   private rechercheSubscription?: Subscription;
@@ -80,6 +81,8 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   private ajoutPanierSubscription?: Subscription;
 
   private variantesCache = new Map<string, any>();
+
+  private derniereCategorieId = '';
 
   private readonly imageParDefaut =
     'assets/images/products/product-default.jpg';
@@ -94,13 +97,22 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+
     this.rechercheSubscription =
       this.route.queryParamMap.subscribe(params => {
+
         this.recherche = params.get('search') || '';
 
-        this.categorieSelectionneeId = String(
+        const nouvelleCategorieId = String(
           params.get('category') || ''
         ).trim().toLowerCase();
+
+        if (nouvelleCategorieId !== this.derniereCategorieId) {
+          this.derniereCategorieId = nouvelleCategorieId;
+          this.filtresActifs = {};
+        }
+
+        this.categorieSelectionneeId = nouvelleCategorieId;
 
         this.changeDetectorRef.detectChanges();
       });
@@ -110,6 +122,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+
     this.rechercheSubscription?.unsubscribe();
     this.categoriesSubscription?.unsubscribe();
     this.produitsSubscription?.unsubscribe();
@@ -121,11 +134,14 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   chargerCategories(): void {
+
     this.categoriesSubscription?.unsubscribe();
 
     this.categoriesSubscription =
       this.categoriesService.getCategories().subscribe({
+
         next: (response: any) => {
+
           let categoriesBackend: any[] = [];
 
           if (Array.isArray(response?.data?.items)) {
@@ -144,12 +160,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
             categoriesBackend = response;
           }
 
-          this.categories =
+          this.categoriesCompletes =
             this.extraireCategories(categoriesBackend);
 
           this.categoriesMap = {};
 
-          this.categories.forEach((categorie: Categorie) => {
+          this.categoriesCompletes.forEach((categorie: Categorie) => {
+
             const id = String(categorie.id)
               .trim()
               .toLowerCase();
@@ -159,6 +176,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
             if (id && nom) {
               this.categoriesMap[id] = nom;
             }
+
           });
 
           this.verifierCategoriesProduits();
@@ -167,9 +185,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         },
 
         error: (error: any) => {
+
           console.error('ERREUR CATEGORIES :', error);
 
           this.categories = [];
+          this.categoriesCompletes = [];
           this.categoriesMap = {};
 
           this.changeDetectorRef.detectChanges();
@@ -178,22 +198,39 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   extraireCategories(liste: any[]): Categorie[] {
+
     const resultat = new Map<string, Categorie>();
+    const intitulésHarmonises = new Map<string, string>();
 
     const parcourir = (
       elements: any[],
       parentIdHerite: string | null = null
     ): void => {
+
       for (const element of elements) {
+
         if (!element || element.id == null) {
           continue;
         }
 
-        const nom = element.name ?? element.nom;
+        const nomBrut = element.name ?? element.nom;
 
-        if (!nom) {
+        if (nomBrut == null || String(nomBrut).trim() === '') {
           continue;
         }
+
+        const nomNettoye = String(nomBrut)
+          .trim()
+          .replace(/\s+/g, ' ');
+
+        const cleIntitule = nomNettoye
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLocaleLowerCase('fr');
+
+        const nom = intitulésHarmonises.get(cleIntitule) ?? nomNettoye;
+
+        intitulésHarmonises.set(cleIntitule, nom);
 
         const id = String(element.id);
 
@@ -257,6 +294,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   chargerProduits(): void {
+
     this.produitsSubscription?.unsubscribe();
 
     this.chargement = true;
@@ -264,7 +302,9 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
     this.produitsSubscription =
       this.produitsService.getProduits(1, 50, '').subscribe({
+
         next: (response: any) => {
+
           let produitsBackend: any[] = [];
 
           if (Array.isArray(response?.data?.items)) {
@@ -284,10 +324,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
           }
 
           this.produits = produitsBackend.map((produit: any) => {
+
             const fileId = this.getFileId(produit);
 
             const imageUrl = fileId
-              ? `/api/v1/files/${fileId}`
+              ? `http://localhost:3000/api/v1/files/${fileId}`
               : this.getExistingImageUrl(produit);
 
             const produitClient: ProduitClient = {
@@ -317,9 +358,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         },
 
         error: (error: any) => {
+
           console.error('ERREUR PRODUITS :', error);
 
           this.produits = [];
+
+          this.verifierCategoriesProduits();
 
           this.erreur =
             error?.error?.error?.message ||
@@ -335,13 +379,124 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   verifierCategoriesProduits(): void {
-    this.produits.forEach((produit: ProduitClient) => {
-      const categorie = this.getCategorie(produit);
 
-      if (!categorie) {
-        return;
+    if (this.categoriesCompletes.length === 0) {
+      this.categories = [];
+      return;
+    }
+
+    const categoriesAvecProduits = new Set<string>();
+
+    this.produits.forEach((produit: ProduitClient) => {
+
+      this.getCategoryIds(produit).forEach(id => {
+        categoriesAvecProduits.add(
+          String(id).trim().toLowerCase()
+        );
+      });
+
+      const nomCategorie =
+        this.normaliserCleCategorie(this.getCategorie(produit));
+
+      if (
+        nomCategorie &&
+        nomCategorie !== this.normaliserCleCategorie('Sans catégorie')
+      ) {
+
+        const categorieCorrespondante =
+          this.categoriesCompletes.find(categorie =>
+            this.normaliserCleCategorie(categorie.name) === nomCategorie
+          );
+
+        if (categorieCorrespondante) {
+          categoriesAvecProduits.add(
+            String(categorieCorrespondante.id).trim().toLowerCase()
+          );
+        }
       }
     });
+
+    const categoriesVisibles =
+      new Set<string>(categoriesAvecProduits);
+
+    this.categoriesCompletes.forEach(categorie => {
+
+      const id = String(categorie.id).trim().toLowerCase();
+
+      const parentId = categorie.parentId == null
+        ? ''
+        : String(categorie.parentId).trim().toLowerCase();
+
+      if (categoriesAvecProduits.has(id)) {
+
+        let parentCourant = parentId;
+
+        while (parentCourant) {
+
+          if (categoriesVisibles.has(parentCourant)) {
+            break;
+          }
+
+          categoriesVisibles.add(parentCourant);
+
+          const parent = this.categoriesCompletes.find(
+            element =>
+              String(element.id).trim().toLowerCase() === parentCourant
+          );
+
+          parentCourant = parent?.parentId == null
+            ? ''
+            : String(parent.parentId).trim().toLowerCase();
+        }
+      }
+    });
+
+    this.categories = this.categoriesCompletes.filter(categorie =>
+      categoriesVisibles.has(
+        String(categorie.id).trim().toLowerCase()
+      )
+    );
+
+    if (
+      this.categorieSelectionneeId &&
+      !this.categories.some(categorie =>
+        String(categorie.id).trim().toLowerCase() ===
+        this.categorieSelectionneeId
+      )
+    ) {
+      this.categorieSelectionneeId = '';
+    }
+  }
+
+  private normaliserCleCategorie(nom: string): string {
+
+    return String(nom || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr');
+  }
+
+  // =====================================================
+  // NOM DE LA CATÉGORIE SÉLECTIONNÉE
+  // =====================================================
+
+  get nomCategorieSelectionnee(): string {
+
+    const id = String(this.categorieSelectionneeId || '')
+      .trim()
+      .toLowerCase();
+
+    if (!id) {
+      return '';
+    }
+
+    const categorie = this.categoriesCompletes.find(element =>
+      String(element.id).trim().toLowerCase() === id
+    );
+
+    return categorie?.name || this.categoriesMap[id] || '';
   }
 
   // =====================================================
@@ -352,11 +507,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     resultat: Set<string>,
     valeur: any
   ): void {
+
     if (valeur == null || valeur === '') {
       return;
     }
 
     if (typeof valeur === 'object') {
+
       if (Array.isArray(valeur)) {
         valeur.forEach(element => {
           this.ajouterIdentifiantCategorie(resultat, element);
@@ -385,6 +542,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   getCategoryIds(produit: Produit): Set<string> {
+
     const p = produit as any;
     const resultat = new Set<string>();
 
@@ -425,6 +583,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   getCategorie(produit: Produit): string {
+
     const p = produit as any;
     const categoryId = this.getCategoryId(produit);
 
@@ -441,6 +600,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     }
 
     if (p?.categories?.length) {
+
       const premiereCategorie = p.categories[0];
 
       if (premiereCategorie?.name || premiereCategorie?.nom) {
@@ -460,6 +620,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   getFileId(produit: any): string {
+
     return (
       produit?.primaryImageFileId ||
       produit?.primaryImage?.fileId ||
@@ -482,7 +643,8 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   getExistingImageUrl(produit: any): string {
-    let url =
+
+    const url =
       produit?.primaryImageUrl ||
       produit?.primaryImage?.url ||
       produit?.imageUrl ||
@@ -492,20 +654,21 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       produit?.imagesProduit?.[0]?.url ||
       '';
 
-    if (
-      typeof url === 'string' &&
-      (
-        url.startsWith('https://api.commecheznous.fr') ||
-        url.startsWith('http://127.0.0.1:3000')
-      )
-    ) {
-      url = url.replace(
-        /^http:\/\/(localhost|127\.0\.0\.1):3000/,
-        ''
-      );
+    if (typeof url !== 'string' || !url.trim()) {
+      return '';
     }
 
-    return typeof url === 'string' ? url : '';
+    if (/^https?:\/\//i.test(url)) {
+      return url;
+    }
+
+    const apiBase =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1'
+        ? 'http://127.0.0.1:3000'
+        : 'http://localhost:3000';
+
+    return `${apiBase}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 
   getImage(produit: ProduitClient): string {
@@ -514,7 +677,6 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
   imageErreur(produit: ProduitClient): void {
     produit.imageUrl = this.imageParDefaut;
-
     this.changeDetectorRef.detectChanges();
   }
 
@@ -523,14 +685,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   filtrerParCategorie(categorieId: string): void {
-    this.categorieSelectionneeId = String(
-      categorieId || ''
-    ).trim().toLowerCase();
 
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        category: this.categorieSelectionneeId || null
+        category: categorieId || null
       },
       queryParamsHandling: 'merge'
     });
@@ -539,10 +698,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   getIdsCategorieEtDescendants(
     categorieId: string
   ): Set<string> {
+
     const ids = new Set<string>();
     const aExplorer: string[] = [categorieId];
 
     while (aExplorer.length > 0) {
+
       const idCourant = aExplorer.pop()!
         .trim()
         .toLowerCase();
@@ -553,13 +714,14 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
       ids.add(idCourant);
 
-      const enfants = this.categories.filter(categorie =>
+      const enfants = this.categoriesCompletes.filter(categorie =>
         String(categorie.parentId ?? '')
           .trim()
           .toLowerCase() === idCourant
       );
 
       for (const enfant of enfants) {
+
         const enfantId = String(enfant.id)
           .trim()
           .toLowerCase();
@@ -573,15 +735,39 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     return ids;
   }
 
-  /** Reçoit les filtres envoyés par le composant de filtres. */
+  // Produits disponibles pour alimenter les filtres dynamiques.
+  get produitsPourFiltres(): ProduitClient[] {
+
+    const categorieId = String(
+      this.categorieSelectionneeId || ''
+    ).trim().toLowerCase();
+
+    if (!categorieId) {
+      return this.produits;
+    }
+
+    const idsAutorises =
+      this.getIdsCategorieEtDescendants(categorieId);
+
+    return this.produits.filter(produit => {
+
+      const idsProduit = this.getCategoryIds(produit);
+
+      return Array.from(idsProduit).some(id =>
+        idsAutorises.has(id)
+      );
+    });
+  }
+
   appliquerFiltres(filtres: FiltresClientProduit): void {
+
     this.filtresActifs = { ...(filtres || {}) };
 
     this.changeDetectorRef.detectChanges();
   }
 
-  /** Filtre les produits selon la recherche, la catégorie et les critères. */
   produitsFiltres(): ProduitClient[] {
+
     const recherche = this.recherche
       .trim()
       .toLocaleLowerCase('fr');
@@ -595,6 +781,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       : null;
 
     return this.produits.filter((produit: ProduitClient) => {
+
       const idsProduit = this.getCategoryIds(produit);
 
       const correspondCategorie =
@@ -631,11 +818,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     produit: ProduitClient,
     filtres: FiltresClientProduit
   ): boolean {
+
     const aDesFiltres =
       filtres.minPrice !== undefined ||
       filtres.maxPrice !== undefined ||
       !!filtres.size?.trim() ||
       !!filtres.color?.trim() ||
+      !!filtres.model?.trim() ||
       !!filtres.brand?.trim() ||
       filtres.inStock !== undefined;
 
@@ -645,12 +834,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
     const variantes = this.extraireVariantes(produit);
 
-    // Les critères de variante doivent correspondre à une même variante.
     const candidats = variantes.length > 0
       ? variantes
       : [produit];
 
     return candidats.some((variante: any) => {
+
       const taille = this.texteChamp(
         variante?.size ??
         variante?.attributes?.size ??
@@ -668,6 +857,15 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         (produit as any)?.color ??
         (produit as any)?.colour ??
         (produit as any)?.attributes?.color
+      );
+
+      const modele = this.texteChamp(
+        variante?.model ??
+        variante?.attributes?.model ??
+        variante?.options?.model ??
+        variante?.name ??
+        (produit as any)?.model ??
+        (produit as any)?.attributes?.model
       );
 
       const marque = this.texteChamp(
@@ -691,6 +889,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       if (
         filtres.color?.trim() &&
         !this.texteContient(couleur, filtres.color)
+      ) {
+        return false;
+      }
+
+      if (
+        filtres.model?.trim() &&
+        !this.texteContient(modele, filtres.model)
       ) {
         return false;
       }
@@ -722,13 +927,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       }
 
       if (filtres.inStock !== undefined) {
+
         const disponible = this.disponibiliteVariante(
           variante,
           produit as any
         );
 
-        // Si le stock est inconnu, on ne suppose pas que le produit
-        // est disponible ou indisponible.
         if (
           disponible === null ||
           disponible !== filtres.inStock
@@ -742,6 +946,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   private texteChamp(valeur: any): string {
+
     if (valeur === null || valeur === undefined) {
       return '';
     }
@@ -759,16 +964,17 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     valeur: string,
     recherche: string
   ): boolean {
+
     return valeur
       .toLocaleLowerCase('fr')
       .includes(recherche.trim().toLocaleLowerCase('fr'));
   }
 
-  /** Renvoie une plage de prix pour les produits à variantes. */
   private obtenirPrixFiltrable(
     produit: any,
     variante: any
   ): { min: number; max: number } {
+
     const prixVariante = this.nombreValide(
       variante?.price ??
       variante?.prix ??
@@ -806,6 +1012,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     );
 
     if (prixMin !== null || prixMax !== null) {
+
       const min = prixMin ?? prixMax ?? 0;
       const max = prixMax ?? prixMin ?? min;
 
@@ -815,7 +1022,6 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       };
     }
 
-    // Sans prix connu, le produit ne peut pas satisfaire un filtre de prix.
     return {
       min: Number.POSITIVE_INFINITY,
       max: Number.NEGATIVE_INFINITY
@@ -823,6 +1029,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   private nombreValide(valeur: any): number | null {
+
     if (
       valeur === null ||
       valeur === undefined ||
@@ -836,11 +1043,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     return Number.isFinite(nombre) ? nombre : null;
   }
 
-  /** Retourne true/false si le stock est connu, sinon null. */
   private disponibiliteVariante(
     variante: any,
     produit: any
   ): boolean | null {
+
     const indicateurs = [
       variante?.inStock,
       variante?.in_stock,
@@ -857,11 +1064,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     ];
 
     for (const indicateur of indicateurs) {
+
       if (typeof indicateur === 'boolean') {
         return indicateur;
       }
 
       if (typeof indicateur === 'string') {
+
         const texte = indicateur.trim().toLowerCase();
 
         if ([
@@ -910,11 +1119,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     ];
 
     for (const valeur of valeursStock) {
+
       if (
         valeur !== null &&
         valeur !== undefined &&
         valeur !== ''
       ) {
+
         const quantite = Number(valeur);
 
         if (Number.isFinite(quantite)) {
@@ -927,6 +1138,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   rechercher(): void {
+
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
@@ -938,9 +1150,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   reinitialiserRecherche(): void {
+
     this.recherche = '';
     this.categorieSelectionneeId = '';
     this.filtresActifs = {};
+    this.derniereCategorieId = '';
 
     this.router.navigate([], {
       relativeTo: this.route,
@@ -959,6 +1173,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   getPrix(produit: Produit): number {
+
     const p = produit as any;
 
     return Number(
@@ -971,6 +1186,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   getAncienPrix(produit: Produit): number {
+
     const p = produit as any;
 
     return Number(
@@ -982,6 +1198,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   getBadge(produit: Produit): string {
+
     if (produit.status === 'ACTIVE') {
       return '';
     }
@@ -990,6 +1207,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   formatPrice(prix: number): string {
+
     return (
       new Intl.NumberFormat('fr-FR').format(prix) +
       ' FCFA'
@@ -1001,6 +1219,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   voirProduit(produit: ProduitClient): void {
+
     if (!produit?.id) {
       return;
     }
@@ -1021,6 +1240,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   private extraireVariantes(produitDetail: any): any[] {
+
     if (Array.isArray(produitDetail?.variants)) {
       return produitDetail.variants;
     }
@@ -1065,7 +1285,9 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   private obtenirPremiereVarianteActive(
     variantes: any[]
   ): any | null {
+
     return variantes.find((variante: any) => {
+
       const id =
         variante?.id ??
         variante?.variantId ??
@@ -1098,10 +1320,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         active &&
         stockDisponible
       );
+
     }) ?? null;
   }
 
   private obtenirVarianteConnue(produit: any): any | null {
+
     if (!produit) {
       return null;
     }
@@ -1136,9 +1360,11 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   }
 
   private extraireProduitDetail(response: any): any {
+
     let donnees = response;
 
     for (let i = 0; i < 6; i++) {
+
       if (
         donnees?.data &&
         typeof donnees.data === 'object' &&
@@ -1181,6 +1407,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   private obtenirVariantePourAjout(
     produit: ProduitClient
   ): Observable<any> {
+
     const produitId = String(produit.id);
 
     const varianteEnCache =
@@ -1194,13 +1421,16 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
       this.obtenirVarianteConnue(produit);
 
     if (varianteCatalogue) {
+
       this.variantesCache.set(produitId, varianteCatalogue);
 
       return of(varianteCatalogue);
     }
 
     return this.produitsService.getProduit(produitId).pipe(
+
       map((response: any) => {
+
         const produitDetail =
           this.extraireProduitDetail(response);
 
@@ -1225,9 +1455,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
   // =====================================================
 
   ajouterAuPanier(produit: Produit): void {
+
     if (!produit?.id) {
+
       this.erreurAjoutPanier = 'Produit introuvable.';
       this.messagePanier = '';
+
       return;
     }
 
@@ -1236,6 +1469,7 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
     }
 
     this.ajoutEnCoursId = String(produit.id);
+
     this.messagePanier = '';
     this.erreurAjoutPanier = '';
 
@@ -1245,7 +1479,9 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
 
     this.ajoutPanierSubscription =
       this.obtenirVariantePourAjout(produit as ProduitClient).pipe(
+
         switchMap((variante: any) => {
+
           const variantId =
             variante?.id ??
             variante?.variantId ??
@@ -1269,11 +1505,13 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         }),
 
         tap(() => {
+
           this.messagePanier =
             `${produit.name || 'Le produit'} a été ajouté au panier.`;
         }),
 
         catchError((error: any) => {
+
           this.erreurAjoutPanier =
             error?.error?.error?.message ??
             error?.error?.message ??
@@ -1286,10 +1524,12 @@ export class ClientProduitCatalogue implements OnInit, OnDestroy {
         }),
 
         finalize(() => {
+
           this.ajoutEnCoursId = null;
 
           this.changeDetectorRef.detectChanges();
         })
+
       ).subscribe();
   }
 }

@@ -14,7 +14,7 @@ export interface DashboardPeriodeGeneral {
 export class DashboardGeneral {
 
   private readonly apiUrl =
-    'https://api.commecheznous.fr/api/v1/admin/dashboard';
+    'http://localhost:3000/api/v1/admin/dashboard';
 
   constructor(
     private http: HttpClient

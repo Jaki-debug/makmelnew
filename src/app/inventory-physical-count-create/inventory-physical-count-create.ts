@@ -70,7 +70,7 @@ this.messageSucces = '';
 
 this.http
   .get<InventoryResponse>(
-    'https://api.commecheznous.fr/api/v1/admin/inventory?page=1&limit=100'
+    'http://localhost:3000/api/v1/admin/inventory?page=1&limit=100'
   )
   .subscribe({
 
@@ -350,7 +350,7 @@ console.log(
 
 this.http
   .post<PhysicalCountResponse>(
-    'https://api.commecheznous.fr/api/v1/admin/inventory/counts',
+    'http://localhost:3000/api/v1/admin/inventory/counts',
     body
   )
   .subscribe({

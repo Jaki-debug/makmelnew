@@ -2,14 +2,14 @@
 /* =========================================
    FILTRES PRODUITS — MAK & MEL
    Inspiration : Amazon
-   Thème : blanc et violet
+   Thème : blanc, champagne et beige
 ========================================= */
 
 :host {
   display: block;
   width: 100%;
   min-width: 0;
-  color: #222222;
+  color: #38332e;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -36,7 +36,7 @@
   gap: 9px;
   min-width: 0;
   padding: 15px 0;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e9dfd4;
 }
 
 .filter-group:first-child {
@@ -49,7 +49,7 @@
 
 .filter-title {
   margin: 0;
-  color: #222222;
+  color: #38332e;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
@@ -57,7 +57,7 @@
 
 .filter-description {
   margin: -3px 0 2px;
-  color: #666666;
+  color: #827b72;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -65,7 +65,7 @@
 .filter-label {
   display: block;
   margin: 0;
-  color: #444444;
+  color: #51483e;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
@@ -83,11 +83,11 @@
   min-height: 39px;
   margin: 0;
   padding: 9px 10px;
-  border: 1px solid #cfcfcf;
+  border: 1px solid #e2d8cc;
   border-radius: 5px;
   outline: none;
   background: #ffffff;
-  color: #222222;
+  color: #38332e;
   font-family: inherit;
   font-size: 12px;
   line-height: 1.4;
@@ -97,14 +97,14 @@
 }
 
 .filter-group input::placeholder {
-  color: #999999;
+  color: #a39a8e;
   opacity: 1;
 }
 
 .filter-group input:focus,
 .filter-group select:focus {
-  border-color: #79509a;
-  box-shadow: 0 0 0 3px rgba(121, 80, 154, 0.12);
+  border-color: #b8956b;
+  box-shadow: 0 0 0 3px rgba(184, 149, 107, 0.13);
 }
 
 .filter-group select {
@@ -113,6 +113,7 @@
 
 /* Retirer les flèches de saisie numérique
    uniquement sur les navigateurs Chromium. */
+
 .filter-group input[type="number"]::-webkit-inner-spin-button,
 .filter-group input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
@@ -138,7 +139,7 @@
 }
 
 .filter-field label {
-  color: #555555;
+  color: #625a51;
   font-size: 11px;
   font-weight: 600;
 }
@@ -149,7 +150,7 @@
   justify-content: center;
   min-height: 39px;
   padding-bottom: 1px;
-  color: #777777;
+  color: #827b72;
   font-size: 14px;
 }
 
@@ -230,27 +231,27 @@
 }
 
 .btn-apply-filters {
-  border-color: #79509a;
-  background: #79509a;
+  border-color: #b8956b;
+  background: #b8956b;
   color: #ffffff;
 }
 
 .btn-apply-filters:hover {
-  border-color: #603a7b;
-  background: #603a7b;
-  box-shadow: 0 3px 8px rgba(104, 64, 135, 0.16);
+  border-color: #9f7d55;
+  background: #9f7d55;
+  box-shadow: 0 3px 8px rgba(128, 99, 67, 0.16);
 }
 
 .btn-clear-filters {
-  border-color: #d6d6d6;
+  border-color: #e2d8cc;
   background: #ffffff;
-  color: #333333;
+  color: #51483e;
 }
 
 .btn-clear-filters:hover {
-  border-color: #bfa9cf;
-  background: #f8f4fb;
-  color: #684087;
+  border-color: #d7b995;
+  background: #f5ede4;
+  color: #806343;
 }
 
 .btn-apply-filters:active,
@@ -264,7 +265,7 @@
 
 .btn-apply-filters:focus-visible,
 .btn-clear-filters:focus-visible {
-  outline: 3px solid rgba(121, 80, 154, 0.35);
+  outline: 3px solid rgba(184, 149, 107, 0.35);
   outline-offset: 3px;
 }
 

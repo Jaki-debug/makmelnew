@@ -1,436 +1,508 @@
+
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpHeaders
+} from '@angular/common/http';
+
 import { Observable } from 'rxjs';
 
 export interface LoginRequest {
-email: string;
-password: string;
+  email: string;
+  password: string;
 }
 
 export interface User {
-id: string;
-email: string;
-firstName: string;
-lastName: string;
-roles: string[];
-permissions: string[];
-mfaEnabled: boolean;
-mustChangePassword: boolean;
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  roles: string[];
+  permissions: string[];
+  mfaEnabled: boolean;
+  mustChangePassword: boolean;
 }
 
 export interface LoginResponse {
-success: boolean;
-data: {
-mfaRequired?: boolean;
-mfaToken?: string;
-passwordChangeToken?: string;
-accessToken?: string;
-user?: User;
-};
-message: string;
+  success: boolean;
+  data: {
+    mfaRequired?: boolean;
+    mfaToken?: string;
+    passwordChangeToken?: string;
+    accessToken?: string;
+    user?: User;
+  };
+  message: string;
 }
 
 export interface MfaVerifyResponse {
-success: boolean;
-data: {
-passwordChangeToken?: string;
-accessToken?: string;
-user?: User;
-};
-message: string;
+  success: boolean;
+  data: {
+    passwordChangeToken?: string;
+    accessToken?: string;
+    user?: User;
+  };
+  message: string;
 }
 
 export interface MeResponse {
-success: boolean;
-data: User;
-message: string;
+  success: boolean;
+  data: User;
+  message: string;
 }
 
 export interface MfaSetupResponse {
-success: boolean;
-data: {
-secret: string;
-otpauthUrl: string;
-};
-message: string;
+  success: boolean;
+  data: {
+    secret: string;
+    otpauthUrl: string;
+  };
+  message: string;
 }
 
 @Injectable({
-providedIn: 'root'
+  providedIn: 'root'
 })
 export class Auth {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1/auth';
+  private apiUrl = 'http://localhost:3000/api/v1/auth';
 
-constructor(
-private http: HttpClient
-) {}
+  constructor(
+    private http: HttpClient
+  ) {}
 
-login(
-email: string,
-password: string
-): Observable<LoginResponse> {
+  // =========================
+  // HEADERS AUTHENTIFICATION
+  // =========================
 
-return this.http.post<LoginResponse>(
-  this.apiUrl + '/login',
-  {
-    email: email,
-    password: password
-  },
-  {
-    withCredentials: true
+  private getAuthHeaders(): HttpHeaders {
+
+    const token = this.getToken();
+
+    return new HttpHeaders({
+      Authorization: token
+        ? `Bearer ${token}`
+        : ''
+    });
   }
-);
 
-}
+  // =========================
+  // CONNEXION
+  // =========================
 
-verifyMfa(
-mfaToken: string,
-code: string
-): Observable<MfaVerifyResponse> {
+  login(
+    email: string,
+    password: string
+  ): Observable<LoginResponse> {
 
-return this.http.post<MfaVerifyResponse>(
-  this.apiUrl + '/mfa/verify',
-  {
-    mfaToken: mfaToken,
-    code: code
-  },
-  {
-    withCredentials: true
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      {
+        email,
+        password
+      },
+      {
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // MFA VERIFICATION
+  // =========================
 
-me(): Observable<MeResponse> {
+  verifyMfa(
+    mfaToken: string,
+    code: string
+  ): Observable<MfaVerifyResponse> {
 
-return this.http.get<MeResponse>(
-  this.apiUrl + '/me',
-  {
-    withCredentials: true
+    return this.http.post<MfaVerifyResponse>(
+      `${this.apiUrl}/mfa/verify`,
+      {
+        mfaToken,
+        code
+      },
+      {
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // PROFIL UTILISATEUR
+  // =========================
 
-refresh(): Observable<any> {
+  me(): Observable<MeResponse> {
 
-return this.http.post(
-  this.apiUrl + '/refresh',
-  {},
-  {
-    withCredentials: true
+    return this.http.get<MeResponse>(
+      `${this.apiUrl}/me`,
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // RENOUVELLEMENT TOKEN
+  // =========================
 
-logout(): Observable<any> {
+  refresh(): Observable<any> {
 
-return this.http.post(
-  this.apiUrl + '/logout',
-  {},
-  {
-    withCredentials: true
+    return this.http.post(
+      `${this.apiUrl}/refresh`,
+      {},
+      {
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // DECONNEXION
+  // =========================
 
-changePassword(
-currentPassword: string,
-newPassword: string
-): Observable<any> {
+  logout(): Observable<any> {
 
-return this.http.patch(
-  this.apiUrl + '/change-password',
-  {
-    currentPassword: currentPassword,
-    newPassword: newPassword
-  },
-  {
-    withCredentials: true
+    return this.http.post(
+      `${this.apiUrl}/logout`,
+      {},
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // CHANGEMENT MOT DE PASSE
+  // =========================
 
-changePasswordRequired(
-passwordChangeToken: string,
-currentPassword: string,
-newPassword: string
-): Observable<any> {
+  changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Observable<any> {
 
-const headers = new HttpHeaders({
-  Authorization: `Bearer ${passwordChangeToken}`
-});
-
-return this.http.post(
-  this.apiUrl + '/change-password-required',
-  {
-    currentPassword: currentPassword,
-    newPassword: newPassword
-  },
-  {
-    headers: headers,
-    withCredentials: true
+    return this.http.patch(
+      `${this.apiUrl}/change-password`,
+      {
+        currentPassword,
+        newPassword
+      },
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // CHANGEMENT MOT DE PASSE OBLIGATOIRE
+  // =========================
 
-mfaSetup(): Observable<MfaSetupResponse> {
+  changePasswordRequired(
+    passwordChangeToken: string,
+    currentPassword: string,
+    newPassword: string
+  ): Observable<any> {
 
-return this.http.post<MfaSetupResponse>(
-  this.apiUrl + '/mfa/setup',
-  {},
-  {
-    withCredentials: true
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${passwordChangeToken}`
+    });
+
+    return this.http.post(
+      `${this.apiUrl}/change-password-required`,
+      {
+        currentPassword,
+        newPassword
+      },
+      {
+        headers,
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // MFA SETUP
+  // =========================
 
-mfaConfirm(
-code: string
-): Observable<any> {
+  mfaSetup(): Observable<MfaSetupResponse> {
 
-return this.http.post(
-  this.apiUrl + '/mfa/confirm',
-  {
-    code: code
-  },
-  {
-    withCredentials: true
+    return this.http.post<MfaSetupResponse>(
+      `${this.apiUrl}/mfa/setup`,
+      {},
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // MFA CONFIRMATION
+  // =========================
 
-mfaDisable(
-code: string
-): Observable<any> {
+  mfaConfirm(
+    code: string
+  ): Observable<any> {
 
-return this.http.post(
-  this.apiUrl + '/mfa/disable',
-  {
-    code: code
-  },
-  {
-    withCredentials: true
+    return this.http.post(
+      `${this.apiUrl}/mfa/confirm`,
+      {
+        code
+      },
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
   }
-);
 
-}
+  // =========================
+  // MFA DESACTIVATION
+  // =========================
+
+  mfaDisable(
+    code: string
+  ): Observable<any> {
+
+    return this.http.post(
+      `${this.apiUrl}/mfa/disable`,
+      {
+        code
+      },
+      {
+        headers: this.getAuthHeaders(),
+        withCredentials: true
+      }
+    );
+  }
+
+  // =========================
+  // GESTION DU TOKEN
+  // =========================
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  getToken(): string | null {
+
+    return localStorage.getItem(
+      'accessToken'
+    );
+  }
+
+  setToken(
+    token: string
+  ): void {
+
+    localStorage.setItem(
+      'accessToken',
+      token
+    );
+  }
+
+  removeToken(): void {
+
+    localStorage.removeItem(
+      'accessToken'
+    );
+  }
+
+  // =========================
+  // GESTION MFA TOKEN
+  // =========================
+
+  getMfaToken(): string | null {
+
+    return localStorage.getItem(
+      'mfaToken'
+    );
+  }
+
+  setMfaToken(
+    token: string
+  ): void {
+
+    localStorage.setItem(
+      'mfaToken',
+      token
+    );
+  }
+
+  removeMfaToken(): void {
+
+    localStorage.removeItem(
+      'mfaToken'
+    );
+  }
+
+  // =========================
+  // GESTION PASSWORD CHANGE TOKEN
+  // =========================
+
+  getPasswordChangeToken(): string | null {
+
+    return localStorage.getItem(
+      'passwordChangeToken'
+    );
+  }
+
+  setPasswordChangeToken(
+    token: string
+  ): void {
+
+    localStorage.setItem(
+      'passwordChangeToken',
+      token
+    );
+  }
+
+  removePasswordChangeToken(): void {
+
+    localStorage.removeItem(
+      'passwordChangeToken'
+    );
+  }
+
+  // =========================
+  // UTILISATEUR
+  // =========================
+
+  getUtilisateur(): User | null {
+
+    const utilisateur = localStorage.getItem(
+      'utilisateur'
+    );
 
-isLoggedIn(): boolean {
-return !!this.getToken();
-}
+    if (!utilisateur) {
+      return null;
+    }
 
-getToken(): string | null {
-return localStorage.getItem(
-'accessToken'
-);
-}
+    try {
+      return JSON.parse(utilisateur) as User;
+    } catch {
+      return null;
+    }
+  }
 
-setToken(
-token: string
-): void {
+  setUtilisateur(
+    utilisateur: User
+  ): void {
 
-localStorage.setItem(
-  'accessToken',
-  token
-);
+    localStorage.setItem(
+      'utilisateur',
+      JSON.stringify(utilisateur)
+    );
+  }
 
-}
+  // =========================
+  // ROLE
+  // =========================
 
-removeToken(): void {
+  getRole(): string | null {
 
-localStorage.removeItem(
-  'accessToken'
-);
+    const utilisateur = this.getUtilisateur();
 
-}
+    if (
+      !utilisateur ||
+      !utilisateur.roles
+    ) {
+      return null;
+    }
 
-getMfaToken(): string | null {
+    return utilisateur.roles[0] || null;
+  }
 
-return localStorage.getItem(
-  'mfaToken'
-);
+  // =========================
+  // PERMISSIONS
+  // =========================
 
-}
+  getPermissions(): string[] {
 
-setMfaToken(
-token: string
-): void {
+    const utilisateur = this.getUtilisateur();
 
-localStorage.setItem(
-  'mfaToken',
-  token
-);
+    if (
+      !utilisateur ||
+      !utilisateur.permissions
+    ) {
+      return [];
+    }
 
-}
+    return utilisateur.permissions;
+  }
 
-removeMfaToken(): void {
+  hasPermission(
+    permission: string
+  ): boolean {
 
-localStorage.removeItem(
-  'mfaToken'
-);
+    return this
+      .getPermissions()
+      .includes(permission);
+  }
 
-}
+  hasAnyPermission(
+    permissions: string[]
+  ): boolean {
 
-getPasswordChangeToken(): string | null {
+    return permissions.some(
+      permission =>
+        this.hasPermission(permission)
+    );
+  }
 
-return localStorage.getItem(
-  'passwordChangeToken'
-);
+  hasAllPermissions(
+    permissions: string[]
+  ): boolean {
 
-}
+    return permissions.every(
+      permission =>
+        this.hasPermission(permission)
+    );
+  }
 
-setPasswordChangeToken(
-token: string
-): void {
+  // =========================
+  // SAUVEGARDE SESSION
+  // =========================
 
-localStorage.setItem(
-  'passwordChangeToken',
-  token
-);
+  saveSession(
+    accessToken: string,
+    user: User
+  ): void {
 
-}
+    this.setToken(accessToken);
 
-removePasswordChangeToken(): void {
+    this.setUtilisateur(user);
 
-localStorage.removeItem(
-  'passwordChangeToken'
-);
+    this.removeMfaToken();
 
-}
+    this.removePasswordChangeToken();
+  }
 
-getUtilisateur(): User | null {
+  // =========================
+  // RESTAURATION SESSION
+  // =========================
 
-const utilisateur =
-  localStorage.getItem(
-    'utilisateur'
-  );
+  restoreSession(): Observable<MeResponse> {
 
-if (utilisateur) {
-  return JSON.parse(utilisateur);
-}
+    return this.me();
+  }
 
-return null;
+  // =========================
+  // SUPPRESSION SESSION
+  // =========================
 
-}
+  clearSession(): void {
 
-setUtilisateur(
-utilisateur: User
-): void {
+    localStorage.removeItem('accessToken');
 
-localStorage.setItem(
-  'utilisateur',
-  JSON.stringify(utilisateur)
-);
+    localStorage.removeItem('utilisateur');
 
-}
+    localStorage.removeItem('mfaToken');
 
-getRole(): string | null {
+    localStorage.removeItem('passwordChangeToken');
+  }
 
-const utilisateur =
-  this.getUtilisateur();
-
-if (
-  !utilisateur ||
-  !utilisateur.roles
-) {
-  return null;
-}
-
-return utilisateur.roles[0] || null;
-
-}
-
-getPermissions(): string[] {
-
-const utilisateur =
-  this.getUtilisateur();
-
-if (
-  !utilisateur ||
-  !utilisateur.permissions
-) {
-  return [];
-}
-
-return utilisateur.permissions;
-
-}
-
-hasPermission(
-permission: string
-): boolean {
-
-return this
-  .getPermissions()
-  .includes(permission);
-
-}
-
-hasAnyPermission(
-permissions: string[]
-): boolean {
-
-return permissions.some(
-  permission =>
-    this.hasPermission(permission)
-);
-
-}
-
-hasAllPermissions(
-permissions: string[]
-): boolean {
-
-return permissions.every(
-  permission =>
-    this.hasPermission(permission)
-);
-
-}
-
-saveSession(
-accessToken: string,
-user: User
-): void {
-
-this.setToken(
-  accessToken
-);
-
-this.setUtilisateur(
-  user
-);
-
-this.removeMfaToken();
-this.removePasswordChangeToken();
-
-}
-
-clearSession(): void {
-
-localStorage.removeItem(
-  'accessToken'
-);
-
-localStorage.removeItem(
-  'utilisateur'
-);
-
-localStorage.removeItem(
-  'mfaToken'
-);
-
-localStorage.removeItem(
-  'passwordChangeToken'
-);
-
-}
 }

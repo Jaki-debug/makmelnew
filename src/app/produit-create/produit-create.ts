@@ -45,7 +45,7 @@ styleUrl: './produit-create.css'
 })
 export class ProduitCreate implements OnInit, OnDestroy {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1';
+private apiUrl = 'http://localhost:3000/api/v1';
 
 etape = 1;
 productId = '';

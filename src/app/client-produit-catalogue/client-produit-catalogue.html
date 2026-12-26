@@ -1,3 +1,5 @@
+
+```html
 <app-client-header></app-client-header>
 
 <div class="catalogue-page">
@@ -25,37 +27,39 @@
 
     <!-- MISE EN PAGE PRINCIPALE -->
     <div class="catalogue-layout">
-      <!-- =========================================
-           COLONNE DE GAUCHE : CATÉGORIES ET FILTRES
-      ========================================== -->
+      <!-- COLONNE DE GAUCHE : CATÉGORIES ET FILTRES -->
       <aside class="catalogue-sidebar">
         <!-- CATÉGORIES -->
         <section class="catalogue-sidebar-section">
           <h2 class="sidebar-title">Catégories</h2>
 
-          <app-client-categories (categorieSelectionnee)="filtrerParCategorie($event)">
+          <app-client-categories
+            [categories]="categories"
+            (categorieSelectionnee)="filtrerParCategorie($event)">
           </app-client-categories>
         </section>
 
-        <!-- FILTRES À LA MANIÈRE D'AMAZON -->
+        <!-- FILTRES -->
         <section class="catalogue-sidebar-section catalogue-filtres">
           <h2 class="sidebar-title">Filtrer les produits</h2>
 
-          <app-client-produit-filtres-couleur (filtresChanges)="appliquerFiltres($event)">
+          <app-client-produit-filtres-couleur
+            [categorieId]="categorieSelectionneeId"
+            [produits]="produitsPourFiltres"
+            (filtresChanges)="appliquerFiltres($event)">
           </app-client-produit-filtres-couleur>
         </section>
       </aside>
 
-      <!-- =========================================
-           COLONNE DE DROITE : PRODUITS
-      ========================================== -->
+      <!-- COLONNE DE DROITE -->
       <main class="catalogue-main">
         <!-- TITRE -->
         <div class="products-heading">
           <div>
             <h2>Nos produits</h2>
-
-            <p class="products-subtitle">Trouvez les articles qui vous correspondent.</p>
+            <p class="products-subtitle">
+              Trouvez les articles qui vous correspondent.
+            </p>
           </div>
         </div>
 
@@ -66,14 +70,20 @@
         </div>
 
         <!-- ERREUR DE CHARGEMENT -->
-        <div *ngIf="!chargement && erreur" class="catalogue-state error-state">
+        <div
+          *ngIf="!chargement && erreur"
+          class="catalogue-state error-state">
+
           <div class="state-icon">!</div>
-
           <h3>Impossible de charger les produits</h3>
-
           <p>{{ erreur }}</p>
 
-          <button type="button" class="btn-retry" (click)="chargerProduits()">Réessayer</button>
+          <button
+            type="button"
+            class="btn-retry"
+            (click)="chargerProduits()">
+            Réessayer
+          </button>
         </div>
 
         <!-- RÉSULTATS -->
@@ -87,7 +97,10 @@
           </div>
 
           <!-- GRILLE DES PRODUITS -->
-          <div *ngIf="produitsFiltres().length > 0" class="products-grid">
+          <div
+            *ngIf="produitsFiltres().length > 0"
+            class="products-grid">
+
             <article
               class="product-card"
               *ngFor="let produit of produitsFiltres()"
@@ -96,8 +109,8 @@
               (keydown.space)="$event.preventDefault(); voirProduit(produit)"
               tabindex="0"
               role="link"
-              [attr.aria-label]="'Découvrir ' + produit.name"
-            >
+              [attr.aria-label]="'Découvrir ' + produit.name">
+
               <!-- IMAGE -->
               <div class="product-image-container">
                 <img
@@ -105,8 +118,7 @@
                   [alt]="produit.name || 'Produit Mak & Mel'"
                   class="product-image"
                   loading="lazy"
-                  (error)="imageErreur(produit)"
-                />
+                  (error)="imageErreur(produit)">
 
                 <!-- BADGE -->
                 <span *ngIf="getBadge(produit)" class="product-badge">
@@ -114,7 +126,9 @@
                 </span>
 
                 <!-- INDICATION DE NAVIGATION -->
-                <span class="product-image-hint" aria-hidden="true"> Découvrir → </span>
+                <span class="product-image-hint" aria-hidden="true">
+                  Découvrir →
+                </span>
               </div>
 
               <!-- INFORMATIONS -->
@@ -133,7 +147,9 @@
                     {{ formatPrice(getPrix(produit)) }}
                   </span>
 
-                  <span *ngIf="getAncienPrix(produit) > getPrix(produit)" class="product-old-price">
+                  <span
+                    *ngIf="getAncienPrix(produit) > getPrix(produit)"
+                    class="product-old-price">
                     {{ formatPrice(getAncienPrix(produit)) }}
                   </span>
                 </div>
@@ -144,10 +160,15 @@
                   class="btn-ajouter-panier"
                   [disabled]="ajoutEnCoursId !== null"
                   (click)="$event.stopPropagation(); ajouterAuPanier(produit)"
-                  [attr.aria-label]="'Ajouter ' + produit.name + ' au panier'"
-                >
-                  <ng-container *ngIf="ajoutEnCoursId === produit.id + ''; else boutonNormal">
-                    <span class="bouton-panier-spinner" aria-hidden="true"> </span>
+                  [attr.aria-label]="'Ajouter ' + produit.name + ' au panier'">
+
+                  <ng-container
+                    *ngIf="ajoutEnCoursId === produit.id + ''; else boutonNormal">
+
+                    <span
+                      class="bouton-panier-spinner"
+                      aria-hidden="true">
+                    </span>
 
                     Ajout en cours...
                   </ng-container>
@@ -162,14 +183,14 @@
                       stroke-width="1.8"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
+                      aria-hidden="true">
+
                       <circle cx="9" cy="21" r="1"></circle>
                       <circle cx="19" cy="21" r="1"></circle>
 
                       <path
-                        d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
-                      ></path>
+                        d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6">
+                      </path>
                     </svg>
 
                     Ajouter au panier
@@ -180,37 +201,8 @@
           </div>
 
           <!-- AUCUN PRODUIT TROUVÉ -->
-          <div *ngIf="produitsFiltres().length === 0" class="catalogue-state empty-state">
-            <div class="state-icon">⌕</div>
+          <div
+            *ngIf="produitsFiltres().length === 0"
+            class="catalogue-state empty-state">
 
-            <h3>Aucun produit trouvé</h3>
-
-            <p>
-              Aucun produit ne correspond à vos critères de recherche. Essayez de modifier les
-              filtres.
-            </p>
-
-            <!-- RÉINITIALISER LA RECHERCHE ET LES FILTRES -->
-            <button
-              *ngIf="
-                categorieSelectionneeId ||
-                recherche ||
-                filtresActifs.minPrice != null ||
-                filtresActifs.maxPrice != null ||
-                filtresActifs.size ||
-                filtresActifs.color ||
-                filtresActifs.brand ||
-                filtresActifs.inStock !== undefined
-              "
-              type="button"
-              class="btn-reset"
-              (click)="reinitialiserRecherche()"
-            >
-              Afficher tous les produits
-            </button>
-          </div>
-        </ng-container>
-      </main>
-    </div>
-  </div>
-</div>
+            <div class="state

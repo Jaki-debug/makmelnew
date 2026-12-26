@@ -30,7 +30,7 @@ providedIn: 'root'
 })
 export class RoleService {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1/admin/roles';
+private apiUrl = 'http://localhost:3000/api/v1/admin/roles';
 
 constructor(private http: HttpClient) {}
 
@@ -122,7 +122,7 @@ withCredentials: true
 
 getPermissions(): Observable<any> {
 return this.http.get(
-'https://api.commecheznous.fr/api/v1/admin/permissions',
+'http://localhost:3000/api/v1/admin/permissions',
 {
 withCredentials: true
 }
@@ -131,7 +131,7 @@ withCredentials: true
 
 getPermission(id: string): Observable<any> {
 return this.http.get(
-'https://api.commecheznous.fr/api/v1/admin/permissions/' + id,
+'http://localhost:3000/api/v1/admin/permissions/' + id,
 {
 withCredentials: true
 }

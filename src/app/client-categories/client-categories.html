@@ -1,119 +1,138 @@
+
 <section class="categories-container">
 
-<div class="categories-header"> <h2>Catégories</h2> </div>
+  <div class="categories-header">
+    <h2>Catégories</h2>
+  </div>
 
-<div class="loading" *ngIf="chargement"> Chargement des catégories... </div>
+  <div class="loading" *ngIf="chargement">
+    Chargement des catégories...
+  </div>
 
-<div class="error-message" *ngIf="!chargement && erreur"> {{ erreur }} </div>
+  <div class="error-message" *ngIf="!chargement && erreur">
+    {{ erreur }}
+  </div>
 
-<div class="categories-list" *ngIf="!chargement && !erreur">
+  <div class="categories-list" *ngIf="!chargement && !erreur">
 
-<!-- Toutes les catégories -->
-<button
-  type="button"
-  class="category-item all-category"
-  [class.active]="categorieActive === ''"
-  (click)="selectionnerToutes()">
+    <!-- Toutes les catégories -->
+    <button
+      type="button"
+      class="category-item all-category"
+      [class.active]="categorieActive === ''"
+      (click)="selectionnerToutes()">
 
-  <span class="category-name">Toutes les catégories</span>
+      <span class="category-name">Toutes les catégories</span>
+    </button>
 
-</button>
+    <div class="category-divider"></div>
 
-<div class="category-divider"></div>
+    <!-- Catégories principales -->
+    <div
+      class="category-group"
+      *ngFor="let categorie of categoriesPrincipales">
 
-<!-- Catégories principales -->
-<div
-  class="category-group"
-  *ngFor="let categorie of categoriesPrincipales">
+      <div class="category-line">
 
-  <button
-    type="button"
-    class="category-item main-category"
-    [class.active]="categorieActive === categorie.id"
-    [attr.aria-expanded]="categoriesOuvertes[categorie.id] === true"
-    (click)="selectionnerCategorie(categorie); basculerCategorie(categorie.id)">
+        <button
+          type="button"
+          class="category-item main-category"
+          [class.active]="categorieActive === categorie.id"
+          (click)="selectionnerCategorie(categorie)">
 
-    <span class="category-name">
-      {{ afficherNomCategorie(categorie) }}
-    </span>
+          <span class="category-name">
+            {{ afficherNomCategorie(categorie) }}
+          </span>
+        </button>
 
-    <span
-      class="category-arrow"
-      *ngIf="getSousCategories(categorie).length > 0">
-      {{ categoriesOuvertes[categorie.id] ? '⌄' : '›' }}
-    </span>
+        <button
+          *ngIf="getSousCategories(categorie).length > 0"
+          type="button"
+          class="category-toggle"
+          [attr.aria-expanded]="estCategorieOuverte(categorie.id)"
+          [attr.aria-label]="estCategorieOuverte(categorie.id) ? 'Fermer les sous-catégories' : 'Ouvrir les sous-catégories'"
+          (click)="basculerCategorie(categorie.id)">
 
-  </button>
+          {{ estCategorieOuverte(categorie.id) ? '⌄' : '›' }}
+        </button>
 
-  <!-- Sous-catégories affichées au clic -->
-  <div
-    class="subcategory-list"
-    *ngIf="categoriesOuvertes[categorie.id]">
+      </div>
 
-    <ng-container
-      *ngFor="let sousCategorie of getSousCategories(categorie)">
+      <!-- Sous-catégories -->
+      <div
+        class="subcategory-list"
+        *ngIf="estCategorieOuverte(categorie.id)">
 
-      <ng-container
-        *ngTemplateOutlet="
-          sousCategorieTemplate;
-          context: { $implicit: sousCategorie, niveau: 1 }
-        ">
-      </ng-container>
+        <ng-container
+          *ngFor="let sousCategorie of getSousCategories(categorie)">
 
-    </ng-container>
+          <ng-container
+            *ngTemplateOutlet="
+              sousCategorieTemplate;
+              context: { $implicit: sousCategorie, niveau: 1 }
+            ">
+          </ng-container>
+
+        </ng-container>
+
+      </div>
+
+    </div>
 
   </div>
 
-</div>
-
-</div>
-
 </section>
 
-<!-- Modèle récursif pour les niveaux supplémentaires -->
-
+<!-- Modèle récursif -->
 <ng-template #sousCategorieTemplate let-categorie let-niveau="niveau">
 
-<div class="subcategory-group">
+  <div class="subcategory-group">
 
-<button
-  type="button"
-  class="category-item subcategory-item"
-  [class.active]="categorieActive === categorie.id"
-  [style.padding-left.px]="16 + niveau * 18"
-  [attr.aria-expanded]="categoriesOuvertes[categorie.id] === true"
-  (click)="selectionnerCategorie(categorie); basculerCategorie(categorie.id)">
+    <div class="category-line">
 
-  <span class="category-name">
-    {{ afficherNomCategorie(categorie) }}
-  </span>
+      <button
+        type="button"
+        class="category-item subcategory-item"
+        [class.active]="categorieActive === categorie.id"
+        [style.padding-left.px]="16 + niveau * 18"
+        (click)="selectionnerCategorie(categorie)">
 
-  <span
-    class="category-arrow"
-    *ngIf="getSousCategories(categorie).length > 0">
-    {{ categoriesOuvertes[categorie.id] ? '⌄' : '›' }}
-  </span>
+        <span class="category-name">
+          {{ afficherNomCategorie(categorie) }}
+        </span>
+      </button>
 
-</button>
+      <button
+        *ngIf="getSousCategories(categorie).length > 0"
+        type="button"
+        class="category-toggle"
+        [attr.aria-expanded]="estCategorieOuverte(categorie.id)"
+        [attr.aria-label]="estCategorieOuverte(categorie.id) ? 'Fermer les sous-catégories' : 'Ouvrir les sous-catégories'"
+        (click)="basculerCategorie(categorie.id)">
 
-<div
-  class="subcategory-list nested-list"
-  *ngIf="categoriesOuvertes[categorie.id]">
+        {{ estCategorieOuverte(categorie.id) ? '⌄' : '›' }}
+      </button>
 
-  <ng-container
-    *ngFor="let enfant of getSousCategories(categorie)">
+    </div>
 
-    <ng-container
-      *ngTemplateOutlet="
-        sousCategorieTemplate;
-        context: { $implicit: enfant, niveau: niveau + 1 }
-      ">
-    </ng-container>
+    <div
+      class="subcategory-list nested-list"
+      *ngIf="estCategorieOuverte(categorie.id)">
 
-  </ng-container>
+      <ng-container
+        *ngFor="let enfant of getSousCategories(categorie)">
 
-</div>
+        <ng-container
+          *ngTemplateOutlet="
+            sousCategorieTemplate;
+            context: { $implicit: enfant, niveau: niveau + 1 }
+          ">
+        </ng-container>
 
-</div>
+      </ng-container>
+
+    </div>
+
+  </div>
 
 </ng-template>

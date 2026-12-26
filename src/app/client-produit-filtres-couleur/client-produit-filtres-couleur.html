@@ -39,7 +39,7 @@
   </section>
 
   <!-- TAILLE -->
-  <section class="filter-group">
+  <section class="filter-group" *ngIf="afficherTaille">
     <h3 class="filter-title">Taille</h3>
 
     <label class="filter-label" for="size">
@@ -52,45 +52,86 @@
       [(ngModel)]="size">
 
       <option value="">Toutes les tailles</option>
-      <option value="XS">XS</option>
-      <option value="S">S</option>
-      <option value="M">M</option>
-      <option value="L">L</option>
-      <option value="XL">XL</option>
-      <option value="XXL">XXL</option>
+
+      <option
+        *ngFor="let taille of tailles"
+        [value]="taille">
+        {{ taille }}
+      </option>
+
     </select>
   </section>
 
   <!-- COULEUR -->
-  <section class="filter-group">
+  <section class="filter-group" *ngIf="afficherCouleur">
     <h3 class="filter-title">Couleur</h3>
 
     <label class="filter-label" for="color">
       Couleur recherchée
     </label>
 
-    <input
+    <select
       id="color"
       name="color"
-      type="text"
-      placeholder="Ex. noir, blanc, rouge..."
       [(ngModel)]="color">
+
+      <option value="">Toutes les couleurs</option>
+
+      <option
+        *ngFor="let couleur of couleurs"
+        [value]="couleur">
+        {{ couleur }}
+      </option>
+
+    </select>
+  </section>
+
+  <!-- MODÈLE -->
+  <section class="filter-group" *ngIf="afficherModele">
+    <h3 class="filter-title">Modèle</h3>
+
+    <label class="filter-label" for="model">
+      Modèle recherché
+    </label>
+
+    <select
+      id="model"
+      name="model"
+      [(ngModel)]="model">
+
+      <option value="">Tous les modèles</option>
+
+      <option
+        *ngFor="let modele of modeles"
+        [value]="modele">
+        {{ modele }}
+      </option>
+
+    </select>
   </section>
 
   <!-- MARQUE -->
-  <section class="filter-group">
+  <section class="filter-group" *ngIf="afficherMarque">
     <h3 class="filter-title">Marque</h3>
 
     <label class="filter-label" for="brand">
-      Nom de la marque
+      Marque recherchée
     </label>
 
-    <input
+    <select
       id="brand"
       name="brand"
-      type="text"
-      placeholder="Saisir une marque"
       [(ngModel)]="brand">
+
+      <option value="">Toutes les marques</option>
+
+      <option
+        *ngFor="let marque of marques"
+        [value]="marque">
+        {{ marque }}
+      </option>
+
+    </select>
   </section>
 
   <!-- DISPONIBILITÉ -->
@@ -109,6 +150,7 @@
       <option value="all">Tous les produits</option>
       <option value="available">En stock</option>
       <option value="unavailable">Rupture de stock</option>
+
     </select>
   </section>
 
@@ -120,14 +162,15 @@
 
     <span aria-hidden="true">!</span>
     <p>{{ erreur }}</p>
+
   </div>
 
   <!-- ACTIONS -->
   <div class="filter-actions">
+
     <button
       type="submit"
       class="btn-apply-filters">
-
       Appliquer les filtres
     </button>
 
@@ -135,9 +178,9 @@
       type="button"
       class="btn-clear-filters"
       (click)="reinitialiserFiltres()">
-
       Réinitialiser
     </button>
+
   </div>
 
 </form>

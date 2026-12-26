@@ -1,3 +1,4 @@
+
 :host {
   display: block;
   min-width: 0;
@@ -18,7 +19,7 @@
   align-items: center;
   height: 36px;
   overflow: hidden;
-  border: 1px solid #d4deea;
+  border: 1px solid #e9dfd4;
   border-radius: 5px;
   background: #ffffff;
 }
@@ -31,15 +32,15 @@
   height: 100%;
   padding: 0;
   border: none;
-  background: #edf3f9;
-  color: #123b63;
+  background: #f5ede4;
+  color: #123b68;
   font-size: 20px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .quantity-button:hover:not(:disabled) {
-  background: #dce8f4;
+  background: #e9dfd4;
 }
 
 .quantity-button:disabled {
@@ -53,7 +54,7 @@
   justify-content: center;
   min-width: 38px;
   padding: 0 6px;
-  color: #102a43;
+  color: #081d34;
   font-size: 13px;
   font-weight: 600;
 }
@@ -67,7 +68,7 @@
   padding: 7px 0;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #827565;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -87,11 +88,15 @@
   cursor: not-allowed;
 }
 
+/* Accessibilité */
+
 .quantity-button:focus-visible,
 .remove-button:focus-visible {
-  outline: 2px solid #123b63;
+  outline: 2px solid #123b68;
   outline-offset: 2px;
 }
+
+/* Mobile */
 
 @media (max-width: 600px) {
   .article-actions {

@@ -44,8 +44,8 @@ providedIn: 'root'
 })
 export class UserService {
 
-private apiUrl = 'https://api.commecheznous.fr/api/v1/admin/users';
-private rolesUrl = 'https://api.commecheznous.fr/api/v1/admin/roles';
+private apiUrl = 'http://localhost:3000/api/v1/admin/users';
+private rolesUrl = 'http://localhost:3000/api/v1/admin/roles';
 
 constructor(private http: HttpClient) {}
 

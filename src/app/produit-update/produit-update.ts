@@ -865,7 +865,7 @@ this.images =
 
           if (
             urlBackend.startsWith(
-              'https://api.commecheznous.fr'
+              'http://localhost:3000'
             ) ||
             urlBackend.startsWith(
               'http://127.0.0.1:3000'

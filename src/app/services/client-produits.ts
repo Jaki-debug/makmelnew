@@ -7,8 +7,8 @@ import { Observable } from 'rxjs';
 })
 export class ClientProduitsService {
 
-  private apiUrl = 'https://api.commecheznous.fr/api/v1/products';
-  private filesUrl = 'https://api.commecheznous.fr/api/v1/files';
+  private apiUrl = 'http://localhost:3000/api/v1/products';
+  private filesUrl = 'http://localhost:3000/api/v1/files';
 
   constructor(
     private http: HttpClient

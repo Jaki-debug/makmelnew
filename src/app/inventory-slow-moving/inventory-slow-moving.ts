@@ -91,7 +91,7 @@ const params = new HttpParams()
   .set('days', this.days.toString());
 
 this.http.get<SlowMovingResponse>(
-  'https://api.commecheznous.fr/api/v1/admin/inventory/slow-moving',
+  'http://localhost:3000/api/v1/admin/inventory/slow-moving',
   { params }
 ).subscribe({
 

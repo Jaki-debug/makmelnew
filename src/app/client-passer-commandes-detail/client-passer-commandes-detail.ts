@@ -26,7 +26,7 @@ export class ClientPasserCommandesDetail implements OnInit {
   erreur = '';
   erreurPaiement = '';
 
-  private readonly apiUrl = 'https://api.commecheznous.fr/api/v1';
+  private readonly apiUrl = 'http://localhost:3000/api/v1';
 
   constructor(
     private route: ActivatedRoute,

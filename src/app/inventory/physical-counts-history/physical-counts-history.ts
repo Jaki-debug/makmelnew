@@ -72,7 +72,7 @@ export class PhysicalCountsHistory implements OnInit {
   totalPages = 1;
 
   private readonly urlInventaires =
-    'https://api.commecheznous.fr/api/v1/admin/inventory/counts';
+    'http://localhost:3000/api/v1/admin/inventory/counts';
 
   constructor(
     private http: HttpClient,

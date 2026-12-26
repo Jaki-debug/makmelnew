@@ -22,7 +22,7 @@ import { Auth } from '../services/auth';
 })
 export class AdminClient implements OnInit {
 
-  private apiUrl = 'https://api.commecheznous.fr/api/v1/admin/customers';
+  private apiUrl = 'http://localhost:3000/api/v1/admin/customers';
 
   clients: any[] = [];
 

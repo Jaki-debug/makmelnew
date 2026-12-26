@@ -1,13 +1,14 @@
 
 /* ==========================================
    MAK & MEL — FINALISATION DE COMMANDE
+   Thème : Blanc, champagne et gris chaud
 ========================================== */
 
 :host {
   display: block;
   min-height: 100vh;
-  background: #f5f7fb;
-  color: #172033;
+  background: #fbf8f4;
+  color: #38332e;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -22,7 +23,7 @@
 .commande-page {
   min-height: 100vh;
   padding: 32px 20px 60px;
-  background: #f5f7fb;
+  background: #fbf8f4;
 }
 
 .commande-container {
@@ -43,7 +44,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #475569;
+  color: #827b72;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -52,11 +53,11 @@
 }
 
 .retour-button:hover {
-  color: #17365d;
+  color: #a98760;
 }
 
 .retour-button:focus-visible {
-  outline: 2px solid #315d91;
+  outline: 2px solid #d7b995;
   outline-offset: 5px;
   border-radius: 3px;
 }
@@ -76,7 +77,7 @@
 .sur-titre {
   display: inline-block;
   margin-bottom: 9px;
-  color: #64748b;
+  color: #a98760;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -84,7 +85,7 @@
 
 .page-heading h1 {
   margin: 0 0 10px;
-  color: #172b4d;
+  color: #38332e;
   font-size: 32px;
   font-weight: 750;
   line-height: 1.3;
@@ -92,7 +93,7 @@
 
 .page-heading p {
   margin: 0;
-  color: #64748b;
+  color: #827b72;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -103,10 +104,10 @@
   gap: 9px;
   flex-shrink: 0;
   padding: 11px 15px;
-  border: 1px solid #dce5ef;
+  border: 1px solid #e9dfd4;
   border-radius: 30px;
   background: #fff;
-  color: #475569;
+  color: #6f675e;
   font-size: 12px;
   font-weight: 600;
 }
@@ -134,10 +135,10 @@
   gap: 12px;
   padding: 16px 18px;
   margin-bottom: 22px;
-  border: 1px solid #dce5ef;
+  border: 1px solid #e9dfd4;
   border-radius: 12px;
   background: #fff;
-  color: #475569;
+  color: #827b72;
   font-size: 13px;
 }
 
@@ -146,8 +147,8 @@
   width: 19px;
   height: 19px;
   flex-shrink: 0;
-  border: 2px solid #dbe5f0;
-  border-top-color: #234b7a;
+  border: 2px solid #f5ede4;
+  border-top-color: #b8956b;
   border-radius: 50%;
   animation: rotation 0.8s linear infinite;
 }
@@ -187,10 +188,10 @@
 .form-card,
 .aside-card {
   min-width: 0;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e9dfd4;
   border-radius: 15px;
   background: #fff;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.025);
+  box-shadow: 0 4px 18px rgba(56, 51, 46, 0.025);
 }
 
 .form-card {
@@ -203,7 +204,7 @@
 
 .section-heading h2 {
   margin: 0 0 7px;
-  color: #172b4d;
+  color: #38332e;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.45;
@@ -211,7 +212,7 @@
 
 .section-heading p {
   margin: 0;
-  color: #718096;
+  color: #827b72;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -234,7 +235,7 @@
 }
 
 .form-group label {
-  color: #334155;
+  color: #514940;
   font-size: 13px;
   font-weight: 650;
   line-height: 1.5;
@@ -251,11 +252,11 @@
   width: 100%;
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid #dbe2ea;
+  border: 1px solid #e9dfd4;
   border-radius: 9px;
   outline: none;
   background: #fff;
-  color: #24344d;
+  color: #38332e;
   font-family: inherit;
   font-size: 13px;
   transition:
@@ -276,21 +277,21 @@
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: #9aa6b6;
+  color: #a39a8e;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: #315d91;
-  box-shadow: 0 0 0 3px rgba(49, 93, 145, 0.1);
+  border-color: #d7b995;
+  box-shadow: 0 0 0 3px rgba(215, 185, 149, 0.18);
 }
 
 .form-group input:disabled,
 .form-group select:disabled,
 .form-group textarea:disabled {
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: #f5ede4;
+  color: #827b72;
   cursor: not-allowed;
 }
 
@@ -304,9 +305,9 @@
   gap: 14px;
   min-width: 0;
   padding: 17px;
-  border: 1px solid #234b7a;
+  border: 1px solid #d7b995;
   border-radius: 11px;
-  background: #f7faff;
+  background: #fbf8f4;
 }
 
 .mode-icon {
@@ -317,8 +318,8 @@
   height: 43px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #eaf0f8;
-  color: #234b7a;
+  background: #f5ede4;
+  color: #a98760;
   font-size: 21px;
 }
 
@@ -331,13 +332,13 @@
 }
 
 .mode-text strong {
-  color: #24344d;
+  color: #38332e;
   font-size: 14px;
   font-weight: 700;
 }
 
 .mode-text small {
-  color: #718096;
+  color: #827b72;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -347,7 +348,7 @@
   width: 19px;
   height: 19px;
   flex-shrink: 0;
-  border: 2px solid #234b7a;
+  border: 2px solid #b8956b;
   border-radius: 50%;
 }
 
@@ -358,7 +359,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #234b7a;
+  background: #b8956b;
   content: "";
 }
 
@@ -369,10 +370,10 @@
 .info-notice {
   padding: 12px 14px;
   margin: 14px 0 0;
-  border-left: 3px solid #315d91;
+  border-left: 3px solid #d7b995;
   border-radius: 0 7px 7px 0;
-  background: #f5f8fc;
-  color: #526782;
+  background: #fbf8f4;
+  color: #74695e;
   font-size: 12px;
   line-height: 1.8;
 }
@@ -384,22 +385,22 @@
 .payment-notice {
   padding: 17px;
   margin-top: 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e9dfd4;
   border-radius: 11px;
-  background: #f8fafc;
+  background: #fbf8f4;
 }
 
 .payment-notice > strong {
   display: block;
   margin-bottom: 9px;
-  color: #24344d;
+  color: #38332e;
   font-size: 13px;
   font-weight: 700;
 }
 
 .payment-notice > p {
   margin: 0 0 15px;
-  color: #64748b;
+  color: #827b72;
   font-size: 12px;
   line-height: 1.8;
 }
@@ -416,21 +417,21 @@
   justify-content: space-between;
   gap: 12px;
   padding-top: 11px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #e9dfd4;
 }
 
 .payment-unavailable-item > span:first-child {
-  color: #334155;
+  color: #514940;
   font-size: 13px;
   font-weight: 600;
 }
 
 .payment-status {
   padding: 5px 9px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e9dfd4;
   border-radius: 20px;
   background: #fff;
-  color: #64748b;
+  color: #827b72;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -448,9 +449,9 @@
   width: 100%;
   min-height: 52px;
   padding: 14px 20px;
-  border: 1px solid #172b4d;
+  border: 1px solid #b8956b;
   border-radius: 10px;
-  background: #172b4d;
+  background: #b8956b;
   color: #fff;
   font-family: inherit;
   font-size: 14px;
@@ -464,12 +465,12 @@
 
 .confirmer-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #234b7a;
-  background: #234b7a;
+  border-color: #9f7d55;
+  background: #9f7d55;
 }
 
 .confirmer-button:focus-visible {
-  outline: 3px solid rgba(49, 93, 145, 0.3);
+  outline: 3px solid rgba(215, 185, 149, 0.35);
   outline-offset: 3px;
 }
 
@@ -485,7 +486,7 @@
 
 .terms-note {
   margin: -8px 0 0;
-  color: #8793a4;
+  color: #827b72;
   font-size: 11px;
   line-height: 1.7;
   text-align: center;
@@ -557,7 +558,7 @@
 .aside-kicker {
   display: block;
   margin-bottom: 7px;
-  color: #718096;
+  color: #a98760;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -565,7 +566,7 @@
 
 .aside-heading h2 {
   margin: 0;
-  color: #172b4d;
+  color: #38332e;
   font-size: 21px;
   font-weight: 750;
 }
@@ -578,7 +579,7 @@
   height: 45px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: #172b4d;
+  background: #b8956b;
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -587,7 +588,7 @@
 .aside-divider {
   height: 1px;
   margin: 21px 0;
-  background: #e8edf3;
+  background: #e9dfd4;
 }
 
 .summary-row {
@@ -600,14 +601,14 @@
 
 .summary-row > span {
   flex: 0 0 40%;
-  color: #718096;
+  color: #827b72;
   font-size: 12px;
   line-height: 1.7;
 }
 
 .summary-row > strong {
   max-width: 60%;
-  color: #24344d;
+  color: #514940;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.7;
@@ -624,20 +625,20 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #dce7f4;
+  border: 1px solid #e9dfd4;
   border-radius: 10px;
-  background: #f5f9ff;
+  background: #fbf8f4;
 }
 
 .summary-info > span {
   flex-shrink: 0;
-  color: #315d91;
+  color: #a98760;
   font-size: 16px;
 }
 
 .summary-info p {
   margin: 0;
-  color: #526782;
+  color: #74695e;
   font-size: 11px;
   line-height: 1.8;
 }
@@ -655,7 +656,7 @@
   justify-content: center;
   padding: 20px;
   overflow-y: auto;
-  background: rgba(15, 29, 51, 0.62);
+  background: rgba(56, 51, 46, 0.62);
   backdrop-filter: blur(5px);
   animation: confirmation-fade-in 0.25s ease-out;
 }
@@ -664,10 +665,10 @@
   width: 100%;
   max-width: 440px;
   padding: 36px 30px 30px;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e9dfd4;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 25px 80px rgba(56, 51, 46, 0.2);
   text-align: center;
   animation: confirmation-pop-in 0.3s ease-out;
 }
@@ -694,7 +695,7 @@
 .confirmation-eyebrow {
   display: block;
   margin-bottom: 10px;
-  color: #718096;
+  color: #a98760;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -702,7 +703,7 @@
 
 .confirmation-modal h2 {
   margin: 0 0 12px;
-  color: #172b4d;
+  color: #38332e;
   font-size: 25px;
   font-weight: 750;
   line-height: 1.35;
@@ -710,7 +711,7 @@
 
 .confirmation-description {
   margin: 0;
-  color: #64748b;
+  color: #827b72;
   font-size: 14px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -722,18 +723,18 @@
   gap: 7px;
   margin: 24px 0 19px;
   padding: 17px;
-  border: 1px solid #dce7f4;
+  border: 1px solid #e9dfd4;
   border-radius: 12px;
-  background: #f6f9fd;
+  background: #fbf8f4;
 }
 
 .confirmation-order span {
-  color: #718096;
+  color: #827b72;
   font-size: 12px;
 }
 
 .confirmation-order strong {
-  color: #234b7a;
+  color: #a98760;
   font-size: 20px;
   font-weight: 750;
   overflow-wrap: anywhere;
@@ -741,7 +742,7 @@
 
 .confirmation-redirect {
   margin: 0 0 14px;
-  color: #64748b;
+  color: #827b72;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -751,7 +752,7 @@
   margin-bottom: 22px;
   overflow: hidden;
   border-radius: 10px;
-  background: #e8edf3;
+  background: #f0e8de;
 }
 
 .confirmation-progress span {
@@ -759,7 +760,7 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: #234b7a;
+  background: #b8956b;
   transform: scaleX(0);
   transform-origin: left;
   animation: confirmation-progress-fill 3s linear forwards;
@@ -773,9 +774,9 @@
   width: 100%;
   min-height: 49px;
   padding: 13px 18px;
-  border: 1px solid #172b4d;
+  border: 1px solid #b8956b;
   border-radius: 10px;
-  background: #172b4d;
+  background: #b8956b;
   color: #fff;
   font-family: inherit;
   font-size: 13px;
@@ -788,11 +789,11 @@
 
 .confirmation-button:hover {
   transform: translateY(-1px);
-  background: #234b7a;
+  background: #9f7d55;
 }
 
 .confirmation-button:focus-visible {
-  outline: 3px solid rgba(49, 93, 145, 0.3);
+  outline: 3px solid rgba(215, 185, 149, 0.35);
   outline-offset: 3px;
 }
 

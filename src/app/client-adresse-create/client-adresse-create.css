@@ -1,226 +1,274 @@
+
 :host {
-display: block;
-min-height: 100vh;
-background: #f7f8fa;
+  display: block;
+  min-height: 100vh;
+  background: #fbf8f4;
 }
+
+/* =========================
+PAGE
+========================= */
 
 .adresse-create-page {
-max-width: 900px;
-margin: 0 auto;
-padding: 30px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px;
 }
 
+/* =========================
+EN-TÊTE
+========================= */
+
 .page-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 20px;
-margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
 }
 
 .page-header h1 {
-margin: 0 0 6px;
-color: #222;
-font-size: 28px;
+  margin: 0 0 6px;
+  color: #38332e;
+  font-size: 28px;
 }
 
 .page-header p {
-margin: 0;
-color: #777;
-font-size: 14px;
+  margin: 0;
+  color: #827b72;
+  font-size: 14px;
 }
 
+/* =========================
+BOUTON RETOUR
+========================= */
+
 .btn-retour {
-padding: 10px 16px;
-border: 1px solid #ddd;
-border-radius: 6px;
-background: white;
-color: #333;
-font-size: 14px;
-cursor: pointer;
+  padding: 10px 16px;
+  border: 1px solid #e9dfd4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #51483e;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .btn-retour:hover {
-background: #f3f3f3;
+  background: #f5ede4;
+  border-color: #d7b995;
 }
 
+/* =========================
+FORMULAIRE
+========================= */
+
 .form-card {
-padding: 30px;
-border: 1px solid #e1e1e1;
-border-radius: 10px;
-background: white;
+  padding: 30px;
+  border: 1px solid #e9dfd4;
+  border-radius: 10px;
+  background: #ffffff;
 }
 
 .form-row {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
 .form-group {
-margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .form-group label {
-display: block;
-margin-bottom: 7px;
-color: #333;
-font-size: 14px;
-font-weight: 600;
+  display: block;
+  margin-bottom: 7px;
+  color: #51483e;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .form-group label span {
-color: #999;
-font-size: 12px;
-font-weight: 400;
+  color: #a39a8e;
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .form-group input,
 .form-group select {
-width: 100%;
-box-sizing: border-box;
-padding: 11px 12px;
-border: 1px solid #d6d6d6;
-border-radius: 6px;
-background: white;
-color: #222;
-font-family: inherit;
-font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #e2d8cc;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #38332e;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-outline: none;
-border-color: #123b63;
+  outline: none;
+  border-color: #b8956b;
+  box-shadow: 0 0 0 3px rgba(184, 149, 107, 0.12);
 }
 
+.form-group input::placeholder {
+  color: #a39a8e;
+}
+
+/* =========================
+ADRESSE PRINCIPALE
+========================= */
+
 .option-principale {
-margin: 5px 0 25px;
-padding: 15px;
-border: 1px solid #e1e1e1;
-border-radius: 6px;
-background: #fafafa;
+  margin: 5px 0 25px;
+  padding: 15px;
+  border: 1px solid #e9dfd4;
+  border-radius: 6px;
+  background: #fbf8f4;
 }
 
 .checkbox-label {
-display: flex;
-align-items: center;
-gap: 10px;
-color: #333;
-font-size: 14px;
-cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #51483e;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .checkbox-label input {
-width: 17px;
-height: 17px;
-cursor: pointer;
-accent-color: #123b63;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+  accent-color: #b8956b;
 }
 
+/* =========================
+ACTIONS DU FORMULAIRE
+========================= */
+
 .form-actions {
-display: flex;
-justify-content: flex-end;
-gap: 10px;
-margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .btn-annuler,
 .btn-enregistrer {
-padding: 11px 18px;
-border-radius: 6px;
-font-size: 14px;
-font-weight: 600;
-cursor: pointer;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .btn-annuler {
-border: 1px solid #ddd;
-background: white;
-color: #333;
+  border: 1px solid #e9dfd4;
+  background: #ffffff;
+  color: #51483e;
 }
 
 .btn-annuler:hover {
-background: #f3f3f3;
+  background: #f5ede4;
 }
 
 .btn-enregistrer {
-border: none;
-background: #123b63;
-color: white;
+  border: none;
+  background: #b8956b;
+  color: #ffffff;
 }
 
 .btn-enregistrer:hover {
-background: #0d2e4d;
+  background: #9f7d55;
 }
+
+/* =========================
+BOUTONS DÉSACTIVÉS
+========================= */
 
 button:disabled {
-opacity: 0.6;
-cursor: not-allowed;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
+/* =========================
+MESSAGES
+========================= */
+
 .message {
-margin-bottom: 20px;
-padding: 12px 15px;
-border-radius: 6px;
-font-size: 14px;
+  margin-bottom: 20px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .message.erreur {
-border: 1px solid #ebcccc;
-background: #fff7f7;
-color: #a33b3b;
+  border: 1px solid #ebcccc;
+  background: #fff7f7;
+  color: #a33b3b;
 }
 
 .message.succes {
-border: 1px solid #cce7d6;
-background: #f4fbf6;
-color: #277748;
+  border: 1px solid #cce7d6;
+  background: #f4fbf6;
+  color: #277748;
 }
+
+/* =========================
+TABLETTE
+========================= */
 
 @media (max-width: 700px) {
 
-.adresse-create-page {
-padding: 20px;
+  .adresse-create-page {
+    padding: 20px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .page-header {
+    align-items: flex-start;
+  }
+
 }
 
-.form-row {
-grid-template-columns: 1fr;
-gap: 0;
-}
-
-.page-header {
-align-items: flex-start;
-}
-
-}
+/* =========================
+MOBILE
+========================= */
 
 @media (max-width: 500px) {
 
-.adresse-create-page {
-padding: 15px;
-}
+  .adresse-create-page {
+    padding: 15px;
+  }
 
-.page-header {
-flex-direction: column;
-align-items: stretch;
-}
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
-.btn-retour {
-width: 100%;
-}
+  .btn-retour {
+    width: 100%;
+  }
 
-.form-card {
-padding: 20px;
-}
+  .form-card {
+    padding: 20px;
+  }
 
-.form-actions {
-flex-direction: column;
-}
+  .form-actions {
+    flex-direction: column;
+  }
 
-.btn-annuler,
-.btn-enregistrer {
-width: 100%;
-}
+  .btn-annuler,
+  .btn-enregistrer {
+    width: 100%;
+  }
 
 }

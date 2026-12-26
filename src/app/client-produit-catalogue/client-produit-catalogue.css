@@ -1,24 +1,26 @@
 
 /* =====================================================
    MAK & MEL — CATALOGUE STYLE AMAZON
-   Thème : blanc, violet et gris clair
+   Thème : Chocolat, beige crème et champagne
 ===================================================== */
 
 :host {
   display: block;
-  color: #222222;
-  font-family: Arial, Helvetica, sans-serif;
+  color: #33251e;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 .catalogue-page {
   width: 100%;
   min-height: 100vh;
-  background: #ffffff;
-  color: #222222;
+  background: #fffdf9;
+  color: #33251e;
 }
 
 .catalogue-container {
@@ -39,7 +41,7 @@
   gap: 20px;
   margin-bottom: 25px;
   padding: 0 0 20px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid #e8dccc;
 }
 
 .catalogue-header-info {
@@ -49,7 +51,7 @@
 .catalogue-eyebrow {
   display: block;
   margin-bottom: 7px;
-  color: #79509a;
+  color: #a17c54;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -57,7 +59,7 @@
 
 .catalogue-header h1 {
   margin: 0 0 8px;
-  color: #222222;
+  color: #40291e;
   font-size: 30px;
   font-weight: 700;
   line-height: 1.25;
@@ -65,7 +67,7 @@
 
 .catalogue-header p {
   margin: 0;
-  color: #666666;
+  color: #897665;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -73,10 +75,10 @@
 .catalogue-count {
   flex-shrink: 0;
   padding: 8px 12px;
-  border: 1px solid #e6dced;
+  border: 1px solid #e8dccc;
   border-radius: 5px;
-  background: #faf7fc;
-  color: #684087;
+  background: #faf5ee;
+  color: #593b2b;
   font-size: 12px;
   font-weight: 700;
 }
@@ -169,6 +171,7 @@
 }
 
 .catalogue-main {
+  display: block;
   width: 100%;
   min-width: 0;
 }
@@ -181,17 +184,17 @@
   width: 100%;
   min-width: 0;
   padding: 17px 15px;
-  border: 1px solid #dddddd;
+  border: 1px solid #e8dccc;
   border-radius: 8px;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.035);
+  box-shadow: 0 1px 3px rgba(64, 41, 30, 0.035);
 }
 
 .sidebar-title {
   margin: 0 0 15px;
   padding: 0 0 12px;
-  border-bottom: 1px solid #eeeeee;
-  color: #222222;
+  border-bottom: 1px solid #eee5da;
+  color: #40291e;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
@@ -204,8 +207,6 @@
   min-width: 0;
 }
 
-/* Le formulaire enfant reste responsable
-   du style interne de ses champs. */
 .catalogue-filtres {
   background: #ffffff;
 }
@@ -224,7 +225,7 @@
 
 .products-heading h2 {
   margin: 0 0 6px;
-  color: #222222;
+  color: #40291e;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.3;
@@ -233,7 +234,7 @@
 .products-heading p,
 .products-subtitle {
   margin: 0;
-  color: #666666;
+  color: #897665;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -245,19 +246,19 @@
   min-height: 38px;
   margin-bottom: 14px;
   padding: 9px 12px;
-  border: 1px solid #eeeeee;
+  border: 1px solid #e8dccc;
   border-radius: 5px;
-  background: #fafafa;
+  background: #faf5ee;
 }
 
 .catalogue-results-heading p {
   margin: 0;
-  color: #555555;
+  color: #897665;
   font-size: 12px;
 }
 
 .catalogue-results-heading strong {
-  color: #222222;
+  color: #40291e;
   font-weight: 700;
 }
 
@@ -271,6 +272,7 @@
   align-items: stretch;
   gap: 18px;
   width: 100%;
+  min-width: 0;
 }
 
 /* =====================================================
@@ -281,9 +283,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #e8dccc;
   border-radius: 7px;
   background: #ffffff;
   cursor: pointer;
@@ -296,12 +299,12 @@
 .product-card:hover {
   z-index: 1;
   transform: translateY(-2px);
-  border-color: #cbb6dc;
-  box-shadow: 0 5px 17px rgba(40, 20, 55, 0.09);
+  border-color: #c9a77d;
+  box-shadow: 0 5px 17px rgba(64, 41, 30, 0.09);
 }
 
 .product-card:focus-visible {
-  outline: 3px solid rgba(123, 79, 158, 0.45);
+  outline: 3px solid rgba(201, 167, 125, 0.45);
   outline-offset: 3px;
 }
 
@@ -320,9 +323,10 @@
   justify-content: center;
   width: 100%;
   height: 235px;
+  min-height: 180px;
   overflow: hidden;
-  border-bottom: 1px solid #f0f0f0;
-  background: #fafafa;
+  border-bottom: 1px solid #f0e9df;
+  background: #faf7f2;
 }
 
 .product-image {
@@ -348,10 +352,10 @@
   align-items: center;
   justify-content: center;
   padding: 7px 10px;
-  border: 1px solid #e2d7eb;
+  border: 1px solid #e8dccc;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #684087;
+  background: rgba(255, 253, 249, 0.96);
+  color: #593b2b;
   font-size: 11px;
   font-weight: 700;
   opacity: 0;
@@ -381,7 +385,7 @@
   padding: 6px 9px;
   overflow: hidden;
   border-radius: 3px;
-  background: #684087;
+  background: #593b2b;
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
@@ -407,7 +411,7 @@
   display: block;
   margin-bottom: 7px;
   overflow: hidden;
-  color: #79509a;
+  color: #a17c54;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -421,7 +425,7 @@
   min-height: 42px;
   margin: 0 0 10px;
   overflow: hidden;
-  color: #222222;
+  color: #33251e;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
@@ -431,7 +435,7 @@
 }
 
 .product-card:hover .product-name {
-  color: #684087;
+  color: #593b2b;
 }
 
 /* =====================================================
@@ -448,14 +452,14 @@
 }
 
 .product-price {
-  color: #222222;
+  color: #593b2b;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .product-old-price {
-  color: #888888;
+  color: #998b7e;
   font-size: 12px;
   text-decoration: line-through;
 }
@@ -473,9 +477,9 @@
   min-height: 41px;
   margin-top: auto;
   padding: 9px 10px;
-  border: 1px solid #79509a;
+  border: 1px solid #593b2b;
   border-radius: 5px;
-  background: #79509a;
+  background: #593b2b;
   color: #ffffff;
   font-family: inherit;
   font-size: 12px;
@@ -490,9 +494,9 @@
 }
 
 .btn-ajouter-panier:hover:not(:disabled) {
-  border-color: #603a7b;
-  background: #603a7b;
-  box-shadow: 0 3px 8px rgba(104, 64, 135, 0.16);
+  border-color: #40291e;
+  background: #40291e;
+  box-shadow: 0 3px 8px rgba(64, 41, 30, 0.16);
 }
 
 .btn-ajouter-panier:active:not(:disabled) {
@@ -505,7 +509,7 @@
 }
 
 .btn-ajouter-panier:focus-visible {
-  outline: 3px solid rgba(123, 79, 158, 0.32);
+  outline: 3px solid rgba(201, 167, 125, 0.4);
   outline-offset: 2px;
 }
 
@@ -544,7 +548,7 @@
 
 .catalogue-state h3 {
   margin: 0;
-  color: #29232e;
+  color: #40291e;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.4;
@@ -553,7 +557,7 @@
 .catalogue-state p {
   max-width: 450px;
   margin: 0;
-  color: #666666;
+  color: #897665;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -561,8 +565,8 @@
 .loading-spinner {
   width: 35px;
   height: 35px;
-  border: 3px solid #eee7f3;
-  border-top-color: #79509a;
+  border: 3px solid #eee5da;
+  border-top-color: #593b2b;
   border-radius: 50%;
   animation: catalogue-rotation 0.8s linear infinite;
 }
@@ -585,8 +589,8 @@
   height: 55px;
   margin-bottom: 3px;
   border-radius: 50%;
-  background: #f5eff9;
-  color: #79509a;
+  background: #f3e7d8;
+  color: #593b2b;
   font-size: 26px;
   font-weight: 600;
 }
@@ -604,9 +608,9 @@
 
 .empty-state {
   margin: 8px 0 20px;
-  border: 1px dashed #dcd1e5;
+  border: 1px dashed #d9c8b4;
   border-radius: 8px;
-  background: #fdfbfe;
+  background: #fdfaf6;
 }
 
 .empty-state .btn-reset {
@@ -621,9 +625,9 @@
   min-height: 39px;
   margin-top: 4px;
   padding: 0 17px;
-  border: 1px solid #79509a;
+  border: 1px solid #593b2b;
   border-radius: 5px;
-  background: #79509a;
+  background: #593b2b;
   color: #ffffff;
   font-family: inherit;
   font-size: 12px;
@@ -636,13 +640,12 @@
 
 .btn-retry:hover,
 .btn-reset:hover {
-  border-color: #603a7b;
-  background: #603a7b;
+  border-color: #40291e;
+  background: #40291e;
 }
 
 /* =====================================================
    ANCIENNE BARRE DE RECHERCHE
-   Règles conservées si ces classes sont utilisées
 ===================================================== */
 
 .catalogue-search {
@@ -659,7 +662,7 @@
   min-width: 0;
   height: 43px;
   padding: 0 12px;
-  border: 1px solid #cccccc;
+  border: 1px solid #e3d8ca;
   border-radius: 5px;
   background: #ffffff;
   transition:
@@ -668,13 +671,13 @@
 }
 
 .search-input-wrapper:focus-within {
-  border-color: #79509a;
-  box-shadow: 0 0 0 2px rgba(121, 80, 154, 0.12);
+  border-color: #c9a77d;
+  box-shadow: 0 0 0 2px rgba(201, 167, 125, 0.16);
 }
 
 .search-icon {
   margin-right: 9px;
-  color: #777777;
+  color: #897665;
   font-size: 22px;
   line-height: 1;
 }
@@ -687,13 +690,13 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: #222222;
+  color: #33251e;
   font-family: inherit;
   font-size: 13px;
 }
 
 .search-input-wrapper input::placeholder {
-  color: #999999;
+  color: #a49688;
 }
 
 .search-clear {
@@ -705,8 +708,8 @@
   height: 27px;
   border: 0;
   border-radius: 50%;
-  background: #f1edf4;
-  color: #684087;
+  background: #f3e7d8;
+  color: #593b2b;
   font-size: 18px;
   cursor: pointer;
 }
@@ -717,9 +720,9 @@
   justify-content: center;
   min-height: 42px;
   padding: 0 17px;
-  border: 1px solid #79509a;
+  border: 1px solid #593b2b;
   border-radius: 5px;
-  background: #79509a;
+  background: #593b2b;
   color: #ffffff;
   font-family: inherit;
   font-size: 12px;
@@ -728,8 +731,8 @@
 }
 
 .btn-search:hover {
-  border-color: #603a7b;
-  background: #603a7b;
+  border-color: #40291e;
+  background: #40291e;
 }
 
 /* =====================================================
@@ -783,7 +786,6 @@
     font-size: 13px;
   }
 
-  /* Les catégories et filtres passent au-dessus des produits. */
   .catalogue-layout {
     display: flex;
     flex-direction: column;
@@ -971,7 +973,7 @@
 .btn-reset:focus-visible,
 .btn-retry:focus-visible,
 .search-clear:focus-visible {
-  outline: 3px solid rgba(121, 80, 154, 0.35);
+  outline: 3px solid rgba(201, 167, 125, 0.45);
   outline-offset: 3px;
 }
 
@@ -987,5 +989,61 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================
+   SÉCURISATION DE L'AFFICHAGE DES PRODUITS
+===================================================== */
+
+.catalogue-main {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.products-grid {
+  display: grid !important;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.product-card {
+  display: flex !important;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 300px;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #ffffff;
+}
+
+.product-image-container {
+  display: flex;
+  width: 100%;
+  min-height: 180px;
+  visibility: visible;
+}
+
+.product-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  visibility: visible;
+}
+
+@media (max-width: 1200px) {
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

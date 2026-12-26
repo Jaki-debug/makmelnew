@@ -21,7 +21,7 @@ export interface FichierResponse {
 })
 export class FilesService {
 
-  private apiUrl = 'https://api.commecheznous.fr/api/v1';
+  private apiUrl = 'http://localhost:3000/api/v1';
 
   constructor(
     private http: HttpClient
