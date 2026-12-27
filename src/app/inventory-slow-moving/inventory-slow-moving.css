@@ -52,7 +52,7 @@ font-weight: 600;
 cursor: pointer;
 }
 
-.btn-refresh:hover() {
+.btn-refresh:hover {
 background: #1e3a8a;
 }
 
@@ -369,7 +369,7 @@ font-weight: 600;
 cursor: pointer;
 }
 
-.pagination-button:hover() {
+.pagination-button:hover {
 border-color: #172554;
 background: #f8fafc;
 color: #172554;

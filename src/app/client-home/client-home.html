@@ -1,4 +1,3 @@
-
 <!-- =====================================================
      EN-TÊTE
      ===================================================== -->
@@ -44,15 +43,17 @@
         </button>
 
       </div>
-    </div>
 
     </div>
+
   </section>
 
   <!-- CATÉGORIES PRINCIPALES -->
   <section class="categories-section">
+
     <div class="section-header">
       <div>
+
         <span class="section-label">EXPLOREZ NOS UNIVERS</span>
 
         <h2>Découvrez nos catégories</h2>
@@ -61,11 +62,11 @@
           Retrouvez nos principales catégories et découvrez
           les produits qui correspondent à vos envies.
         </p>
+
       </div>
     </div>
 
-    <!-- Chargement -->
-
+    <!-- CHARGEMENT DES CATÉGORIES -->
     <div
       class="categories-loading"
       *ngIf="chargementCategories"
@@ -81,8 +82,7 @@
 
     </div>
 
-    <!-- Erreur -->
-
+    <!-- ERREUR DES CATÉGORIES -->
     <div
       class="client-data-error"
       *ngIf="!chargementCategories && erreurCategories"
@@ -92,17 +92,22 @@
 
       <p>{{ erreurCategories }}</p>
 
-      <button type="button" class="placeholder-button" (click)="chargerCategories()">
+      <button
+        type="button"
+        class="placeholder-button"
+        (click)="chargerCategories()">
         Réessayer
       </button>
+
     </div>
 
     <!-- LISTE DES CATÉGORIES -->
     <div
       class="categories-grid"
-      *ngIf="!chargementCategories && !erreurCategories && categories.length > 0"
-    >
+      *ngIf="!chargementCategories && !erreurCategories && categories.length > 0">
+
       <ng-container *ngFor="let categorie of categories; trackBy: suivreCategorie">
+
         <button
           *ngIf="
             categorie.parentId === null ||
@@ -113,9 +118,9 @@
           class="category-card category-card--image"
           (click)="voirCategorie(categorie)">
 
-          <!-- Image de la catégorie -->
-
+          <!-- IMAGE DE LA CATÉGORIE -->
           <div class="category-photo-wrapper">
+
             <img
               class="category-photo"
               [src]="
@@ -131,9 +136,11 @@
             />
 
             <span class="category-photo-overlay"></span>
+
           </div>
 
           <div class="category-card__content">
+
             <h3>{{ categorie.name }}</h3>
 
             <span class="category-discover">
@@ -141,43 +148,66 @@
             </span>
 
           </div>
+
         </button>
+
       </ng-container>
+
     </div>
 
     <!-- AUCUNE CATÉGORIE -->
     <div
       class="categories-empty"
-      *ngIf="!chargementCategories && !erreurCategories && categories.length === 0"
-    >
+      *ngIf="!chargementCategories && !erreurCategories && categories.length === 0">
+
       <div class="empty-icon" aria-hidden="true">◇</div>
 
       <h3>Nos catégories arrivent bientôt</h3>
 
-      <p>Nos principales catégories seront affichées ici dès qu'elles seront disponibles.</p>
+      <p>
+        Nos principales catégories seront affichées ici
+        dès qu'elles seront disponibles.
+      </p>
+
     </div>
+
   </section>
 
-  <!-- PRODUITS POPULAIRES -->
+  <!-- ===================================================
+       PRODUITS POPULAIRES
+       =================================================== -->
+
   <section class="products-section">
+
     <div class="section-header">
+
       <div>
+
         <span class="section-label">NOTRE SÉLECTION</span>
+
         <h2>Produits populaires</h2>
+
         <p>
           Découvrez une sélection de produits disponibles
           dans notre boutique.
         </p>
+
       </div>
 
-      <button type="button" class="view-all" routerLink="/client/produitcatalogue">
+      <button
+        type="button"
+        class="view-all"
+        routerLink="/client/produitcatalogue">
+
         Voir toute la boutique
+
         <span aria-hidden="true">→</span>
+
       </button>
+
     </div>
 
-    <!-- Chargement des produits -->
-
+    <!-- CHARGEMENT DES PRODUITS -->
     <div
       class="products-loading"
       *ngIf="chargementProduits"
@@ -190,10 +220,10 @@
       </span>
 
       <p>Chargement des produits...</p>
+
     </div>
 
-    <!-- Erreur de chargement -->
-
+    <!-- ERREUR DE CHARGEMENT -->
     <div
       class="client-data-error"
       *ngIf="!chargementProduits && erreurProduits"
@@ -203,16 +233,20 @@
 
       <p>{{ erreurProduits }}</p>
 
-      <button type="button" class="placeholder-button" (click)="chargerProduits()">
+      <button
+        type="button"
+        class="placeholder-button"
+        (click)="chargerProduits()">
         Réessayer
       </button>
+
     </div>
 
     <!-- LISTE DES PRODUITS -->
     <div
       class="products-grid"
-      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length > 0"
-    >
+      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length > 0">
+
       <article
         class="product-card"
         *ngFor="
@@ -220,14 +254,13 @@
           trackBy: suivreProduit
         ">
 
-        <!-- Image du produit -->
-
+        <!-- IMAGE DU PRODUIT -->
         <button
           type="button"
           class="product-card__image-button"
           (click)="voirProduit(produit)"
-          [attr.aria-label]="'Voir le produit ' + nomProduit(produit)"
-        >
+          [attr.aria-label]="'Voir le produit ' + nomProduit(produit)">
+
           <img
             class="product-card__image"
             [src]="getImage(produit) | apiUrl"
@@ -241,45 +274,79 @@
 
         <!-- INFORMATIONS DU PRODUIT -->
         <div class="product-card__body">
+
           <h3>{{ nomProduit(produit) }}</h3>
 
-          <p class="product-card__description" *ngIf="descriptionProduit(produit)">
+          <p
+            class="product-card__description"
+            *ngIf="descriptionProduit(produit)">
+
             {{ descriptionProduit(produit) }}
+
           </p>
 
           <div class="product-card__footer">
-            <strong class="product-card__price" *ngIf="prixProduit(produit)">
+
+            <strong
+              class="product-card__price"
+              *ngIf="prixProduit(produit)">
+
               {{ prixProduit(produit) }}
+
             </strong>
 
-            <button type="button" class="product-card__details" (click)="voirProduit(produit)">
+            <button
+              type="button"
+              class="product-card__details"
+              (click)="voirProduit(produit)">
+
               Voir le produit
+
               <span aria-hidden="true">→</span>
+
             </button>
+
           </div>
+
         </div>
+
       </article>
+
     </div>
 
     <!-- AUCUN PRODUIT -->
     <div
       class="products-placeholder"
-      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length === 0"
-    >
+      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length === 0">
+
       <div class="placeholder-icon" aria-hidden="true">◇</div>
 
       <h3>Nos produits arrivent bientôt</h3>
 
-      <p>Nos produits apparaîtront ici dès qu'ils seront disponibles dans notre boutique.</p>
+      <p>
+        Nos produits apparaîtront ici dès qu'ils seront
+        disponibles dans notre boutique.
+      </p>
 
-      <button type="button" class="placeholder-button" routerLink="/client/produitcatalogue">
+      <button
+        type="button"
+        class="placeholder-button"
+        routerLink="/client/produitcatalogue">
+
         Explorer la boutique
+
       </button>
+
     </div>
+
   </section>
 
-  <!-- BANNIÈRE FINALE -->
+  <!-- ===================================================
+       BANNIÈRE FINALE
+       =================================================== -->
+
   <section class="promotion-section">
+
     <div class="promotion-content">
 
       <span class="section-label">MAK &amp; MEL</span>
@@ -295,10 +362,15 @@
         type="button"
         class="btn-promotion"
         routerLink="/client/produitcatalogue">
+
         Accéder à la boutique
+
       </button>
+
     </div>
+
   </section>
+
 </main>
 
 <!-- PIED DE PAGE -->
