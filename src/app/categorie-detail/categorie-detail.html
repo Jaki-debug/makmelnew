@@ -1,44 +1,60 @@
+
 <div class="page-container">
+
+  <!-- EN-TÊTE -->
   <div class="page-header">
     <div>
       <span class="breadcrumb">CATALOGUE</span>
 
       <h1>Détail de la catégorie</h1>
 
-      <p>Consultez les informations de la catégorie principale et gérez ses sous-catégories.</p>
+      <p>
+        Consultez les informations de la catégorie principale,
+        ses caractéristiques et gérez ses sous-catégories.
+      </p>
     </div>
 
-    <button type="button" class="btn-secondary" (click)="retour()">Retour</button>
+    <button type="button" class="btn-secondary" (click)="retour()">
+      Retour
+    </button>
   </div>
 
+  <!-- CHARGEMENT -->
   <div *ngIf="chargement" class="loading-state">
     <div class="spinner"></div>
-
     <p>Chargement de la catégorie...</p>
   </div>
 
+  <!-- ERREUR -->
   <div *ngIf="!chargement && erreur" class="error-state">
     <div class="error-icon">!</div>
 
     <h3>Impossible de charger la catégorie</h3>
 
-    <p>
-      {{ erreur }}
-    </p>
+    <p>{{ erreur }}</p>
 
-    <button type="button" class="btn-primary" (click)="chargerCategorie()">Réessayer</button>
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="chargerCategorie()"
+    >
+      Réessayer
+    </button>
   </div>
 
   <ng-container *ngIf="!chargement && categorie">
+
+    <!-- INFORMATIONS CATÉGORIE -->
     <div class="category-card">
+
       <div class="category-card-header">
         <div class="category-title">
           <div>
-            <h2>
-              {{ categorie.name }}
-            </h2>
+            <h2>{{ categorie.name }}</h2>
 
-            <span class="category-type"> Catégorie principale </span>
+            <span class="category-type">
+              Catégorie principale
+            </span>
           </div>
         </div>
 
@@ -52,19 +68,27 @@
       </div>
 
       <div class="category-card-body">
+
         <div class="category-image-section" *ngIf="imageUrl">
-          <img class="category-image" [src]="imageUrl | apiUrl" [alt]="categorie.name" />
+          <img
+            class="category-image"
+            [src]="imageUrl | apiUrl"
+            [alt]="categorie.name"
+          />
         </div>
 
         <div class="category-image-empty" *ngIf="!imageUrl">
           <div class="category-image-placeholder">🖼️</div>
 
-          <span> Aucune image associée à cette catégorie. </span>
+          <span>
+            Aucune image associée à cette catégorie.
+          </span>
         </div>
 
         <div class="info-grid">
+
           <div class="info-item">
-            <span class="info-label"> Nom </span>
+            <span class="info-label">Nom</span>
 
             <span class="info-value">
               {{ categorie.name }}
@@ -72,7 +96,7 @@
           </div>
 
           <div class="info-item">
-            <span class="info-label"> Ordre d'affichage </span>
+            <span class="info-label">Ordre d'affichage</span>
 
             <span class="info-value">
               {{ categorie.sortOrder }}
@@ -80,36 +104,252 @@
           </div>
 
           <div class="info-item">
-            <span class="info-label"> Type </span>
+            <span class="info-label">Type</span>
 
-            <span class="info-value"> Catégorie principale </span>
+            <span class="info-value">
+              Catégorie principale
+            </span>
           </div>
+
         </div>
 
         <div class="description-section">
-          <span class="info-label"> Description </span>
+
+          <span class="info-label">Description</span>
 
           <p *ngIf="categorie.description; else aucuneDescription">
             {{ categorie.description }}
           </p>
 
           <ng-template #aucuneDescription>
-            <p class="description-empty">Aucune description renseignée.</p>
+            <p class="description-empty">
+              Aucune description renseignée.
+            </p>
           </ng-template>
+
         </div>
+
       </div>
 
       <div class="category-card-footer">
-        <button type="button" class="btn-secondary" (click)="retour()">Retour</button>
 
-        <button type="button" class="btn-primary" (click)="modifier()">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="retour()"
+        >
+          Retour
+        </button>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="modifier()"
+        >
           Modifier la catégorie
         </button>
+
       </div>
+
     </div>
 
-    <div class="subcategories-card">
+    <!-- CARACTÉRISTIQUES -->
+    <div class="subcategories-card characteristics-card">
+
       <div class="section-header">
+
+        <div>
+          <h2>
+            Caractéristiques
+
+            <span class="count-badge">
+              {{ caracteristiques.length }}
+            </span>
+          </h2>
+
+          <p>
+            Caractéristiques configurées pour la catégorie
+            <strong>{{ categorie.name }}</strong>.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- CHARGEMENT CARACTÉRISTIQUES -->
+      <div
+        *ngIf="chargementCaracteristiques"
+        class="loading-state"
+      >
+        <div class="spinner"></div>
+
+        <p>Chargement des caractéristiques...</p>
+      </div>
+
+      <!-- ERREUR CARACTÉRISTIQUES -->
+      <div
+        *ngIf="!chargementCaracteristiques && erreurCaracteristiques"
+        class="error-state"
+      >
+        <div class="error-icon">!</div>
+
+        <h3>Impossible de charger les caractéristiques</h3>
+
+        <p>{{ erreurCaracteristiques }}</p>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="chargerCaracteristiques(categorie.id)"
+        >
+          Réessayer
+        </button>
+      </div>
+
+      <!-- AUCUNE CARACTÉRISTIQUE -->
+      <div
+        *ngIf="
+          !chargementCaracteristiques &&
+          !erreurCaracteristiques &&
+          caracteristiques.length === 0
+        "
+        class="empty-state"
+      >
+        <div class="empty-icon"></div>
+
+        <h3>Aucune caractéristique configurée</h3>
+
+        <p>
+          Cette catégorie ne possède actuellement aucune
+          caractéristique.
+        </p>
+
+      </div>
+
+      <!-- LISTE DES CARACTÉRISTIQUES -->
+      <div
+        *ngIf="
+          !chargementCaracteristiques &&
+          !erreurCaracteristiques &&
+          caracteristiques.length > 0
+        "
+        class="subcategories-list"
+      >
+
+        <div
+          *ngFor="let caracteristique of caracteristiques"
+          class="subcategory-row characteristic-row"
+        >
+
+          <div class="subcategory-main">
+
+            <div class="subcategory-info">
+
+              <h3>
+                {{ caracteristique.name }}
+              </h3>
+
+              <div class="subcategory-meta">
+
+                <span class="characteristic-type">
+                  <ng-container [ngSwitch]="caracteristique.type">
+
+                    <ng-container *ngSwitchCase="'TEXT'">
+                      Texte
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'NUMBER'">
+                      Nombre
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'SELECT'">
+                      Liste déroulante
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'CHECKBOX'">
+                      Case à cocher
+                    </ng-container>
+
+                    <ng-container *ngSwitchDefault>
+                      {{ caracteristique.type }}
+                    </ng-container>
+
+                  </ng-container>
+                </span>
+
+                <span
+                  class="status-badge small"
+                  [class.active]="caracteristique.isActive"
+                  [class.inactive]="!caracteristique.isActive"
+                >
+                  {{ caracteristique.isActive ? 'Active' : 'Inactive' }}
+                </span>
+
+              </div>
+
+              <!-- OPTIONS -->
+              <div
+                class="characteristic-options"
+                *ngIf="
+                  caracteristique.type === 'SELECT' &&
+                  caracteristique.options?.length
+                "
+              >
+
+                <span class="info-label">
+                  Options disponibles :
+                </span>
+
+                <div class="characteristic-tags">
+
+                  <span
+                    class="characteristic-tag"
+                    *ngFor="let option of caracteristique.options"
+                  >
+                    {{ option }}
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- RÈGLES -->
+              <div class="characteristic-rules">
+
+                <span
+                  class="rule-badge"
+                  [class.rule-enabled]="caracteristique.required"
+                >
+                  {{ caracteristique.required ? 'Obligatoire' : 'Facultative' }}
+                </span>
+
+                <span
+                  class="rule-badge"
+                  [class.rule-enabled]="caracteristique.useAsFilter"
+                >
+                  {{
+                    caracteristique.useAsFilter
+                      ? 'Utilisée comme filtre'
+                      : 'Non utilisée comme filtre'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SOUS-CATÉGORIES -->
+    <div class="subcategories-card">
+
+      <div class="section-header">
+
         <div>
           <h2>
             Sous-catégories
@@ -121,37 +361,102 @@
 
           <p>
             Les sous-catégories rattachées à
-            <strong>{{ categorie.name }}</strong
-            >.
+            <strong>{{ categorie.name }}</strong>.
           </p>
         </div>
 
-        <button type="button" class="btn-primary" (click)="nouvelleSousCategorie()">
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="nouvelleSousCategorie()"
+        >
           + Nouvelle sous-catégorie
+        </button>
+
+      </div>
+
+      <!-- CHARGEMENT SOUS-CATÉGORIES -->
+      <div
+        *ngIf="chargementSousCategories"
+        class="loading-state"
+      >
+        <div class="spinner"></div>
+
+        <p>Chargement des sous-catégories...</p>
+      </div>
+
+      <!-- ERREUR SOUS-CATÉGORIES -->
+      <div
+        *ngIf="!chargementSousCategories && erreurSousCategories"
+        class="error-state"
+      >
+        <div class="error-icon">!</div>
+
+        <h3>Impossible de charger les sous-catégories</h3>
+
+        <p>{{ erreurSousCategories }}</p>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="chargerSousCategories(categorie.id)"
+        >
+          Réessayer
         </button>
       </div>
 
-      <div *ngIf="sousCategories.length === 0" class="empty-state">
+      <!-- AUCUNE SOUS-CATÉGORIE -->
+      <div
+        *ngIf="
+          !chargementSousCategories &&
+          !erreurSousCategories &&
+          sousCategories.length === 0
+        "
+        class="empty-state"
+      >
         <div class="empty-icon"></div>
 
         <h3>Aucune sous-catégorie</h3>
 
-        <p>Cette catégorie principale ne possède actuellement aucune sous-catégorie.</p>
+        <p>
+          Cette catégorie principale ne possède actuellement
+          aucune sous-catégorie.
+        </p>
 
-        <button type="button" class="btn-primary" (click)="nouvelleSousCategorie()">
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="nouvelleSousCategorie()"
+        >
           + Créer une sous-catégorie
         </button>
       </div>
 
-      <div *ngIf="sousCategories.length > 0" class="subcategories-list">
-        <div *ngFor="let sousCategorie of sousCategories" class="subcategory-row">
+      <!-- LISTE SOUS-CATÉGORIES -->
+      <div
+        *ngIf="
+          !chargementSousCategories &&
+          !erreurSousCategories &&
+          sousCategories.length > 0
+        "
+        class="subcategories-list"
+      >
+
+        <div
+          *ngFor="let sousCategorie of sousCategories"
+          class="subcategory-row"
+        >
+
           <div class="subcategory-main">
+
             <div class="subcategory-info">
+
               <h3>
                 {{ sousCategorie.name }}
               </h3>
 
               <div class="subcategory-meta">
+
                 <span>
                   Ordre :
                   {{ sousCategorie.sortOrder }}
@@ -162,13 +467,21 @@
                   [class.active]="sousCategorie.isActive"
                   [class.inactive]="!sousCategorie.isActive"
                 >
-                  {{ sousCategorie.isActive ? 'Active' : 'Inactive' }}
+                  {{
+                    sousCategorie.isActive
+                      ? 'Active'
+                      : 'Inactive'
+                  }}
                 </span>
+
               </div>
+
             </div>
+
           </div>
 
           <div class="subcategory-actions">
+
             <button
               type="button"
               class="btn-primary"
@@ -176,9 +489,15 @@
             >
               Modifier
             </button>
+
           </div>
+
         </div>
+
       </div>
+
     </div>
+
   </ng-container>
+
 </div>

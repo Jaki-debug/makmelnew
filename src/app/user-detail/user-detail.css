@@ -1,6 +1,6 @@
-.page {
+﻿.page {
 padding: 28px;
-background: #f5f7fb;
+background: var(--mm-background);
 min-height: 100vh;
 box-sizing: border-box;
 }
@@ -15,7 +15,7 @@ margin-bottom: 24px;
 
 .page-header h1 {
 margin: 12px 0 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -42,7 +42,7 @@ text-decoration: underline;
 
 .primary-button {
 border: none;
-background: #102a56;
+background: var(--mm-primary);
 color: white;
 padding: 11px 18px;
 border-radius: 8px;
@@ -76,7 +76,7 @@ width: 72px;
 height: 72px;
 min-width: 72px;
 border-radius: 50%;
-background: #102a56;
+background: var(--mm-primary);
 color: white;
 display: flex;
 justify-content: center;

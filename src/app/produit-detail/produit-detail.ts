@@ -15,7 +15,9 @@ import { Categorie } from '../models/categorie';
   styleUrls: ['./produit-detail.css'],
 })
 export class ProduitDetail implements OnInit {
-  private apiUrl = 'https://api.commecheznous.fr/api/v1';
+
+  // API LOCALE UNIQUEMENT
+  private readonly apiUrl = 'http://localhost:3000/api/v1';
 
   produit: any = null;
 
@@ -64,6 +66,55 @@ export class ProduitDetail implements OnInit {
     this.chargerProduit();
   }
 
+  /**
+   * Retourner l'adresse de l'API locale.
+   */
+  private getApiBaseUrl(): string {
+    return 'http://localhost:3000';
+  }
+
+  /**
+   * Construire l'URL locale d'un fichier.
+   */
+  private getFileUrl(fileId: string): string {
+    return `${this.getApiBaseUrl()}/api/v1/files/${fileId}`;
+  }
+
+  /**
+   * Convertir les anciennes URL de production en URL locales.
+   */
+  private normaliserUrlImage(url: string): string {
+    if (!url) {
+      return '';
+    }
+
+    const baseUrl = this.getApiBaseUrl();
+
+    // Chemin API relatif.
+    if (url.startsWith('/api/v1/')) {
+      return `${baseUrl}${url}`;
+    }
+
+    try {
+      const parsedUrl = new URL(url);
+
+      if (
+        parsedUrl.hostname === 'api.commecheznous.fr' ||
+        parsedUrl.hostname === 'localhost' ||
+        parsedUrl.hostname === '127.0.0.1'
+      ) {
+        return `${baseUrl}${parsedUrl.pathname}${parsedUrl.search}`;
+      }
+    } catch {
+      // Conserver les chemins relatifs classiques.
+    }
+
+    return url;
+  }
+
+  /**
+   * Charger les catégories.
+   */
   chargerCategories(): void {
     this.chargementCategories = true;
     this.erreurCategories = '';
@@ -117,13 +168,18 @@ export class ProduitDetail implements OnInit {
         this.chargementCategories = false;
 
         this.erreurCategories =
-          error?.error?.message || error?.message || 'Impossible de charger les catégories.';
+          error?.error?.message ||
+          error?.message ||
+          'Impossible de charger les catégories.';
 
         this.cdr.detectChanges();
       },
     });
   }
 
+  /**
+   * Charger les informations du produit.
+   */
   chargerProduit(): void {
     this.chargement = true;
     this.erreur = '';
@@ -140,7 +196,9 @@ export class ProduitDetail implements OnInit {
         console.log('Réponse produit détail :', response);
 
         if (response?.success === false) {
-          this.erreur = response?.message || 'Impossible de charger le produit.';
+          this.erreur =
+            response?.message || 'Impossible de charger le produit.';
+
           this.chargement = false;
           this.cdr.detectChanges();
           return;
@@ -176,7 +234,10 @@ export class ProduitDetail implements OnInit {
               : [];
 
         const imagesProduit =
-          produitData.images || produitData.productImages || produitData.imagesProduit || [];
+          produitData.images ||
+          produitData.productImages ||
+          produitData.imagesProduit ||
+          [];
 
         this.chargement = false;
 
@@ -205,6 +266,9 @@ export class ProduitDetail implements OnInit {
     });
   }
 
+  /**
+   * Charger les images depuis l'API locale.
+   */
   chargerImagesProduit(productId: string): void {
     this.chargementImages = true;
     this.erreurImages = '';
@@ -212,9 +276,12 @@ export class ProduitDetail implements OnInit {
     this.cdr.detectChanges();
 
     this.http
-      .get<any>(`${this.apiUrl}/admin/products/${productId}/images`, {
-        withCredentials: true,
-      })
+      .get<any>(
+        `${this.apiUrl}/admin/products/${productId}/images`,
+        {
+          withCredentials: true,
+        },
+      )
       .subscribe({
         next: (response: any) => {
           console.log('Réponse images produit :', response);
@@ -253,6 +320,9 @@ export class ProduitDetail implements OnInit {
       });
   }
 
+  /**
+   * Construire la liste des images du produit.
+   */
   construireImages(imagesProduit: any[]): void {
     if (!Array.isArray(imagesProduit)) {
       this.images = [];
@@ -279,17 +349,11 @@ export class ProduitDetail implements OnInit {
           null;
 
         if (url) {
-          if (
-            url.startsWith('https://api.commecheznous.fr') ||
-            url.startsWith('http://localhost:3000') ||
-            url.startsWith('http://127.0.0.1:3000')
-          ) {
-            url = url.replace(/^http:\/\/(localhost|127\.0\.0\.1):3000/, '');
-          }
+          url = this.normaliserUrlImage(url);
         }
 
         if (!url && fileId) {
-          url = `/api/v1/files/${fileId}`;
+          url = this.getFileUrl(fileId);
         }
 
         return {
@@ -301,16 +365,21 @@ export class ProduitDetail implements OnInit {
       })
       .filter((image: any) => !!image.url);
 
+    console.log('IMAGES CONSTRUITES :', this.images);
+
     this.cdr.detectChanges();
   }
 
+  /**
+   * Récupérer l'URL d'une image.
+   */
   getImageUrl(image: any): string {
     if (!image) {
       return '';
     }
 
     if (image.url) {
-      return image.url;
+      return this.normaliserUrlImage(image.url);
     }
 
     const fileId =
@@ -322,12 +391,15 @@ export class ProduitDetail implements OnInit {
       image.fichier?.fileId;
 
     if (fileId) {
-      return `/api/v1/files/${fileId}`;
+      return this.getFileUrl(fileId);
     }
 
     return '';
   }
 
+  /**
+   * Récupérer l'image principale.
+   */
   getImagePrincipale(): string {
     if (this.images && this.images.length > 0) {
       return this.getImageUrl(this.images[0]);
@@ -336,6 +408,9 @@ export class ProduitDetail implements OnInit {
     return '';
   }
 
+  /**
+   * Récupérer l'identifiant de catégorie.
+   */
   getCategoryId(): string {
     if (!this.produitActuel) {
       return '';
@@ -343,15 +418,18 @@ export class ProduitDetail implements OnInit {
 
     return String(
       this.produitActuel.categoryId ||
-        this.produitActuel.categorieId ||
-        this.produitActuel.category?.id ||
-        this.produitActuel.categorie?.id ||
-        '',
+      this.produitActuel.categorieId ||
+      this.produitActuel.category?.id ||
+      this.produitActuel.categorie?.id ||
+      '',
     )
       .trim()
       .toLowerCase();
   }
 
+  /**
+   * Récupérer la catégorie du produit.
+   */
   getCategorieProduit(): Categorie | null {
     const categoryId = this.getCategoryId();
 
@@ -366,6 +444,9 @@ export class ProduitDetail implements OnInit {
     return categorie || null;
   }
 
+  /**
+   * Nom de la catégorie.
+   */
   getNomCategorie(): string {
     const categorie = this.getCategorieProduit();
 
@@ -388,6 +469,9 @@ export class ProduitDetail implements OnInit {
     return 'Non renseignée';
   }
 
+  /**
+   * Récupérer la sous-catégorie.
+   */
   getSousCategorie(): Categorie | null {
     const categorie = this.getCategorieProduit();
 
@@ -412,6 +496,9 @@ export class ProduitDetail implements OnInit {
     return 'Non renseignée';
   }
 
+  /**
+   * Récupérer la catégorie principale.
+   */
   getCategoriePrincipale(): Categorie | null {
     const categorie = this.getCategorieProduit();
 
@@ -463,12 +550,18 @@ export class ProduitDetail implements OnInit {
     return categorie.name;
   }
 
+  /**
+   * Statut du produit.
+   */
   getStatutProduit(): string {
     if (!this.produitActuel) {
       return 'Non défini';
     }
 
-    if (this.produitActuel.isArchived === true || this.produitActuel.archived === true) {
+    if (
+      this.produitActuel.isArchived === true ||
+      this.produitActuel.archived === true
+    ) {
       return 'Archivé';
     }
 
@@ -488,13 +581,22 @@ export class ProduitDetail implements OnInit {
       return false;
     }
 
-    return this.produitActuel.isArchived === true || this.produitActuel.archived === true;
+    return (
+      this.produitActuel.isArchived === true ||
+      this.produitActuel.archived === true
+    );
   }
 
+  /**
+   * Retourner à la liste des produits.
+   */
   retournerProduits(): void {
     this.router.navigate(['/admin/produits']);
   }
 
+  /**
+   * Modifier le produit.
+   */
   modifierProduit(): void {
     if (!this.produitId) {
       return;
@@ -503,12 +605,17 @@ export class ProduitDetail implements OnInit {
     this.router.navigate(['/admin/produits/modifier', this.produitId]);
   }
 
+  /**
+   * Supprimer le produit.
+   */
   supprimerProduit(): void {
     if (!this.produitId) {
       return;
     }
 
-    const confirmation = confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');
+    const confirmation = confirm(
+      'Êtes-vous sûr de vouloir supprimer ce produit ?'
+    );
 
     if (!confirmation) {
       return;
@@ -524,13 +631,18 @@ export class ProduitDetail implements OnInit {
         console.error('Erreur suppression produit :', error);
 
         this.erreur =
-          error?.error?.message || error?.message || 'Impossible de supprimer le produit.';
+          error?.error?.message ||
+          error?.message ||
+          'Impossible de supprimer le produit.';
 
         this.cdr.detectChanges();
       },
     });
   }
 
+  /**
+   * Recharger le produit et les catégories.
+   */
   recharger(): void {
     if (this.produitId) {
       this.chargerCategories();

@@ -1,6 +1,6 @@
-.page {
+﻿.page {
 padding: 28px;
-background: #f5f7fb;
+background: var(--mm-background);
 min-height: 100vh;
 box-sizing: border-box;
 }
@@ -12,7 +12,7 @@ margin-bottom: 24px;
 .back-button {
 border: none;
 background: transparent;
-color: #102a56;
+color: var(--mm-primary);
 padding: 0;
 margin-bottom: 14px;
 cursor: pointer;
@@ -26,7 +26,7 @@ text-decoration: underline;
 
 .page-header h1 {
 margin: 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -79,7 +79,7 @@ flex-wrap: wrap;
 }
 
 .secondary-button {
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 background: white;
 color: #344054;
 padding: 9px 13px;
@@ -120,7 +120,7 @@ width: 17px;
 height: 17px;
 margin-top: 2px;
 cursor: pointer;
-accent-color: #102a56;
+accent-color: var(--mm-primary);
 }
 
 .permission-item input:disabled {
@@ -231,7 +231,7 @@ transition: 0.2s ease;
 
 .primary-button {
 border: none;
-background: #102a56;
+background: var(--mm-primary);
 color: white;
 }
 
@@ -241,7 +241,7 @@ transform: translateY(-1px);
 }
 
 .cancel-button {
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 background: white;
 color: #5f6b7a;
 }

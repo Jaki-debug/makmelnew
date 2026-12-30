@@ -1,6 +1,6 @@
-.page {
+﻿.page {
 padding: 30px;
-background: #f5f7fb;
+background: var(--mm-background);
 min-height: 100vh;
 box-sizing: border-box;
 }
@@ -16,7 +16,7 @@ margin-bottom: 25px;
 margin: 10px 0 8px;
 font-size: 28px;
 font-weight: 700;
-color: #102a56;
+color: var(--mm-primary);
 }
 
 .page-header p {
@@ -29,14 +29,14 @@ border: none;
 background: transparent;
 padding: 0;
 cursor: pointer;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 14px;
 font-weight: 600;
 }
 
 .back-button:hover {
 text-decoration: underline;
-color: #15376d;
+color: var(--mm-primary-dark);
 }
 
 .card {
@@ -63,7 +63,7 @@ color: #1f2937;
 width: 100%;
 box-sizing: border-box;
 padding: 12px 14px;
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 border-radius: 8px;
 font-size: 14px;
 outline: none;
@@ -78,7 +78,7 @@ color: #a0a8b5;
 
 .form-group input:focus,
 .form-group textarea:focus {
-border-color: #102a56;
+border-color: var(--mm-primary);
 box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.08);
 }
 
@@ -107,12 +107,12 @@ transition: 0.2s ease;
 
 .primary-button {
 border: none;
-background: #102a56;
+background: var(--mm-primary);
 color: #ffffff;
 }
 
 .primary-button:hover:not(:disabled) {
-background: #15376d;
+background: var(--mm-primary-dark);
 transform: translateY(-1px);
 }
 
@@ -122,7 +122,7 @@ transform: translateY(0);
 
 .secondary-button {
 background: #ffffff;
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 color: #4e5b6e;
 }
 

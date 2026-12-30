@@ -90,6 +90,8 @@ import { AdminDashboardGeneral } from './admin-dashboard-general/admin-dashboard
 import { ClientProduitFiltresCouleurComponent } from './client-produit-filtres-couleur/client-produit-filtres-couleur';
 import { apiUrlInterceptor } from './interceptors/api-url.interceptor';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
+import { Imagedacceuil } from './admin/imagedacceuil/imagedacceuil';
+import { AdminImagedacceuil } from './admin-imagedacceuil/admin-imagedacceuil';
 @NgModule({
   declarations: [
     App,
@@ -174,6 +176,8 @@ import { ApiUrlPipe } from './pipes/api-url.pipe';
     ClientProduitFiltresCouleurComponent,
 
     ApiUrlPipe,
+    Imagedacceuil,
+    AdminImagedacceuil,
   ],
   imports: [
     BrowserModule,

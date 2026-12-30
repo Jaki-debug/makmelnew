@@ -1,7 +1,26 @@
+
+/* ==========================================
+   MAK & MEL - PANIER CLIENT
+   Thème : Marron, beige et crème
+   ========================================== */
+
 :host {
   display: block;
   font-family: Arial, Helvetica, sans-serif;
-  color: #172b42;
+  color: #4A3428;
+}
+
+/* Couleurs de la boutique */
+:host {
+  --mak-brown: #5B3D2B;
+  --mak-dark: #493023;
+  --mak-beige: #D2B58C;
+  --mak-light-beige: #F3E9DC;
+  --mak-cream: #FAF7F1;
+  --mak-white: #FFFEFC;
+  --mak-text: #4A3428;
+  --mak-muted: #8A7B6D;
+  --mak-border: #E8DED1;
 }
 
 /* Fond derrière le tiroir */
@@ -15,7 +34,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: rgba(9, 22, 39, 0.58);
+  background: rgba(65, 43, 30, 0.58);
   cursor: pointer;
   animation: overlay-appear 0.2s ease-out;
 }
@@ -32,12 +51,15 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #ffffff;
-  box-shadow: -12px 0 45px rgba(10, 34, 59, 0.2);
+  background: var(--mak-white);
+  box-shadow: -12px 0 45px rgba(74, 52, 40, 0.2);
   animation: drawer-appear 0.26s ease-out;
 }
 
-/* En-tête */
+/* ==========================================
+   EN-TÊTE
+   ========================================== */
+
 .cart-header {
   position: relative;
   z-index: 2;
@@ -48,8 +70,8 @@
   gap: 16px;
   min-height: 92px;
   padding: 20px 24px;
-  border-bottom: 1px solid #e8edf3;
-  background: #ffffff;
+  border-bottom: 1px solid var(--mak-border);
+  background: var(--mak-cream);
 }
 
 .cart-heading {
@@ -67,7 +89,7 @@
   width: 48px;
   height: 48px;
   color: #ffffff;
-  background: #123b63;
+  background: var(--mak-brown);
   border-radius: 14px;
 }
 
@@ -83,7 +105,7 @@
 
 .cart-heading-text h2 {
   margin: 0;
-  color: #123b63;
+  color: var(--mak-brown);
   font-size: 22px;
   font-weight: 750;
   line-height: 1.3;
@@ -91,11 +113,12 @@
 
 .cart-heading-text p {
   margin: 5px 0 0;
-  color: #63758b;
+  color: var(--mak-muted);
   font-size: 13px;
   line-height: 1.4;
 }
 
+/* Bouton fermer */
 .close-button {
   display: flex;
   flex-shrink: 0;
@@ -104,9 +127,9 @@
   width: 42px;
   height: 42px;
   padding: 0;
-  color: #294763;
-  background: #f0f4f8;
-  border: 1px solid #e1e8ef;
+  color: var(--mak-brown);
+  background: var(--mak-light-beige);
+  border: 1px solid var(--mak-border);
   border-radius: 12px;
   cursor: pointer;
   transition:
@@ -122,26 +145,29 @@
 
 .close-button:hover {
   color: #ffffff;
-  background: #123b63;
-  border-color: #123b63;
+  background: var(--mak-brown);
+  border-color: var(--mak-brown);
 }
 
 .close-button:focus-visible,
 .cart-overlay:focus-visible,
 .primary-button:focus-visible,
 .clear-cart-button:focus-visible {
-  outline: 3px solid #6da8e6;
+  outline: 3px solid var(--mak-beige);
   outline-offset: 3px;
 }
 
-/* Barre de chargement */
+/* ==========================================
+   BARRE DE CHARGEMENT
+   ========================================== */
+
 .loading-bar {
   position: relative;
   flex-shrink: 0;
   width: 100%;
   height: 3px;
   overflow: hidden;
-  background: #e7eef6;
+  background: var(--mak-light-beige);
 }
 
 .loading-bar span {
@@ -150,11 +176,14 @@
   left: -35%;
   width: 35%;
   height: 100%;
-  background: #123b63;
+  background: var(--mak-brown);
   animation: loading-progress 1.1s ease-in-out infinite;
 }
 
-/* Messages */
+/* ==========================================
+   MESSAGES
+   ========================================== */
+
 .cart-alert {
   display: flex;
   align-items: flex-start;
@@ -187,7 +216,10 @@
   border-color: #f1cbcb;
 }
 
-/* Zone de contenu défilante */
+/* ==========================================
+   ZONE DE CONTENU
+   ========================================== */
+
 .cart-content {
   flex: 1;
   min-height: 0;
@@ -195,7 +227,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #cbd6e2 transparent;
+  scrollbar-color: #C5AD91 transparent;
 }
 
 .cart-content::-webkit-scrollbar {
@@ -203,7 +235,7 @@
 }
 
 .cart-content::-webkit-scrollbar-thumb {
-  background: #cbd6e2;
+  background: #C5AD91;
   border-radius: 20px;
 }
 
@@ -219,20 +251,23 @@
 
 .cart-loading p {
   margin: 18px 0 0;
-  color: #63758b;
+  color: var(--mak-muted);
   font-size: 14px;
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid #e1eaf4;
-  border-top-color: #123b63;
+  border: 3px solid var(--mak-light-beige);
+  border-top-color: var(--mak-brown);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }
 
-/* Panier vide */
+/* ==========================================
+   PANIER VIDE
+   ========================================== */
+
 .empty-cart {
   display: flex;
   flex-direction: column;
@@ -260,7 +295,7 @@
 
 .empty-cart h3 {
   margin: 4px 0 0;
-  color: #123b63;
+  color: var(--mak-brown);
   font-size: 21px;
   font-weight: 750;
   line-height: 1.4;
@@ -269,7 +304,7 @@
 .empty-cart p {
   max-width: 300px;
   margin: 12px 0 24px;
-  color: #66788d;
+  color: var(--mak-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -279,7 +314,10 @@
   max-width: 280px;
 }
 
-/* Liste des articles */
+/* ==========================================
+   LISTE DES ARTICLES
+   ========================================== */
+
 .cart-items {
   padding: 5px 22px 22px;
 }
@@ -289,15 +327,16 @@
   grid-template-columns: 104px minmax(0, 1fr);
   gap: 15px;
   padding: 22px 0;
-  border-bottom: 1px solid #e8edf3;
+  border-bottom: 1px solid var(--mak-border);
 }
 
+/* Image du produit */
 .product-image-container {
   width: 104px;
   height: 116px;
   overflow: hidden;
-  background: #f3f6fa;
-  border: 1px solid #e7edf4;
+  background: var(--mak-cream);
+  border: 1px solid var(--mak-border);
   border-radius: 12px;
 }
 
@@ -313,6 +352,7 @@
   transform: scale(1.04);
 }
 
+/* Informations du produit */
 .product-details {
   display: flex;
   flex-direction: column;
@@ -325,7 +365,7 @@
   width: 100%;
   margin: 0;
   overflow: hidden;
-  color: #173c60;
+  color: var(--mak-brown);
   font-size: 15px;
   font-weight: 750;
   line-height: 1.45;
@@ -336,7 +376,7 @@
 
 .product-variant {
   margin: 7px 0 0;
-  color: #6b7c90;
+  color: var(--mak-muted);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -344,18 +384,21 @@
 
 .product-unit-price {
   margin: 8px 0 12px;
-  color: #123b63;
+  color: #8A6445;
   font-size: 14px;
   font-weight: 700;
 }
 
 .product-unit-price span {
-  color: #7b8999;
+  color: var(--mak-muted);
   font-size: 12px;
   font-weight: 400;
 }
 
-/* Composant des boutons de quantité */
+/* ==========================================
+   QUANTITÉ ET TOTAL
+   ========================================== */
+
 app-client-panier-produit-mak-actions {
   display: block;
   width: 100%;
@@ -370,16 +413,16 @@ app-client-panier-produit-mak-actions {
   width: 100%;
   margin-top: 13px;
   padding-top: 10px;
-  border-top: 1px dashed #e0e7ef;
+  border-top: 1px dashed #E0D3C3;
 }
 
 .product-line-total span {
-  color: #6c7c90;
+  color: var(--mak-muted);
   font-size: 12px;
 }
 
 .product-line-total strong {
-  color: #123b63;
+  color: var(--mak-brown);
   font-size: 14px;
   font-weight: 750;
   text-align: right;
@@ -393,8 +436,8 @@ app-client-panier-produit-mak-actions {
   gap: 9px;
   margin: 15px 0 0;
   padding: 11px 12px;
-  color: #244d73;
-  background: #eff5fb;
+  color: #70533A;
+  background: var(--mak-light-beige);
   border-radius: 9px;
   font-size: 12px;
   line-height: 1.5;
@@ -404,19 +447,22 @@ app-client-panier-produit-mak-actions {
   flex-shrink: 0;
   width: 15px;
   height: 15px;
-  border: 2px solid #c4d7eb;
-  border-top-color: #123b63;
+  border: 2px solid #E7D9C7;
+  border-top-color: var(--mak-brown);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }
 
-/* Pied du tiroir */
+/* ==========================================
+   PIED DU PANIER
+   ========================================== */
+
 .cart-footer {
   flex-shrink: 0;
   padding: 20px 24px 22px;
-  border-top: 1px solid #e5ebf2;
-  background: #ffffff;
-  box-shadow: 0 -8px 25px rgba(18, 59, 99, 0.035);
+  border-top: 1px solid var(--mak-border);
+  background: var(--mak-cream);
+  box-shadow: 0 -8px 25px rgba(74, 52, 40, 0.035);
 }
 
 .cart-summary {
@@ -427,13 +473,13 @@ app-client-panier-produit-mak-actions {
 }
 
 .summary-label {
-  color: #536a82;
+  color: #796656;
   font-size: 15px;
   font-weight: 600;
 }
 
 .summary-price {
-  color: #123b63;
+  color: var(--mak-brown);
   font-size: 23px;
   font-weight: 800;
   text-align: right;
@@ -442,12 +488,15 @@ app-client-panier-produit-mak-actions {
 
 .summary-note {
   margin: 9px 0 18px;
-  color: #778699;
+  color: var(--mak-muted);
   font-size: 12px;
   line-height: 1.6;
 }
 
-/* Bouton principal */
+/* ==========================================
+   BOUTON PRINCIPAL
+   ========================================== */
+
 .primary-button {
   display: flex;
   align-items: center;
@@ -456,9 +505,9 @@ app-client-panier-produit-mak-actions {
   min-height: 48px;
   padding: 13px 18px;
   color: #ffffff;
-  background: #123b63;
-  border: 1px solid #123b63;
-  border-radius: 10px;
+  background: var(--mak-brown);
+  border: 1px solid var(--mak-brown);
+  border-radius: 6px;
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -471,9 +520,9 @@ app-client-panier-produit-mak-actions {
 }
 
 .primary-button:hover {
-  color: #ffffff;
-  background: #0b2c4b;
-  border-color: #0b2c4b;
+  color: var(--mak-dark);
+  background: var(--mak-beige);
+  border-color: var(--mak-beige);
 }
 
 .primary-button:active {
@@ -490,7 +539,10 @@ app-client-panier-produit-mak-actions {
   height: 19px;
 }
 
-/* Bouton pour vider le panier */
+/* ==========================================
+   BOUTON VIDER LE PANIER
+   ========================================== */
+
 .clear-cart-button {
   display: flex;
   align-items: center;
@@ -500,10 +552,10 @@ app-client-panier-produit-mak-actions {
   min-height: 42px;
   margin-top: 10px;
   padding: 9px 12px;
-  color: #a02d35;
-  background: #ffffff;
-  border: 1px solid #e7c9cc;
-  border-radius: 9px;
+  color: #8B443B;
+  background: var(--mak-white);
+  border: 1px solid #E6CFC8;
+  border-radius: 6px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -522,19 +574,22 @@ app-client-panier-produit-mak-actions {
 
 .clear-cart-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #a02d35;
-  border-color: #a02d35;
+  background: #8B443B;
+  border-color: #8B443B;
 }
 
 .clear-cart-button:disabled {
-  color: #7b8796;
-  background: #f1f3f6;
-  border-color: #dce2e9;
+  color: #8A7B6D;
+  background: #F2EEE8;
+  border-color: var(--mak-border);
   opacity: 1;
   cursor: not-allowed;
 }
 
-/* Animations */
+/* ==========================================
+   ANIMATIONS
+   ========================================== */
+
 @keyframes drawer-appear {
   from {
     opacity: 0.75;
@@ -573,7 +628,10 @@ app-client-panier-produit-mak-actions {
   }
 }
 
-/* Tablettes et téléphones */
+/* ==========================================
+   TABLETTES ET TÉLÉPHONES
+   ========================================== */
+
 @media (max-width: 600px) {
   .cart-drawer {
     width: 100%;
@@ -625,7 +683,10 @@ app-client-panier-produit-mak-actions {
   }
 }
 
-/* Petits téléphones */
+/* ==========================================
+   PETITS TÉLÉPHONES
+   ========================================== */
+
 @media (max-width: 360px) {
   .cart-header {
     padding-right: 13px;
@@ -669,7 +730,10 @@ app-client-panier-produit-mak-actions {
   }
 }
 
-/* Réduction des animations si demandée par le système */
+/* ==========================================
+   ACCESSIBILITÉ : ANIMATIONS RÉDUITES
+   ========================================== */
+
 @media (prefers-reduced-motion: reduce) {
   .cart-overlay,
   .cart-drawer,

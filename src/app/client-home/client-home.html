@@ -1,46 +1,180 @@
 <!-- =====================================================
      EN-TÊTE
-     ===================================================== -->
+===================================================== -->
 
 <app-client-header></app-client-header>
 
 <main class="client-home">
 
   <!-- ===================================================
-       BANNIÈRE PRINCIPALE
-       =================================================== -->
+       BANNIÈRE PRINCIPALE DYNAMIQUE
+  =================================================== -->
 
   <section class="hero-section">
 
-    <div class="hero-content">
+    <!-- CHARGEMENT -->
+    <div
+      class="hero-loading"
+      *ngIf="chargementSlides"
+      role="status"
+      aria-live="polite">
 
-      <span class="hero-label">MAK &amp; MEL</span>
+      <span
+        class="client-loading-spinner"
+        aria-hidden="true">
+      </span>
 
-      <h1>
-        Votre style,<br>
-        votre univers.
-      </h1>
+      <p>Chargement de notre univers...</p>
 
-      <p>
-        Découvrez notre sélection de mode, beauté,
-        chaussures, accessoires et bien plus encore.
-      </p>
+    </div>
 
-      <div class="hero-actions">
+    <!-- SLIDES CONFIGURÉS DANS LE BACK-OFFICE -->
+    <ng-container
+      *ngIf="!chargementSlides && slidesAccueil.length > 0">
 
+      <div class="hero-slide">
+
+        <!-- IMAGE LOCALE DU BACKEND -->
+        <img
+          class="hero-image"
+          [src]="slidesAccueil[slideActuelle].imageUrl"
+          [alt]="slidesAccueil[slideActuelle].title || 'MAK & MEL'"
+          loading="eager"
+          decoding="async"
+          (error)="imageErreurHero(slidesAccueil[slideActuelle])"
+        >
+
+        <!-- VOILE DE LECTURE -->
+        <div class="hero-overlay"></div>
+
+        <!-- CONTENU -->
+        <div class="hero-content">
+
+          <span class="hero-label">
+            MAK &amp; MEL
+          </span>
+
+          <h1>
+            {{ slidesAccueil[slideActuelle].title || 'Votre style, votre univers.' }}
+          </h1>
+
+          <p *ngIf="slidesAccueil[slideActuelle].subtitle">
+            {{ slidesAccueil[slideActuelle].subtitle }}
+          </p>
+
+          <p *ngIf="slidesAccueil[slideActuelle].description">
+            {{ slidesAccueil[slideActuelle].description }}
+          </p>
+
+          <div class="hero-actions">
+
+            <button
+              type="button"
+              class="btn-primary"
+              (click)="cliquerSlide(slidesAccueil[slideActuelle])">
+
+              Découvrir la boutique
+
+            </button>
+
+            <button
+              type="button"
+              class="btn-secondary"
+              routerLink="/client/produitcatalogue">
+
+              Voir les produits
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- FLÈCHE PRÉCÉDENTE -->
         <button
+          *ngIf="slidesAccueil.length > 1"
           type="button"
-          class="btn-primary"
-          routerLink="/client/produitcatalogue">
-          Découvrir la boutique
+          class="hero-arrow hero-prev"
+          (click)="slidePrecedent()"
+          aria-label="Image précédente">
+
+          ‹
+
         </button>
 
+        <!-- FLÈCHE SUIVANTE -->
         <button
+          *ngIf="slidesAccueil.length > 1"
           type="button"
-          class="btn-secondary"
-          routerLink="/client/produitcatalogue">
-          Voir les produits
+          class="hero-arrow hero-next"
+          (click)="slideSuivant()"
+          aria-label="Image suivante">
+
+          ›
+
         </button>
+
+        <!-- INDICATEURS -->
+        <div
+          class="hero-dots"
+          *ngIf="slidesAccueil.length > 1">
+
+          <button
+            *ngFor="let slide of slidesAccueil; let i = index"
+            type="button"
+            [class.active]="i === slideActuelle"
+            (click)="allerAuSlide(i)"
+            [attr.aria-label]="'Afficher la bannière ' + (i + 1)">
+          </button>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+    <!-- BANNIÈRE PAR DÉFAUT -->
+    <div
+      class="hero-default"
+      *ngIf="!chargementSlides && slidesAccueil.length === 0">
+
+      <div class="hero-content">
+
+        <span class="hero-label">
+          MAK &amp; MEL
+        </span>
+
+        <h1>
+          Votre style,<br>
+          votre univers.
+        </h1>
+
+        <p>
+          Découvrez notre sélection de mode, beauté,
+          chaussures, accessoires et bien plus encore.
+        </p>
+
+        <div class="hero-actions">
+
+          <button
+            type="button"
+            class="btn-primary"
+            routerLink="/client/produitcatalogue">
+
+            Découvrir la boutique
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-secondary"
+            routerLink="/client/produitcatalogue">
+
+            Voir les produits
+
+          </button>
+
+        </div>
 
       </div>
 
@@ -48,13 +182,19 @@
 
   </section>
 
-  <!-- CATÉGORIES PRINCIPALES -->
+  <!-- ===================================================
+       CATÉGORIES PRINCIPALES
+  =================================================== -->
+
   <section class="categories-section">
 
     <div class="section-header">
+
       <div>
 
-        <span class="section-label">EXPLOREZ NOS UNIVERS</span>
+        <span class="section-label">
+          EXPLOREZ NOS UNIVERS
+        </span>
 
         <h2>Découvrez nos catégories</h2>
 
@@ -64,6 +204,7 @@
         </p>
 
       </div>
+
     </div>
 
     <!-- CHARGEMENT DES CATÉGORIES -->
@@ -96,7 +237,9 @@
         type="button"
         class="placeholder-button"
         (click)="chargerCategories()">
+
         Réessayer
+
       </button>
 
     </div>
@@ -104,9 +247,17 @@
     <!-- LISTE DES CATÉGORIES -->
     <div
       class="categories-grid"
-      *ngIf="!chargementCategories && !erreurCategories && categories.length > 0">
+      *ngIf="
+        !chargementCategories &&
+        !erreurCategories &&
+        categories.length > 0
+      ">
 
-      <ng-container *ngFor="let categorie of categories; trackBy: suivreCategorie">
+      <ng-container
+        *ngFor="
+          let categorie of categories;
+          trackBy: suivreCategorie
+        ">
 
         <button
           *ngIf="
@@ -118,27 +269,23 @@
           class="category-card category-card--image"
           (click)="voirCategorie(categorie)">
 
-          <!-- IMAGE DE LA CATÉGORIE -->
+          <!-- IMAGE CATÉGORIE LOCALE -->
           <div class="category-photo-wrapper">
 
             <img
               class="category-photo"
-              [src]="
-                (categorie.imageId
-                  ? '/api/v1/files/' + categorie.imageId
-                  : 'assets/images/products/product-default.jpg'
-                ) | apiUrl
-              "
+              [src]="categorie.imageUrl || 'assets/images/products/product-default.jpg'"
               [alt]="categorie.name"
               loading="lazy"
               decoding="async"
               (error)="imageErreurCategorie(categorie)"
-            />
+            >
 
             <span class="category-photo-overlay"></span>
 
           </div>
 
+          <!-- CONTENU CATÉGORIE -->
           <div class="category-card__content">
 
             <h3>{{ categorie.name }}</h3>
@@ -158,9 +305,15 @@
     <!-- AUCUNE CATÉGORIE -->
     <div
       class="categories-empty"
-      *ngIf="!chargementCategories && !erreurCategories && categories.length === 0">
+      *ngIf="
+        !chargementCategories &&
+        !erreurCategories &&
+        categories.length === 0
+      ">
 
-      <div class="empty-icon" aria-hidden="true">◇</div>
+      <div class="empty-icon" aria-hidden="true">
+        ◇
+      </div>
 
       <h3>Nos catégories arrivent bientôt</h3>
 
@@ -175,7 +328,7 @@
 
   <!-- ===================================================
        PRODUITS POPULAIRES
-       =================================================== -->
+  =================================================== -->
 
   <section class="products-section">
 
@@ -183,7 +336,9 @@
 
       <div>
 
-        <span class="section-label">NOTRE SÉLECTION</span>
+        <span class="section-label">
+          NOTRE SÉLECTION
+        </span>
 
         <h2>Produits populaires</h2>
 
@@ -223,7 +378,7 @@
 
     </div>
 
-    <!-- ERREUR DE CHARGEMENT -->
+    <!-- ERREUR PRODUITS -->
     <div
       class="client-data-error"
       *ngIf="!chargementProduits && erreurProduits"
@@ -237,7 +392,9 @@
         type="button"
         class="placeholder-button"
         (click)="chargerProduits()">
+
         Réessayer
+
       </button>
 
     </div>
@@ -245,7 +402,11 @@
     <!-- LISTE DES PRODUITS -->
     <div
       class="products-grid"
-      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length > 0">
+      *ngIf="
+        !chargementProduits &&
+        !erreurProduits &&
+        produitsPopulaires.length > 0
+      ">
 
       <article
         class="product-card"
@@ -254,7 +415,7 @@
           trackBy: suivreProduit
         ">
 
-        <!-- IMAGE DU PRODUIT -->
+        <!-- IMAGE PRODUIT LOCALE -->
         <button
           type="button"
           class="product-card__image-button"
@@ -263,7 +424,7 @@
 
           <img
             class="product-card__image"
-            [src]="getImage(produit) | apiUrl"
+            [src]="getImage(produit)"
             [alt]="nomProduit(produit)"
             loading="lazy"
             decoding="async"
@@ -272,7 +433,7 @@
 
         </button>
 
-        <!-- INFORMATIONS DU PRODUIT -->
+        <!-- INFORMATIONS PRODUIT -->
         <div class="product-card__body">
 
           <h3>{{ nomProduit(produit) }}</h3>
@@ -317,9 +478,15 @@
     <!-- AUCUN PRODUIT -->
     <div
       class="products-placeholder"
-      *ngIf="!chargementProduits && !erreurProduits && produitsPopulaires.length === 0">
+      *ngIf="
+        !chargementProduits &&
+        !erreurProduits &&
+        produitsPopulaires.length === 0
+      ">
 
-      <div class="placeholder-icon" aria-hidden="true">◇</div>
+      <div class="placeholder-icon" aria-hidden="true">
+        ◇
+      </div>
 
       <h3>Nos produits arrivent bientôt</h3>
 
@@ -343,15 +510,19 @@
 
   <!-- ===================================================
        BANNIÈRE FINALE
-       =================================================== -->
+  =================================================== -->
 
   <section class="promotion-section">
 
     <div class="promotion-content">
 
-      <span class="section-label">MAK &amp; MEL</span>
+      <span class="section-label">
+        MAK &amp; MEL
+      </span>
 
-      <h2>Votre prochaine découverte vous attend.</h2>
+      <h2>
+        Votre prochaine découverte vous attend.
+      </h2>
 
       <p>
         Parcourez notre boutique et trouvez les articles
@@ -373,5 +544,8 @@
 
 </main>
 
-<!-- PIED DE PAGE -->
+<!-- =====================================================
+     PIED DE PAGE
+===================================================== -->
+
 <app-client-footer></app-client-footer>

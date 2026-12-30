@@ -3,147 +3,160 @@ import { Router } from '@angular/router';
 import { Auth } from '../services/auth';
 
 @Component({
-selector: 'app-mfa',
-standalone: false,
-templateUrl: './mfa.html',
-styleUrl: './mfa.css'
+  selector: 'app-mfa',
+  standalone: false,
+  templateUrl: './mfa.html',
+  styleUrl: './mfa.css'
 })
 export class Mfa {
 
-code = '';
-erreur = '';
-chargement = false;
+  code = '';
+  erreur = '';
+  chargement = false;
 
-constructor(
-private auth: Auth,
-private router: Router
-) {}
+  constructor(
+    private auth: Auth,
+    private router: Router
+  ) {}
 
-verifierCode(): void {
+  verifierCode(): void {
 
-this.erreur = '';
+    this.erreur = '';
 
-if (!this.code || this.code.length !== 6) {
-  this.erreur =
-    'Veuillez saisir le code MFA à 6 chiffres.';
-  return;
-}
-
-const mfaToken = this.auth.getMfaToken();
-
-if (!mfaToken) {
-  this.erreur =
-    'Session MFA introuvable. Veuillez vous reconnecter.';
-
-  this.router.navigate(['/login']);
-
-  return;
-}
-
-this.chargement = true;
-
-this.auth.verifyMfa(
-  mfaToken,
-  this.code
-).subscribe({
-
-  next: (response) => {
-
-    this.chargement = false;
-
-    console.log(
-      'Réponse MFA :',
-      response
-    );
-
-    if (
-      !response.success ||
-      !response.data
-    ) {
-
+    if (!this.code || this.code.length !== 6) {
       this.erreur =
-        response.message ||
-        'Réponse MFA invalide.';
-
+        'Veuillez saisir le code MFA à 6 chiffres.';
       return;
     }
 
-    if (
-      response.data.passwordChangeToken
-    ) {
+    const mfaToken = this.auth.getMfaToken();
 
-      this.auth.setPasswordChangeToken(
-        response.data.passwordChangeToken
-      );
+    if (!mfaToken) {
+      this.erreur =
+        'Session MFA introuvable. Veuillez vous reconnecter.';
 
-      console.log(
-        'Password change token enregistré.'
-      );
-
-      this.router.navigate([
-        '/changer-mot-de-passe'
-      ]);
-
+      this.router.navigate(['/connexion-admin']);
       return;
     }
 
-    if (
-      !response.data.accessToken ||
-      !response.data.user
-    ) {
+    this.chargement = true;
 
-      this.erreur =
-        response.message ||
-        'Réponse MFA invalide.';
+    this.auth.verifyMfa(
+      mfaToken,
+      this.code
+    ).subscribe({
 
-      return;
-    }
+      next: (response) => {
 
-    this.auth.saveSession(
-      response.data.accessToken,
-      response.data.user
-    );
+        this.chargement = false;
 
-    console.log(
-      'Nouveau token enregistré :',
-      this.auth.getToken()
-    );
+        console.log(
+          'Réponse MFA :',
+          response
+        );
 
-    console.log(
-      'Utilisateur enregistré :',
-      this.auth.getUtilisateur()
-    );
+        if (
+          !response.success ||
+          !response.data
+        ) {
 
-    this.router.navigate(['/']);
-  },
+          this.erreur =
+            response.message ||
+            'Réponse MFA invalide.';
 
-  error: (error) => {
+          return;
+        }
 
-    this.chargement = false;
+        // =====================================
+        // CHANGEMENT DE MOT DE PASSE OBLIGATOIRE
+        // =====================================
 
-    console.error(
-      'Erreur MFA :',
-      error
-    );
+        if (response.data.passwordChangeToken) {
 
-    if (error.status === 401) {
+          this.auth.setPasswordChangeToken(
+            response.data.passwordChangeToken
+          );
 
-      this.erreur =
-        'Code MFA incorrect ou expiré.';
+          console.log(
+            'Password change token enregistré.'
+          );
 
-    } else if (error.status === 429) {
+          this.router.navigate([
+            '/changer-mot-de-passe'
+          ]);
 
-      this.erreur =
-        'Trop de tentatives. Veuillez patienter.';
+          return;
+        }
 
-    } else {
+        // =====================================
+        // VÉRIFICATION DE LA RÉPONSE MFA
+        // =====================================
 
-      this.erreur =
-        'Une erreur est survenue lors de la vérification.';
-    }
+        if (
+          !response.data.accessToken ||
+          !response.data.user
+        ) {
+
+          this.erreur =
+            response.message ||
+            'Réponse MFA invalide.';
+
+          return;
+        }
+
+        // =====================================
+        // ENREGISTREMENT DE LA SESSION ADMIN
+        // =====================================
+
+        this.auth.saveSession(
+          response.data.accessToken,
+          response.data.user
+        );
+
+        console.log(
+          'Nouveau token enregistré :',
+          this.auth.getToken()
+        );
+
+        console.log(
+          'Utilisateur enregistré :',
+          this.auth.getUtilisateur()
+        );
+
+        // =====================================
+        // REDIRECTION VERS LE BACK-OFFICE
+        // =====================================
+
+        this.router.navigate(['/admin']);
+
+      },
+
+      error: (error) => {
+
+        this.chargement = false;
+
+        console.error(
+          'Erreur MFA :',
+          error
+        );
+
+        if (error.status === 401) {
+
+          this.erreur =
+            'Code MFA incorrect ou expiré.';
+
+        } else if (error.status === 429) {
+
+          this.erreur =
+            'Trop de tentatives. Veuillez patienter.';
+
+        } else {
+
+          this.erreur =
+            'Une erreur est survenue lors de la vérification.';
+        }
+      }
+
+    });
   }
-
-});
-
-}
 }

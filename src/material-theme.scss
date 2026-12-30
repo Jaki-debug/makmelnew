@@ -1,38 +1,199 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+
 @use '@angular/material' as mat;
+
+/* =====================================================
+   THÈME GLOBAL ANGULAR MATERIAL - MAK & MEL
+   Beige / Champagne / Marron
+===================================================== */
 
 html {
   height: 100%;
+  color-scheme: light;
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$orange-palette,
+        tertiary: mat.$yellow-palette,
+        theme-type: light,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+
+  /* Personnalisation des couleurs Material */
+  @include mat.theme-overrides((
+    primary: #a9875e,
+    on-primary: #ffffff,
+    primary-container: #f4ece1,
+    on-primary-container: #40382f,
+
+    secondary: #c5a46d,
+    on-secondary: #40382f,
+    secondary-container: #eee0c8,
+    on-secondary-container: #40382f,
+
+    tertiary: #c5a46d,
+    on-tertiary: #40382f,
+    tertiary-container: #eee0c8,
+    on-tertiary-container: #40382f,
+
+    surface: #ffffff,
+    on-surface: #40382f,
+    surface-variant: #f4ece1,
+    on-surface-variant: #817466,
+
+    outline: #e9e1d6,
+    outline-variant: #e9e1d6,
+
+    error: #c65b54,
+    on-error: #ffffff,
+    error-container: #fff0ed,
+    on-error-container: #7c2925,
+  ));
 }
 
+/* =====================================================
+   CONFIGURATION DU BODY
+===================================================== */
+
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: #f8f6f2;
+  color: #40382f;
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+}
+
+/* =====================================================
+   BOUTONS ANGULAR MATERIAL
+===================================================== */
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-fab,
+.mat-mdc-mini-fab {
+  --mdc-filled-button-container-color: #a9875e;
+  --mdc-filled-button-label-text-color: #ffffff;
+  --mat-mdc-button-persistent-ripple-color: #ffffff;
+}
+
+.mat-mdc-raised-button:hover,
+.mat-mdc-unelevated-button:hover {
+  --mdc-filled-button-container-color: #876947;
+}
+
+.mat-mdc-outlined-button {
+  --mdc-outlined-button-outline-color: #c5a46d;
+  --mdc-outlined-button-label-text-color: #876947;
+}
+
+.mat-mdc-outlined-button:hover {
+  background-color: #f4ece1;
+}
+
+.mat-mdc-button {
+  --mdc-text-button-label-text-color: #876947;
+}
+
+.mat-mdc-button:hover {
+  background-color: #f4ece1;
+}
+
+/* =====================================================
+   CHAMPS DE FORMULAIRE
+===================================================== */
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: #e9e1d6;
+  --mdc-outlined-text-field-hover-outline-color: #c5a46d;
+  --mdc-outlined-text-field-focus-outline-color: #a9875e;
+  --mdc-outlined-text-field-caret-color: #a9875e;
+  --mdc-outlined-text-field-focus-label-text-color: #876947;
+  --mdc-outlined-text-field-label-text-color: #817466;
+}
+
+/* =====================================================
+   CHECKBOX ET RADIO
+===================================================== */
+
+.mat-mdc-checkbox {
+  --mdc-checkbox-selected-checkmark-color: #ffffff;
+  --mdc-checkbox-selected-icon-color: #a9875e;
+  --mdc-checkbox-selected-hover-icon-color: #876947;
+  --mdc-checkbox-selected-focus-icon-color: #876947;
+}
+
+.mat-mdc-radio-button {
+  --mdc-radio-selected-icon-color: #a9875e;
+  --mdc-radio-selected-hover-icon-color: #876947;
+  --mdc-radio-selected-focus-icon-color: #876947;
+}
+
+/* =====================================================
+   PROGRESS BAR ET SLIDER
+===================================================== */
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: #a9875e;
+  --mdc-linear-progress-track-color: #eee0c8;
+}
+
+.mat-mdc-slider {
+  --mdc-slider-handle-color: #a9875e;
+  --mdc-slider-focus-handle-color: #876947;
+  --mdc-slider-hover-handle-color: #876947;
+  --mdc-slider-active-track-color: #a9875e;
+  --mdc-slider-inactive-track-color: #eee0c8;
+}
+
+/* =====================================================
+   ONGLETS
+===================================================== */
+
+.mat-mdc-tab-group {
+  --mat-tab-header-active-label-text-color: #876947;
+  --mat-tab-header-active-hover-label-text-color: #876947;
+  --mat-tab-header-active-focus-label-text-color: #876947;
+  --mat-tab-header-inactive-label-text-color: #817466;
+  --mat-tab-header-active-indicator-color: #c5a46d;
+}
+
+/* =====================================================
+   TABLEAUX ET PAGINATION
+===================================================== */
+
+.mat-mdc-paginator {
+  --mat-paginator-container-background-color: #ffffff;
+  --mat-paginator-container-text-color: #40382f;
+}
+
+/* =====================================================
+   FOND ET SURFACES
+===================================================== */
+
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: #ffffff;
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: #ffffff;
+}
+
+.mat-mdc-select-panel {
+  --mat-select-panel-background-color: #ffffff;
+}
+
+/* =====================================================
+   LIENS ET ÉLÉMENTS ACTIFS
+===================================================== */
+
+a {
+  color: #876947;
+}
+
+a:hover {
+  color: #a9875e;
 }

@@ -1,7 +1,7 @@
-.page-container {
+﻿.page-container {
 min-height: 100vh;
 padding: 32px;
-background: #f5f7fb;
+background: var(--mm-background);
 box-sizing: border-box;
 }
 
@@ -732,3 +732,4 @@ width: 100%;
 align-items: flex-start;
 }
 }
+

@@ -1,0 +1,193 @@
+<div class="page-container">
+
+  <!-- ========================= EN-TÊTE ========================= -->
+
+  <div class="page-header">
+    <div>
+      <h1>Gestion de l'image d'accueil</h1>
+      <p>
+        Gérez les images et les diapositives affichées sur la page
+        d'accueil de votre boutique.
+      </p>
+    </div>
+
+    <button
+      class="btn-refresh"
+      (click)="chargerImages()"
+      [disabled]="chargement"
+    >
+      ↻ Actualiser
+    </button>
+  </div>
+
+  <!-- ========================= AJOUT IMAGE ========================= -->
+
+  <section class="upload-section">
+
+    <h2>Ajouter une image</h2>
+    <p>Sélectionnez une image depuis votre ordinateur.</p>
+
+    <div class="upload-content">
+
+      <label class="file-label">
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          (change)="selectionnerImage($event)"
+        />
+
+        <span>Choisir une image</span>
+
+      </label>
+
+      <span class="file-name" *ngIf="imageSelectionnee">
+        {{ imageSelectionnee?.name }}
+      </span>
+
+      <button
+        class="btn-primary"
+        (click)="envoyerImage()"
+        [disabled]="!imageSelectionnee || envoiEnCours"
+      >
+        {{
+          envoiEnCours
+            ? 'Téléversement en cours...'
+            : 'Téléverser l’image'
+        }}
+      </button>
+
+    </div>
+
+    <!-- ========================= APERÇU ========================= -->
+
+    <div
+      class="preview"
+      *ngIf="imageSelectionnee && urlApercu"
+    >
+
+      <p>Aperçu du fichier sélectionné :</p>
+
+      <img
+        [src]="urlApercu"
+        alt="Aperçu de l'image sélectionnée"
+      />
+
+      <span>{{ imageSelectionnee?.name }}</span>
+
+    </div>
+
+  </section>
+
+  <!-- ========================= IMAGES ENREGISTRÉES ========================= -->
+
+  <section class="images-section">
+
+    <div class="section-header">
+
+      <div>
+        <h2>Images enregistrées</h2>
+
+        <p>
+          {{ images.length }}
+          image(s) enregistrée(s)
+        </p>
+      </div>
+
+    </div>
+
+    <!-- CHARGEMENT -->
+
+    <div class="loading" *ngIf="chargement">
+      Chargement des images...
+    </div>
+
+    <!-- AUCUNE IMAGE -->
+
+    <div
+      class="empty-state"
+      *ngIf="!chargement && images.length === 0"
+    >
+
+      <div class="empty-icon">🖼️</div>
+
+      <h3>Aucune image enregistrée</h3>
+
+      <p>Commencez par téléverser une image.</p>
+
+    </div>
+
+    <!-- GRILLE DES IMAGES -->
+
+    <div
+      class="images-grid"
+      *ngIf="!chargement && images.length > 0"
+    >
+
+      <article
+        class="image-card"
+        *ngFor="let image of images"
+      >
+
+        <!-- IMAGE -->
+
+        <div class="image-container">
+
+          <img
+            [src]="obtenirUrlImage(image)"
+            [alt]="image.title || 'Image d’accueil'"
+          />
+
+        </div>
+
+        <!-- INFORMATIONS -->
+
+        <div class="image-info">
+
+          <h3>
+            {{ image.title || 'Image d’accueil' }}
+          </h3>
+
+          <!-- STATUT -->
+
+          <span
+            class="status"
+            [class.active]="image.isActive"
+            [class.inactive]="!image.isActive"
+          >
+            {{ image.isActive ? 'Active' : 'Inactive' }}
+          </span>
+
+          <!-- ACTIONS -->
+
+          <div class="image-actions">
+
+            <button
+              class="btn-status"
+              (click)="changerStatut(image)"
+            >
+              {{
+                image.isActive
+                  ? 'Désactiver'
+                  : 'Activer'
+              }}
+            </button>
+
+            <button
+              class="btn-delete"
+              (click)="supprimerImage(image)"
+            >
+              Supprimer
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</div>

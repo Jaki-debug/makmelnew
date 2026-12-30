@@ -1,8 +1,8 @@
-.app-container {
+﻿.app-container {
 display: flex;
 min-height: 100vh;
 width: 100%;
-background: #f5f7fb;
+background: var(--mm-background);
 }
 
 app-sidebar {

@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiOrigin: 'https://api.commecheznous.fr',
+  apiOrigin: 'http://localhost:3000',
 };

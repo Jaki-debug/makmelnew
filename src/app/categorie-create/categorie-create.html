@@ -1,6 +1,7 @@
 
 <div class="categorie-create-page">
 
+  <!-- EN-TÊTE -->
   <div class="page-header">
     <div>
       <h1>Nouvelle catégorie principale</h1>
@@ -21,6 +22,7 @@
 
   <div class="form-card">
 
+    <!-- MESSAGES -->
     <div class="alert error" *ngIf="erreur">
       {{ erreur }}
     </div>
@@ -32,7 +34,6 @@
     <form (ngSubmit)="creerCategorie()">
 
       <!-- NOM -->
-
       <div class="form-group">
         <label for="name">
           Nom de la catégorie
@@ -51,7 +52,6 @@
       </div>
 
       <!-- DESCRIPTION -->
-
       <div class="form-group">
         <label for="description">
           Description
@@ -67,8 +67,7 @@
         ></textarea>
       </div>
 
-      <!-- CONFIGURATION DES CARACTERISTIQUES -->
-
+      <!-- CONFIGURATION DES CARACTÉRISTIQUES -->
       <div class="characteristics-section">
 
         <div class="characteristics-title">
@@ -94,6 +93,7 @@
           </label>
         </div>
 
+        <!-- LISTE DES CARACTÉRISTIQUES -->
         <div *ngIf="configurationActive">
 
           <div
@@ -101,6 +101,7 @@
             *ngFor="let champ of caracteristiques; let i = index"
           >
 
+            <!-- EN-TÊTE CARACTÉRISTIQUE -->
             <div class="characteristic-header">
               <h3>
                 Caractéristique {{ i + 1 }}
@@ -117,7 +118,6 @@
             </div>
 
             <!-- NOM ET TYPE -->
-
             <div class="form-row">
 
               <div class="form-group">
@@ -156,14 +156,13 @@
 
             </div>
 
-            <!-- OPTIONS -->
-
+            <!-- OPTIONS DE LA LISTE DÉROULANTE -->
             <div
               class="form-group"
               *ngIf="champ.type === 'SELECT'"
             >
               <label [for]="'options' + i">
-                Options disponibles
+                Options disponibles *
               </label>
 
               <textarea
@@ -176,12 +175,12 @@
               ></textarea>
 
               <small>
-                Séparez les options par des virgules.
+                Séparez les différentes options par des virgules.
+                Exemple : S, M, L, XL, XXL.
               </small>
             </div>
 
-            <!-- PARAMETRES -->
-
+            <!-- PARAMÈTRES -->
             <div class="characteristic-settings">
 
               <label class="switch-label">
@@ -227,8 +226,7 @@
 
           </div>
 
-          <!-- AJOUTER -->
-
+          <!-- AJOUTER UNE CARACTÉRISTIQUE -->
           <button
             type="button"
             class="add-characteristic-button"
@@ -238,6 +236,7 @@
             + Ajouter une caractéristique
           </button>
 
+          <!-- AUCUNE CARACTÉRISTIQUE -->
           <p
             class="empty-characteristics"
             *ngIf="caracteristiques.length === 0"
@@ -249,8 +248,7 @@
 
       </div>
 
-      <!-- ORDRE + IMAGE -->
-
+      <!-- ORDRE D'AFFICHAGE ET IMAGE -->
       <div class="form-row">
 
         <div class="form-group">
@@ -291,7 +289,6 @@
       </div>
 
       <!-- APERÇU IMAGE -->
-
       <div
         class="image-preview-container"
         *ngIf="imagePreview"
@@ -326,7 +323,6 @@
       </div>
 
       <!-- STATUT -->
-
       <div class="status-group">
         <label class="switch-label">
 
@@ -345,7 +341,6 @@
       </div>
 
       <!-- ACTIONS -->
-
       <div class="form-actions">
 
         <button

@@ -1,10 +1,11 @@
-
+﻿
 .categorie-create-page {
   width: 100%;
   min-height: 100%;
-  padding: 30px;
+  padding: 110px 30px 30px;
   box-sizing: border-box;
-  background: #f5f7fb;
+  background: var(--mm-background, #faf8f4);
+  color: #44372d;
 }
 
 .page-header {
@@ -17,31 +18,33 @@
 
 .page-header h1 {
   margin: 0;
-  color: #102a56;
+  color: var(--mm-primary, #352116);
   font-size: 26px;
   font-weight: 700;
 }
 
 .page-header p {
   margin: 6px 0 0;
-  color: #748094;
+  color: #898075;
   font-size: 14px;
 }
 
 .back-button {
   height: 42px;
   padding: 0 16px;
-  border: 1px solid #d8deea;
+  border: 1px solid var(--mm-border, #e7e0d5);
   border-radius: 8px;
   background: #ffffff;
-  color: #344054;
+  color: #493021;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .back-button:hover:not(:disabled) {
-  background: #f8f9fc;
+  background: #f3ede4;
+  border-color: #d2b58b;
 }
 
 .form-card {
@@ -50,8 +53,9 @@
   padding: 28px;
   box-sizing: border-box;
   background: #ffffff;
+  border: 1px solid #e7e0d5;
   border-radius: 12px;
-  box-shadow: 0 5px 20px rgba(16, 42, 86, 0.06);
+  box-shadow: 0 5px 20px rgba(53, 33, 22, 0.07);
 }
 
 .alert {
@@ -76,14 +80,19 @@
   color: #23783f;
 }
 
+/* =========================
+   CHAMPS DU FORMULAIRE
+========================= */
+
 .form-group {
+  min-width: 0;
   margin-bottom: 20px;
 }
 
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #344054;
+  color: #493021;
   font-size: 13px;
   font-weight: 600;
 }
@@ -97,10 +106,10 @@
 .form-group textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d8deea;
+  border: 1px solid #e7e0d5;
   border-radius: 8px;
   background: #ffffff;
-  color: #263143;
+  color: #44372d;
   font-size: 14px;
   outline: none;
   transition: 0.2s ease;
@@ -122,27 +131,29 @@
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: #102a56;
-  box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.08);
+  border-color: #b99a6b;
+  box-shadow: 0 0 0 3px rgba(185, 154, 107, 0.16);
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: #9aa3b2;
+  color: #898075;
 }
 
 .form-group input:disabled,
 .form-group select:disabled,
 .form-group textarea:disabled {
-  background: #f4f6f9;
+  background: #f3ede4;
+  color: #898075;
   cursor: not-allowed;
 }
 
 .form-group small {
   display: block;
   margin-top: 7px;
-  color: #748094;
+  color: #898075;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .form-row {
@@ -152,15 +163,15 @@
 }
 
 /* =========================
-CONFIGURATION DES CARACTERISTIQUES
+   CONFIGURATION DES CARACTÉRISTIQUES
 ========================= */
 
 .characteristics-section {
   margin: 25px 0;
   padding: 20px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid #e7e0d5;
   border-radius: 10px;
-  background: #f8f9fc;
+  background: #faf8f4;
 }
 
 .characteristics-title {
@@ -173,14 +184,14 @@ CONFIGURATION DES CARACTERISTIQUES
 
 .characteristics-title h2 {
   margin: 0;
-  color: #102a56;
+  color: #352116;
   font-size: 17px;
   font-weight: 700;
 }
 
 .characteristics-title p {
   margin: 6px 0 0;
-  color: #748094;
+  color: #898075;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -188,7 +199,7 @@ CONFIGURATION DES CARACTERISTIQUES
 .characteristic-card {
   margin-bottom: 18px;
   padding: 18px;
-  border: 1px solid #d8deea;
+  border: 1px solid #e7e0d5;
   border-radius: 9px;
   background: #ffffff;
 }
@@ -200,12 +211,12 @@ CONFIGURATION DES CARACTERISTIQUES
   gap: 12px;
   margin-bottom: 18px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid #eee8df;
 }
 
 .characteristic-header h3 {
   margin: 0;
-  color: #102a56;
+  color: #493021;
   font-size: 14px;
   font-weight: 700;
 }
@@ -220,6 +231,7 @@ CONFIGURATION DES CARACTERISTIQUES
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .remove-characteristic-button:hover:not(:disabled) {
@@ -232,17 +244,17 @@ CONFIGURATION DES CARACTERISTIQUES
   gap: 13px;
   margin-top: 8px;
   padding-top: 15px;
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid #eee8df;
 }
 
 .add-characteristic-button {
   width: 100%;
   min-height: 42px;
   padding: 10px 15px;
-  border: 1px dashed #102a56;
+  border: 1px dashed #b99a6b;
   border-radius: 8px;
   background: #ffffff;
-  color: #102a56;
+  color: #493021;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -250,18 +262,19 @@ CONFIGURATION DES CARACTERISTIQUES
 }
 
 .add-characteristic-button:hover:not(:disabled) {
-  background: #f8f9fc;
+  background: #f3ede4;
+  border-color: #76543e;
 }
 
 .empty-characteristics {
   margin: 15px 0 0;
-  color: #748094;
+  color: #898075;
   font-size: 12px;
   text-align: center;
 }
 
 /* =========================
-APERÇU DE L'IMAGE
+   APERÇU DE L'IMAGE
 ========================= */
 
 .image-preview-container {
@@ -271,9 +284,9 @@ APERÇU DE L'IMAGE
   margin-top: -4px;
   margin-bottom: 25px;
   padding: 14px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid #e7e0d5;
   border-radius: 10px;
-  background: #f8f9fc;
+  background: #faf8f4;
 }
 
 .image-preview {
@@ -281,7 +294,7 @@ APERÇU DE L'IMAGE
   height: 100px;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid #d8deea;
+  border: 1px solid #e7e0d5;
   border-radius: 8px;
   background: #ffffff;
 }
@@ -302,14 +315,14 @@ APERÇU DE L'IMAGE
 }
 
 .image-preview-info strong {
-  color: #344054;
+  color: #493021;
   font-size: 13px;
   font-weight: 600;
 }
 
 .image-preview-info span {
   overflow: hidden;
-  color: #748094;
+  color: #898075;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -326,6 +339,7 @@ APERÇU DE L'IMAGE
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .remove-image-button:hover:not(:disabled) {
@@ -338,7 +352,7 @@ APERÇU DE L'IMAGE
 }
 
 /* =========================
-STATUT
+   STATUT ET INTERRUPTEURS
 ========================= */
 
 .status-group {
@@ -349,7 +363,7 @@ STATUT
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #344054;
+  color: #493021;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -358,12 +372,18 @@ STATUT
 .switch-label input {
   width: 17px;
   height: 17px;
+  flex-shrink: 0;
+  margin: 0;
   cursor: pointer;
-  accent-color: #102a56;
+  accent-color: #b99a6b;
+}
+
+.switch-label input:disabled {
+  cursor: not-allowed;
 }
 
 /* =========================
-ACTIONS
+   ACTIONS DU FORMULAIRE
 ========================= */
 
 .form-actions {
@@ -371,37 +391,40 @@ ACTIONS
   justify-content: flex-end;
   gap: 10px;
   padding-top: 10px;
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid #eee8df;
 }
 
 .cancel-button,
 .submit-button {
-  height: 44px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .cancel-button {
-  border: 1px solid #d8deea;
+  border: 1px solid #e7e0d5;
   background: #ffffff;
-  color: #667085;
+  color: #5b3d2b;
 }
 
 .cancel-button:hover:not(:disabled) {
-  background: #f8f9fc;
+  background: #f3ede4;
+  border-color: #d2b58b;
 }
 
 .submit-button {
-  border: none;
-  background: #102a56;
+  border: 1px solid #352116;
+  background: #352116;
   color: #ffffff;
 }
 
 .submit-button:hover:not(:disabled) {
-  background: #173a72;
+  background: #5b3d2b;
+  border-color: #5b3d2b;
 }
 
 .cancel-button:disabled,
@@ -414,18 +437,22 @@ ACTIONS
 }
 
 /* =========================
-RESPONSIVE
+   RESPONSIVE - TABLETTES ET MOBILES
 ========================= */
 
 @media (max-width: 700px) {
 
   .categorie-create-page {
-    padding: 20px;
+    padding: 105px 20px 20px;
   }
 
   .page-header {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .page-header h1 {
+    font-size: 22px;
   }
 
   .back-button {
@@ -479,5 +506,27 @@ RESPONSIVE
   .submit-button {
     width: 100%;
   }
+}
 
+/* =========================
+   RESPONSIVE - PETITS MOBILES
+========================= */
+
+@media (max-width: 420px) {
+
+  .categorie-create-page {
+    padding: 100px 12px 15px;
+  }
+
+  .form-card {
+    padding: 15px;
+  }
+
+  .characteristics-section {
+    padding: 12px;
+  }
+
+  .characteristic-header {
+    align-items: flex-start;
+  }
 }

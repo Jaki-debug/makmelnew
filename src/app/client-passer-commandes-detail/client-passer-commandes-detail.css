@@ -1,7 +1,7 @@
-:host {
+﻿:host {
   display: block;
   min-height: 100vh;
-  background: #f5f7fb;
+  background: var(--mm-background);
   color: #243047;
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -13,7 +13,7 @@
 }
 
 /* ==========================================
-   EN-TÊTE
+   EN-TÃŠTE
 ========================================== */
 
 .page-header {
@@ -85,7 +85,7 @@
 }
 
 /* ==========================================
-   RÉSUMÉ DE LA COMMANDE
+   RÃ‰SUMÃ‰ DE LA COMMANDE
 ========================================== */
 
 .resume-commande {
@@ -210,7 +210,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Paiement confirmé */
+/* Paiement confirmÃ© */
 
 .payment-status.status-success {
   border-color: #a8e2c1;
@@ -226,7 +226,7 @@
   color: #946200;
 }
 
-/* Échec ou paiement annulé */
+/* Ã‰chec ou paiement annulÃ© */
 
 .payment-status.status-failed {
   border-color: #f2c5c5;
@@ -234,7 +234,7 @@
   color: #b42318;
 }
 
-/* Paiement remboursé */
+/* Paiement remboursÃ© */
 
 .payment-status.status-refunded {
   border-color: #d9c8f5;
@@ -275,7 +275,7 @@
   color: #a12b2b;
 }
 
-/* Vérification du statut de paiement */
+/* VÃ©rification du statut de paiement */
 
 .chargement-paiement {
   margin: 12px 0 0;
@@ -287,7 +287,7 @@
   font-size: 12px;
 }
 
-/* Erreur ou indisponibilité du paiement */
+/* Erreur ou indisponibilitÃ© du paiement */
 
 .erreur-paiement {
   margin: 12px 0 0;
@@ -432,7 +432,7 @@ tbody tr:hover {
 }
 
 /* ==========================================
-   PETITS ÉCRANS
+   PETITS Ã‰CRANS
 ========================================== */
 
 @media (max-width: 420px) {

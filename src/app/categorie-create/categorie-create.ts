@@ -1,6 +1,7 @@
 
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 import { CategoriesService } from '../services/categories';
 import { CategorieRequest } from '../models/categorie';
@@ -36,7 +37,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
   // Configuration des caractéristiques
   configurationActive = false;
-
   caracteristiques: CaracteristiqueForm[] = [];
 
   imageSelectionnee: File | null = null;
@@ -50,8 +50,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
   private imagePreviewUrl: string | null = null;
 
-  private readonly STORAGE_KEY = 'configurationsCategories';
-
   constructor(
     private categoriesService: CategoriesService,
     private filesService: FilesService,
@@ -62,7 +60,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
   // AJOUTER UNE CARACTERISTIQUE
   ajouterCaracteristique(): void {
-
     this.caracteristiques.push({
       name: '',
       type: 'TEXT',
@@ -71,19 +68,15 @@ export class CategorieCreate implements OnInit, OnDestroy {
       required: false,
       useAsFilter: false
     });
-
   }
 
   // SUPPRIMER UNE CARACTERISTIQUE
   supprimerCaracteristique(index: number): void {
-
     this.caracteristiques.splice(index, 1);
-
   }
 
-  // PREPARER LES CARACTERISTIQUES POUR LOCALSTORAGE
+  // PREPARER LES CARACTERISTIQUES POUR L'API
   private preparerCaracteristiques(): any[] {
-
     return this.caracteristiques
       .filter(champ => champ.name.trim() !== '')
       .map(champ => ({
@@ -101,57 +94,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
         required: champ.required,
         useAsFilter: champ.useAsFilter
       }));
-
-  }
-
-  // SAUVEGARDER LES CARACTERISTIQUES DANS LOCALSTORAGE
-  private sauvegarderCaracteristiques(categorieId: string): void {
-
-    if (!this.configurationActive) {
-      return;
-    }
-
-    try {
-
-      const configurations = JSON.parse(
-        localStorage.getItem(this.STORAGE_KEY) || '{}'
-      );
-
-      configurations[categorieId] = {
-
-        categorieId: categorieId,
-
-        categorieName: this.categorie.name.trim(),
-
-        configurationActive: true,
-
-        caracteristiques: this.preparerCaracteristiques()
-
-      };
-
-      localStorage.setItem(
-        this.STORAGE_KEY,
-        JSON.stringify(configurations)
-      );
-
-      console.log(
-        'Caractéristiques sauvegardées :',
-        configurations[categorieId]
-      );
-
-    } catch (error) {
-
-      console.error(
-        'Erreur sauvegarde caractéristiques :',
-        error
-      );
-
-      throw new Error(
-        'Impossible de sauvegarder les caractéristiques dans le navigateur.'
-      );
-
-    }
-
   }
 
   // SELECTIONNER UNE IMAGE
@@ -159,10 +101,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
     const input = event.target as HTMLInputElement;
 
-    if (
-      !input.files ||
-      input.files.length === 0
-    ) {
+    if (!input.files || input.files.length === 0) {
       return;
     }
 
@@ -182,7 +121,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
       input.value = '';
       this.imageSelectionnee = null;
-
       this.supprimerPreview();
 
       return;
@@ -197,50 +135,39 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
       input.value = '';
       this.imageSelectionnee = null;
-
       this.supprimerPreview();
 
       return;
     }
 
     this.erreur = '';
-
     this.categorie.imageId = null;
-
     this.imageSelectionnee = fichier;
 
     this.supprimerPreview();
 
     this.imagePreviewUrl = URL.createObjectURL(fichier);
-
     this.imagePreview = this.imagePreviewUrl;
-
   }
 
   // SUPPRIMER UNE IMAGE
   supprimerImage(): void {
 
     this.imageSelectionnee = null;
-
     this.categorie.imageId = null;
 
     this.supprimerPreview();
-
   }
 
   // SUPPRIMER L'APERÇU
   private supprimerPreview(): void {
 
     if (this.imagePreviewUrl) {
-
       URL.revokeObjectURL(this.imagePreviewUrl);
-
       this.imagePreviewUrl = null;
-
     }
 
     this.imagePreview = null;
-
   }
 
   // UPLOAD IMAGE
@@ -276,7 +203,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
               reject(
                 new Error(
-                  'L’upload de l’image a réussi, mais aucun identifiant de fichier n’a été retourné.'
+                  'L’upload a réussi, mais aucun identifiant de fichier n’a été retourné.'
                 )
               );
 
@@ -284,7 +211,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
             }
 
             resolve(imageId);
-
           },
 
           error: (error) => {
@@ -297,13 +223,56 @@ export class CategorieCreate implements OnInit, OnDestroy {
             );
 
             reject(error);
-
           }
-
         });
-
     });
+  }
 
+  // ENREGISTRER LES CARACTERISTIQUES DANS LA BASE DE DONNEES
+  private enregistrerCaracteristiques(categorieId: string): Promise<void> {
+
+    if (!this.configurationActive) {
+      return Promise.resolve();
+    }
+
+    const caracteristiques = this.preparerCaracteristiques();
+
+    if (caracteristiques.length === 0) {
+      return Promise.resolve();
+    }
+
+    const requetes = caracteristiques.map(caracteristique =>
+      this.categoriesService.addAttribute(
+        categorieId,
+        caracteristique
+      )
+    );
+
+    return new Promise((resolve, reject) => {
+
+      forkJoin(requetes).subscribe({
+
+        next: (responses) => {
+
+          console.log(
+            'Caractéristiques enregistrées dans la base de données :',
+            responses
+          );
+
+          resolve();
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Erreur enregistrement des caractéristiques :',
+            error
+          );
+
+          reject(error);
+        }
+      });
+    });
   }
 
   // CREER UNE CATEGORIE
@@ -324,7 +293,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
       return;
     }
 
-    // Vérifier les caractéristiques
+    // VERIFIER LES CARACTERISTIQUES
     if (this.configurationActive) {
 
       const champInvalide = this.caracteristiques.some(
@@ -355,7 +324,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
 
         return;
       }
-
     }
 
     this.chargement = true;
@@ -366,9 +334,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
         this.categorie.imageId || null;
 
       if (this.imageSelectionnee) {
-
         imageId = await this.uploaderImage();
-
       }
 
       const data: CategorieRequest = {
@@ -385,7 +351,6 @@ export class CategorieCreate implements OnInit, OnDestroy {
         sortOrder: this.categorie.sortOrder ?? 0,
 
         isActive: this.categorie.isActive ?? true
-
       };
 
       console.log(
@@ -397,63 +362,77 @@ export class CategorieCreate implements OnInit, OnDestroy {
         .createCategorie(data)
         .subscribe({
 
-          next: (response) => {
-
-            this.chargement = false;
+          next: async (response) => {
 
             console.log(
               'Catégorie principale créée :',
               response
             );
 
-            // RECUPERER L'IDENTIFIANT DE LA CATEGORIE
             const categorieId = response?.data?.id;
 
-            // SAUVEGARDER LES CARACTERISTIQUES
-            if (
-              this.configurationActive &&
-              categorieId
-            ) {
+            // ENREGISTRER LES CARACTERISTIQUES VIA L'API
+            if (this.configurationActive && categorieId) {
 
               try {
 
-                this.sauvegarderCaracteristiques(
+                await this.enregistrerCaracteristiques(
                   categorieId
                 );
 
               } catch (error: any) {
 
-                console.error(error);
+                console.error(
+                  'Erreur enregistrement caractéristiques :',
+                  error
+                );
 
-                this.erreur =
-                  'Catégorie créée, mais la sauvegarde des caractéristiques a échoué.';
+                this.chargement = false;
+
+                const message =
+                  error?.error?.error?.message ||
+                  error?.error?.message ||
+                  'Impossible d’enregistrer les caractéristiques dans la base de données.';
 
                 Swal.fire({
                   icon: 'warning',
                   title: 'Catégorie créée',
-                  text: this.erreur,
+                  text:
+                    'La catégorie a été créée, mais certaines caractéristiques n’ont pas pu être enregistrées. ' +
+                    message,
                   confirmButtonText: 'Voir les catégories'
                 }).then(() => {
                   this.router.navigate(['/categories']);
                 });
 
                 return;
-
               }
 
-            } else if (
-              this.configurationActive &&
-              !categorieId
-            ) {
+            } else if (this.configurationActive && !categorieId) {
 
               console.warn(
-                'Identifiant de catégorie absent : caractéristiques non sauvegardées.'
+                'Identifiant de catégorie absent : caractéristiques non enregistrées.'
               );
 
+              this.chargement = false;
+
+              Swal.fire({
+                icon: 'warning',
+                title: 'Catégorie créée',
+                text:
+                  'La catégorie a été créée, mais son identifiant est absent. Les caractéristiques n’ont pas été enregistrées.',
+                confirmButtonText: 'Voir les catégories'
+              }).then(() => {
+                this.router.navigate(['/categories']);
+              });
+
+              return;
             }
 
+            this.chargement = false;
+
             this.succes =
-              'Catégorie principale créée avec succès.';
+              'Catégorie créée avec succès.';
 
             Swal.fire({
 
@@ -462,7 +441,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
               title: 'Catégorie créée avec succès',
 
               text:
-                'La catégorie a été créée et enregistrée avec succès.',
+                'La catégorie et ses caractéristiques ont été enregistrées avec succès.',
 
               confirmButtonText: 'Voir les catégories',
 
@@ -475,15 +454,10 @@ export class CategorieCreate implements OnInit, OnDestroy {
             }).then((result) => {
 
               if (result.isConfirmed) {
-
-                this.router.navigate([
-                  '/categories'
-                ]);
-
+                this.router.navigate(['/categories']);
               }
 
             });
-
           },
 
           error: (error) => {
@@ -499,9 +473,7 @@ export class CategorieCreate implements OnInit, OnDestroy {
               error?.error?.error?.message ||
               error?.error?.message ||
               'Une erreur est survenue lors de la création de la catégorie.';
-
           }
-
         });
 
     } catch (error: any) {
@@ -518,25 +490,17 @@ export class CategorieCreate implements OnInit, OnDestroy {
         error?.error?.message ||
         error?.message ||
         'Une erreur est survenue lors de l’envoi de l’image.';
-
     }
-
   }
 
   // ANNULER
   annuler(): void {
-
-    this.router.navigate([
-      '/categories'
-    ]);
-
+    this.router.navigate(['/categories']);
   }
 
   // DETRUIRE LE COMPOSANT
   ngOnDestroy(): void {
-
     this.supprimerPreview();
-
   }
 
 }

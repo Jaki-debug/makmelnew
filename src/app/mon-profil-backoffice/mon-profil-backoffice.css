@@ -1,8 +1,8 @@
-.profil-page {
+﻿.profil-page {
 min-height: 100vh;
 padding: 32px;
 box-sizing: border-box;
-background: #f5f7fb;
+background: var(--mm-background);
 }
 
 .profil-header {
@@ -64,7 +64,7 @@ width: 34px;
 height: 34px;
 margin: 0 auto;
 border: 3px solid #d7deea;
-border-top-color: #0b1f4d;
+border-top-color: var(--mm-primary-dark);
 border-radius: 50%;
 animation: spin 0.8s linear infinite;
 }
@@ -120,7 +120,7 @@ justify-content: center;
 
 border-radius: 50%;
 
-background: #0b1f4d;
+background: var(--mm-primary-dark);
 color: #ffffff;
 
 font-size: 18px;

@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   font-family: "Segoe UI", Arial, sans-serif;
   font-size: 13px;
@@ -17,7 +17,7 @@
   background: #f5f7fa;
 }
 
-/* En-tête */
+/* En-tÃªte */
 
 .breadcrumb {
   display: flex;
@@ -166,7 +166,7 @@
   background: #eaf7ef;
 }
 
-/* Résumé de la commande */
+/* RÃ©sumÃ© de la commande */
 
 .order-overview {
   display: flex;
@@ -252,7 +252,7 @@
 .status-confirmed,
 .status-ready-for-pickup {
   color: #2459a6;
-  background: #eaf1ff;
+  background: var(--mm-primary-light);
 }
 
 .status-processing {
@@ -457,7 +457,7 @@
   word-break: break-word;
 }
 
-/* Référence du paiement et bouton Copier */
+/* RÃ©fÃ©rence du paiement et bouton Copier */
 
 .payment-reference-row {
   align-items: center;
@@ -511,7 +511,7 @@
   border-radius: 6px;
 }
 
-/* Client et détails */
+/* Client et dÃ©tails */
 
 .details-grid {
   display: grid;
@@ -645,7 +645,7 @@
   white-space: nowrap;
 }
 
-/* État vide */
+/* Ã‰tat vide */
 
 .empty-state {
   padding: 30px 15px;
@@ -807,7 +807,7 @@
   }
 }
 
-/* Accessibilité : réduire les animations si nécessaire */
+/* AccessibilitÃ© : rÃ©duire les animations si nÃ©cessaire */
 
 @media (prefers-reduced-motion: reduce) {
   *,

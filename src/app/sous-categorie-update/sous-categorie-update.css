@@ -1,8 +1,8 @@
-.sous-categorie-update-page {
+﻿.sous-categorie-update-page {
 min-height: 100vh;
 padding: 30px;
 box-sizing: border-box;
-background: #f5f7fb;
+background: var(--mm-background);
 }
 
 .page-header {
@@ -24,7 +24,7 @@ letter-spacing: 1.3px;
 
 .page-header h1 {
 margin: 0;
-color: #0b1f4d;
+color: var(--mm-primary-dark);
 font-size: 28px;
 font-weight: 700;
 }
@@ -39,10 +39,10 @@ line-height: 1.5;
 .back-button {
 height: 42px;
 padding: 0 16px;
-border: 1px solid #0b1f4d;
+border: 1px solid var(--mm-primary-dark);
 border-radius: 8px;
 background: #ffffff;
-color: #0b1f4d;
+color: var(--mm-primary-dark);
 font-size: 13px;
 font-weight: 600;
 cursor: pointer;
@@ -183,7 +183,7 @@ cursor: pointer;
 width: 17px;
 height: 17px;
 margin: 0;
-accent-color: #0b1f4d;
+accent-color: var(--mm-primary-dark);
 }
 
 .switch-label input:disabled {
@@ -213,12 +213,12 @@ white-space: nowrap;
 .cancel-button {
 border: 1px solid #cbd5e1;
 background: #ffffff;
-color: #0b1f4d;
+color: var(--mm-primary-dark);
 }
 
 .submit-button {
-border: 1px solid #0b1f4d;
-background: #0b1f4d;
+border: 1px solid var(--mm-primary-dark);
+background: var(--mm-primary-dark);
 color: #ffffff;
 }
 
@@ -255,3 +255,4 @@ flex-direction: column;
 width: 100%;
 }
 }
+

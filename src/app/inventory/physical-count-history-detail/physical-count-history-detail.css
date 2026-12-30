@@ -1,4 +1,4 @@
-.physical-count-detail-page {
+﻿.physical-count-detail-page {
 padding: 24px;
 min-height: 100vh;
 background: #f6f8fc;
@@ -15,7 +15,7 @@ margin-bottom: 24px;
 
 .page-header h1 {
 margin: 0 0 8px;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 26px;
 font-weight: 700;
 }
@@ -54,7 +54,7 @@ opacity: 0.6;
 cursor: not-allowed;
 }
 
-/* Informations générales */
+/* Informations gÃ©nÃ©rales */
 
 .information-card {
 background: #ffffff;
@@ -67,7 +67,7 @@ overflow: hidden;
 .card-title {
 padding: 18px 20px;
 border-bottom: 1px solid #e9edf3;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 16px;
 font-weight: 700;
 }
@@ -109,7 +109,7 @@ font-size: 12px;
 font-weight: 700;
 }
 
-/* Résumé */
+/* RÃ©sumÃ© */
 
 .summary-grid {
 display: grid;
@@ -135,7 +135,7 @@ font-weight: 500;
 }
 
 .summary-card strong {
-color: #102a56;
+color: var(--mm-primary);
 font-size: 24px;
 font-weight: 700;
 }
@@ -190,7 +190,7 @@ tbody tr:hover {
 background: #fafbfc;
 }
 
-/* Écarts */
+/* Ã‰carts */
 
 .ecart-positif {
 color: #16803c !important;

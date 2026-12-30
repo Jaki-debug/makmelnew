@@ -1,6 +1,6 @@
-.categorie-create-page {
+﻿.categorie-create-page {
 min-height: 100vh;
-background: #f5f7fb;
+background: var(--mm-background);
 padding: 30px;
 box-sizing: border-box;
 }
@@ -15,7 +15,7 @@ margin-bottom: 25px;
 
 .page-header h1 {
 margin: 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -32,7 +32,7 @@ padding: 0 16px;
 border: 1px solid #d5dbe5;
 border-radius: 8px;
 background: #ffffff;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 14px;
 font-weight: 600;
 cursor: pointer;
@@ -111,7 +111,7 @@ cursor: pointer;
 
 .form-group input:focus,
 .form-group select:focus {
-border-color: #102a56;
+border-color: var(--mm-primary);
 box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.08);
 }
 
@@ -128,7 +128,7 @@ font-size: 12px;
 }
 
 .info-text {
-color: #102a56 !important;
+color: var(--mm-primary) !important;
 }
 
 .help-text {
@@ -182,7 +182,7 @@ white-space: nowrap;
 .cancel-button {
 border: 1px solid #d5dbe5;
 background: #ffffff;
-color: #102a56;
+color: var(--mm-primary);
 }
 
 .cancel-button:hover {
@@ -190,8 +190,8 @@ background: #eef2f7;
 }
 
 .submit-button {
-border: 1px solid #102a56;
-background: #102a56;
+border: 1px solid var(--mm-primary);
+background: var(--mm-primary);
 color: #ffffff;
 }
 
@@ -228,3 +228,4 @@ flex-direction: column;
 width: 100%;
 }
 }
+

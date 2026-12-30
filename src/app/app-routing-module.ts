@@ -81,7 +81,7 @@ import { AdminRapportsMak } from './admin-rapports-mak/admin-rapports-mak';
 import { AdminAuditMak } from './admin-audit-mak/admin-audit-mak';
 import { AdminNotifications } from './admin-notifications/admin-notifications';
 import { AdminDashboardGeneral } from './admin-dashboard-general/admin-dashboard-general';
-
+import { AdminImagedacceuil } from './admin-imagedacceuil/admin-imagedacceuil';
 const routes: Routes = [
 
   // =====================================
@@ -531,7 +531,11 @@ const routes: Routes = [
     component: AdminDashboardGeneral,
     canActivate: [authGuard]
   },
-
+{
+  path: 'admin/images-accueil',
+  component: AdminImagedacceuil,
+  canActivate: [authGuard]
+},
   // =====================================
   // PAGE D'ACCUEIL GÉNÉRALE : CATALOGUE
   // =====================================
@@ -548,6 +552,8 @@ const routes: Routes = [
     redirectTo: 'client/produitcatalogue'
   }
 ];
+
+
 
 @NgModule({
   imports: [

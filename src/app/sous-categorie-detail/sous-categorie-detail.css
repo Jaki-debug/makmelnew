@@ -1,8 +1,8 @@
-.sous-categorie-detail-page {
+﻿.sous-categorie-detail-page {
 min-height: 100vh;
 padding: 30px;
 box-sizing: border-box;
-background: #f5f7fb;
+background: var(--mm-background);
 }
 
 .page-header {
@@ -24,7 +24,7 @@ letter-spacing: 1.3px;
 
 .page-header h1 {
 margin: 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -42,7 +42,7 @@ padding: 0 16px;
 border: 1px solid #d7dde6;
 border-radius: 8px;
 background: #ffffff;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 13px;
 font-weight: 600;
 cursor: pointer;
@@ -116,7 +116,7 @@ height: 46px;
 flex: 0 0 46px;
 border-radius: 11px;
 background: #eef3f9;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 21px;
 font-weight: 600;
 }
@@ -131,7 +131,7 @@ font-weight: 600;
 
 .detail-header h2 {
 margin: 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 24px;
 font-weight: 700;
 word-break: break-word;
@@ -180,7 +180,7 @@ height: 36px;
 flex: 0 0 36px;
 border-radius: 9px;
 background: #eaf0f8;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 15px;
 }
 
@@ -211,7 +211,7 @@ padding: 0 12px;
 border: 1px solid #d7dde6;
 border-radius: 7px;
 background: #ffffff;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 12px;
 font-weight: 600;
 cursor: pointer;
@@ -282,8 +282,8 @@ transition: 0.2s;
 }
 
 .primary-button {
-border: 1px solid #102a56;
-background: #102a56;
+border: 1px solid var(--mm-primary);
+background: var(--mm-primary);
 color: #ffffff;
 }
 
@@ -295,7 +295,7 @@ border-color: #0b2145;
 .secondary-button {
 border: 1px solid #d7dde6;
 background: #ffffff;
-color: #102a56;
+color: var(--mm-primary);
 }
 
 .secondary-button:hover {
@@ -347,3 +347,4 @@ flex-direction: column;
 width: 100%;
 }
 }
+

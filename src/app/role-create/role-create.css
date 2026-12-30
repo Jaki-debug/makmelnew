@@ -1,6 +1,6 @@
-.page {
+﻿.page {
 padding: 28px;
-background: #f5f7fb;
+background: var(--mm-background);
 min-height: 100vh;
 box-sizing: border-box;
 }
@@ -11,7 +11,7 @@ margin-bottom: 24px;
 
 .page-header h1 {
 margin: 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -65,7 +65,7 @@ font-weight: 600;
 .form-group input,
 .form-group textarea {
 width: 100%;
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 border-radius: 8px;
 padding: 12px 13px;
 outline: none;
@@ -88,7 +88,7 @@ resize: vertical;
 
 .form-group input:focus,
 .form-group textarea:focus {
-border-color: #102a56;
+border-color: var(--mm-primary);
 box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.08);
 }
 
@@ -126,7 +126,7 @@ transition: 0.2s ease;
 
 .primary-button {
 border: none;
-background: #102a56;
+background: var(--mm-primary);
 color: white;
 }
 
@@ -136,7 +136,7 @@ transform: translateY(-1px);
 }
 
 .cancel-button {
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 background: white;
 color: #5f6b7a;
 }

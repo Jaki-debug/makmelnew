@@ -1,0 +1,411 @@
+
+/* ==========================================================
+   MAK & MEL — THÈME GLOBAL DU BACK-OFFICE
+   Palette champagne / beige / brun
+   ========================================================== */
+
+:root {
+  /* Couleurs principales */
+  --mm-primary: #a9875e;
+  --mm-primary-dark: #876947;
+  --mm-primary-light: #f4ece1;
+
+  /* Champagne */
+  --mm-champagne: #c5a46d;
+  --mm-champagne-dark: #a9874e;
+  --mm-champagne-light: #eee0c8;
+
+  /* Fonds */
+  --mm-background: #f8f6f2;
+  --mm-surface: #ffffff;
+  --mm-surface-hover: #f4ece1;
+
+  /* Textes */
+  --mm-text: #40382f;
+  --mm-text-secondary: #817466;
+  --mm-text-light: #ffffff;
+
+  /* Bordures et ombres */
+  --mm-border: #e9e1d6;
+  --mm-shadow: 0 4px 16px rgba(64, 53, 43, 0.08);
+
+  /* Sidebar */
+  --mm-sidebar: #40352b;
+  --mm-sidebar-hover: #594838;
+  --mm-sidebar-active: #c5a46d;
+
+  /* États */
+  --mm-success: #548263;
+  --mm-danger: #c65b54;
+  --mm-warning: #c39142;
+  --mm-info: #a9875e;
+
+  /* Boutons */
+  --mm-button-primary: #a9875e;
+  --mm-button-primary-hover: #876947;
+
+  /* Formulaires */
+  --mm-input-background: #ffffff;
+  --mm-input-border: #e9e1d6;
+  --mm-input-focus: #a9875e;
+}
+
+/* ==========================================================
+   NORMALISATION GLOBALE
+   ========================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--mm-background);
+  color: var(--mm-text);
+}
+
+/* Structure générale */
+
+.app-container,
+.main-content,
+.page-content {
+  background: var(--mm-background) !important;
+}
+
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+
+.sidebar {
+  background: var(--mm-sidebar) !important;
+  color: var(--mm-text-light) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.sidebar-header,
+.sidebar-footer {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.brand-mark {
+  background: var(--mm-champagne) !important;
+  color: var(--mm-sidebar) !important;
+}
+
+.brand-name {
+  color: #f8f6f2 !important;
+}
+
+.section-title {
+  color: var(--mm-champagne) !important;
+}
+
+.menu-item {
+  color: #eee7dc !important;
+}
+
+.menu-item:hover {
+  background: var(--mm-sidebar-hover) !important;
+  color: #ffffff !important;
+}
+
+.menu-item.active {
+  background: var(--mm-sidebar-active) !important;
+  color: var(--mm-sidebar) !important;
+}
+
+.menu-item.disabled {
+  color: #a99d8e !important;
+}
+
+/* ==========================================================
+   BOUTONS
+   ========================================================== */
+
+.btn-primary,
+.button-primary,
+.primary-button,
+button.btn-primary,
+button.primary {
+  background: var(--mm-button-primary) !important;
+  border-color: var(--mm-button-primary) !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.button-primary:hover,
+.primary-button:hover,
+button.btn-primary:hover,
+button.primary:hover {
+  background: var(--mm-button-primary-hover) !important;
+  border-color: var(--mm-button-primary-hover) !important;
+  color: #ffffff !important;
+}
+
+.btn-secondary,
+.button-secondary,
+.secondary-button {
+  background: var(--mm-surface) !important;
+  border-color: var(--mm-border) !important;
+  color: var(--mm-text) !important;
+}
+
+.btn-secondary:hover,
+.button-secondary:hover,
+.secondary-button:hover {
+  background: var(--mm-primary-light) !important;
+  border-color: var(--mm-primary) !important;
+}
+
+/* ==========================================================
+   CARTES ET CONTENEURS
+   ========================================================== */
+
+.card,
+.content-card,
+.products-card,
+.filters-card,
+.dashboard-card,
+.stat-card,
+.widget-card,
+.panel,
+.modal-content {
+  background-color: var(--mm-surface);
+  border-color: var(--mm-border);
+  box-shadow: var(--mm-shadow);
+}
+
+/* ==========================================================
+   TITRES ET TEXTES
+   ========================================================== */
+
+.page-header h1,
+.page-header h2,
+.content-header h1,
+.content-header h2,
+.page-title,
+.card-header h2 {
+  color: var(--mm-text);
+}
+
+.page-header p,
+.content-header p,
+.card-header p {
+  color: var(--mm-text-secondary);
+}
+
+/* ==========================================================
+   TABLEAUX
+   ========================================================== */
+
+table,
+.table {
+  background: var(--mm-surface);
+}
+
+table thead,
+.table thead {
+  background: var(--mm-primary-light);
+}
+
+table th,
+.table th {
+  color: var(--mm-text);
+  background: var(--mm-primary-light);
+  border-color: var(--mm-border);
+}
+
+table td,
+.table td {
+  color: var(--mm-text);
+  border-color: var(--mm-border);
+}
+
+table tbody tr:hover,
+.table tbody tr:hover {
+  background: var(--mm-surface-hover);
+}
+
+/* ==========================================================
+   FORMULAIRES
+   ========================================================== */
+
+input,
+select,
+textarea,
+.form-control {
+  color: var(--mm-text);
+  border-color: var(--mm-input-border);
+  background-color: var(--mm-input-background);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus {
+  border-color: var(--mm-input-focus) !important;
+  outline-color: var(--mm-input-focus) !important;
+  box-shadow: 0 0 0 3px rgba(169, 135, 94, 0.13) !important;
+}
+
+/* ==========================================================
+   PAGINATION
+   ========================================================== */
+
+.pagination .active,
+.pagination-button.active,
+.page-item.active .page-link {
+  background: var(--mm-primary) !important;
+  border-color: var(--mm-primary) !important;
+  color: #ffffff !important;
+}
+
+.pagination button:hover,
+.pagination-button:hover {
+  color: var(--mm-primary-dark) !important;
+  border-color: var(--mm-primary) !important;
+}
+
+/* ==========================================================
+   ONGLETS ET NAVIGATION
+   ========================================================== */
+
+.nav-tabs .nav-link.active,
+.nav-pills .nav-link.active {
+  background: var(--mm-primary) !important;
+  border-color: var(--mm-primary) !important;
+  color: #ffffff !important;
+}
+
+.nav-tabs .nav-link:hover,
+.nav-pills .nav-link:hover {
+  color: var(--mm-primary-dark) !important;
+}
+
+/* ==========================================================
+   BADGES ET ÉTIQUETTES
+   ========================================================== */
+
+.badge-primary,
+.badge-info,
+.status-info {
+  background: var(--mm-primary-light);
+  color: var(--mm-primary-dark);
+}
+
+/* ==========================================================
+   ANGULAR MATERIAL
+   ========================================================== */
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-fab.mat-primary,
+.mat-mdc-mini-fab.mat-primary {
+  --mdc-filled-button-container-color: var(--mm-primary);
+  --mdc-filled-button-label-text-color: #ffffff;
+  --mdc-fab-container-color: var(--mm-primary);
+  --mat-fab-foreground-color: #ffffff;
+}
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: var(--mm-primary);
+}
+
+.mat-mdc-checkbox {
+  --mdc-checkbox-selected-focus-icon-color: var(--mm-primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--mm-primary);
+  --mdc-checkbox-selected-icon-color: var(--mm-primary);
+  --mdc-checkbox-selected-pressed-icon-color: var(--mm-primary-dark);
+}
+
+.mat-mdc-radio-button {
+  --mdc-radio-selected-focus-icon-color: var(--mm-primary);
+  --mdc-radio-selected-hover-icon-color: var(--mm-primary);
+  --mdc-radio-selected-icon-color: var(--mm-primary);
+  --mdc-radio-selected-pressed-icon-color: var(--mm-primary-dark);
+}
+
+/* ==========================================================
+   NOTIFICATIONS
+   ========================================================== */
+
+.notification-success {
+  --mdc-snackbar-container-color: var(--mm-success);
+  --mdc-snackbar-supporting-text-color: #ffffff;
+}
+
+.notification-error {
+  --mdc-snackbar-container-color: var(--mm-danger);
+  --mdc-snackbar-supporting-text-color: #ffffff;
+}
+
+/* ==========================================================
+   LIENS
+   ========================================================== */
+
+a:not(.menu-item) {
+  text-decoration-color: var(--mm-primary);
+}
+
+a:not(.menu-item):hover {
+  color: var(--mm-primary-dark);
+}
+
+/* ==========================================================
+   MODE SOMBRE
+   ========================================================== */
+
+body.theme-dark {
+  --mm-background: #211d19;
+  --mm-surface: #302920;
+  --mm-surface-hover: #40352b;
+  --mm-text: #f4ece1;
+  --mm-text-secondary: #c5b8a6;
+  --mm-border: #514437;
+  --mm-input-background: #302920;
+  --mm-input-border: #514437;
+  background: var(--mm-background);
+  color: var(--mm-text);
+}
+
+body.theme-dark .app-container,
+body.theme-dark .main-content,
+body.theme-dark .page-content {
+  background: var(--mm-background) !important;
+}
+
+body.theme-dark .card,
+body.theme-dark .content-card,
+body.theme-dark .products-card,
+body.theme-dark .filters-card,
+body.theme-dark .dashboard-card,
+body.theme-dark .stat-card,
+body.theme-dark .widget-card,
+body.theme-dark .panel,
+body.theme-dark .modal-content {
+  background: var(--mm-surface);
+  border-color: var(--mm-border);
+}
+
+body.theme-dark table,
+body.theme-dark .table {
+  background: var(--mm-surface);
+}
+
+body.theme-dark table th,
+body.theme-dark .table th {
+  background: var(--mm-sidebar-hover);
+  color: var(--mm-text);
+}
+
+body.theme-dark table td,
+body.theme-dark .table td {
+  color: var(--mm-text);
+  border-color: var(--mm-border);
+}
+
+/* ==========================================================
+   FIN DU THÈME GLOBAL
+   ========================================================== */

@@ -1,7 +1,8 @@
+﻿
 .page-container {
   min-height: 100vh;
   padding: 32px;
-  background: #f5f7fb;
+  background: var(--mm-background);
   box-sizing: border-box;
 }
 
@@ -78,9 +79,8 @@
   padding: 24px;
 }
 
-
 /* =========================
-   IMAGE CATÉGORIE PRINCIPALE
+   IMAGE CATÃ‰GORIE PRINCIPALE
    ========================= */
 
 .category-image-section {
@@ -122,7 +122,6 @@
   justify-content: center;
   font-size: 32px;
 }
-
 
 /* =========================
    INFORMATIONS
@@ -193,9 +192,8 @@
   border-top: 1px solid #e2e8f0;
 }
 
-
 /* =========================
-   SOUS-CATÉGORIES
+   EN-TÃŠTES DE SECTIONS
    ========================= */
 
 .section-header {
@@ -237,10 +235,14 @@
   padding: 0 8px;
   border-radius: 8px;
   background: #e8eef8;
-  color: #0b1f4d;
+  color: var(--mm-primary-dark);
   font-size: 13px;
   font-weight: 700;
 }
+
+/* =========================
+   SOUS-CATÃ‰GORIES
+   ========================= */
 
 .subcategories-list {
   padding: 8px 24px 24px;
@@ -265,39 +267,6 @@
   gap: 14px;
   min-width: 0;
 }
-
-
-/* =========================
-   IMAGE SOUS-CATÉGORIE
-   ========================= */
-
-.subcategory-image {
-  width: 70px;
-  height: 70px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
-}
-
-.subcategory-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.subcategory-image-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: #94a3b8;
-  font-size: 24px;
-}
-
 
 .subcategory-info {
   min-width: 0;
@@ -327,6 +296,116 @@
   flex-shrink: 0;
 }
 
+/* =========================
+   IMAGES SOUS-CATÃ‰GORIES
+   ========================= */
+
+.subcategory-image {
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.subcategory-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.subcategory-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #94a3b8;
+  font-size: 24px;
+}
+
+/* =========================
+   CARACTÃ‰RISTIQUES
+   ========================= */
+
+.characteristics-card {
+  margin-bottom: 24px;
+}
+
+.characteristic-row {
+  align-items: flex-start;
+  padding: 22px 0;
+}
+
+.characteristic-row .subcategory-main {
+  width: 100%;
+}
+
+.characteristic-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.characteristic-options {
+  margin-top: 16px;
+}
+
+.characteristic-options .info-label {
+  margin-bottom: 8px;
+}
+
+.characteristic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.characteristic-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.characteristic-rules {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.rule-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rule-badge.rule-enabled {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
 
 /* =========================
    STATUT
@@ -359,7 +438,6 @@
   background: #fee2e2;
   color: #b91c1c;
 }
-
 
 /* =========================
    BOUTONS
@@ -395,15 +473,14 @@
 }
 
 .btn-primary:hover {
-  background: #0b1f4d;
-  border-color: #0b1f4d;
+  background: var(--mm-primary-dark);
+  border-color: var(--mm-primary-dark);
 }
 
 .btn-secondary:hover {
   background: #f8fafc;
   border-color: #94a3b8;
 }
-
 
 /* =========================
    CHARGEMENT
@@ -428,7 +505,7 @@
   height: 34px;
   margin: 0 auto;
   border: 3px solid #d7deea;
-  border-top-color: #0b1f4d;
+  border-top-color: var(--mm-primary-dark);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -438,7 +515,6 @@
   height: 26px;
   border-width: 3px;
 }
-
 
 /* =========================
    ERREUR
@@ -480,9 +556,8 @@
   color: #64748b;
 }
 
-
 /* =========================
-   ÉTAT VIDE
+   Ã‰TAT VIDE
    ========================= */
 
 .empty-state {
@@ -512,7 +587,6 @@
   color: #64748b;
 }
 
-
 /* =========================
    ANIMATION
    ========================= */
@@ -522,7 +596,6 @@
     transform: rotate(360deg);
   }
 }
-
 
 /* =========================
    RESPONSIVE
@@ -615,4 +688,10 @@
     max-width: 100%;
     height: 160px;
   }
+
+  .characteristic-rules {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
+

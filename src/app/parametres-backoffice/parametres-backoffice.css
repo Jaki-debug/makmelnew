@@ -1,18 +1,18 @@
-/* =========================================================
-   PAGE DES PRÉFÉRENCES
+﻿/* =========================================================
+   PAGE DES PRÃ‰FÃ‰RENCES
    ========================================================= */
 
 .parametres-page {
   min-height: 100vh;
   padding: 32px;
   box-sizing: border-box;
-  background: #f5f7fb;
+  background: var(--mm-background);
   color: #172033;
   font-family: inherit;
 }
 
 /* =========================================================
-   EN-TÊTE
+   EN-TÃŠTE
    ========================================================= */
 
 .parametres-header {
@@ -69,7 +69,7 @@
 }
 
 /* =========================================================
-   EN-TÊTE DES CARTES
+   EN-TÃŠTE DES CARTES
    ========================================================= */
 
 .card-header {
@@ -94,7 +94,7 @@
 }
 
 /* =========================================================
-   LISTE DES PARAMÈTRES
+   LISTE DES PARAMÃˆTRES
    ========================================================= */
 
 .settings-list {
@@ -136,7 +136,7 @@
 }
 
 /* =========================================================
-   LISTES DÉROULANTES
+   LISTES DÃ‰ROULANTES
    ========================================================= */
 
 .setting-item select {
@@ -165,7 +165,7 @@
 }
 
 .setting-item select:focus-visible {
-  border-color: #0b1f4d;
+  border-color: var(--mm-primary-dark);
   box-shadow: 0 0 0 3px rgba(11, 31, 77, 0.1);
 }
 
@@ -177,7 +177,7 @@
 }
 
 /* =========================================================
-   CHOIX RADIO : THÈME, DENSITÉ ET SON
+   CHOIX RADIO : THÃˆME, DENSITÃ‰ ET SON
    ========================================================= */
 
 .choice-group {
@@ -201,7 +201,7 @@
 }
 
 .choice:hover {
-  color: #0b1f4d;
+  color: var(--mm-primary-dark);
 }
 
 .choice input {
@@ -209,7 +209,7 @@
   height: 16px;
   flex-shrink: 0;
   margin: 0;
-  accent-color: #0b1f4d;
+  accent-color: var(--mm-primary-dark);
   cursor: pointer;
 }
 
@@ -231,7 +231,7 @@
 }
 
 /* =========================================================
-   CONTRÔLE DU VOLUME
+   CONTRÃ”LE DU VOLUME
    ========================================================= */
 
 .volume-control {
@@ -250,7 +250,7 @@
   height: 6px;
   margin: 0;
   border-radius: 999px;
-  accent-color: #0b1f4d;
+  accent-color: var(--mm-primary-dark);
   cursor: pointer;
 }
 
@@ -274,7 +274,7 @@
 }
 
 /* =========================================================
-   BOUTON D'APERÇU SONORE
+   BOUTON D'APERÃ‡U SONORE
    ========================================================= */
 
 .preview-button {
@@ -286,9 +286,9 @@
   min-width: 105px;
   height: 40px;
   padding: 0 14px;
-  border: 1px solid #0b1f4d;
+  border: 1px solid var(--mm-primary-dark);
   border-radius: 8px;
-  background: #0b1f4d;
+  background: var(--mm-primary-dark);
   color: #ffffff;
   font-family: inherit;
   font-size: 13px;
@@ -326,8 +326,8 @@
 }
 
 /* =========================================================
-   THÈME SOMBRE
-   Activé par la classe body.theme-dark
+   THÃˆME SOMBRE
+   ActivÃ© par la classe body.theme-dark
    ========================================================= */
 
 body.theme-dark .parametres-page {
@@ -430,8 +430,8 @@ body.theme-dark .preview-button:disabled {
 }
 
 /* =========================================================
-   DENSITÉ COMPACTE
-   Activée par la classe body.density-compact
+   DENSITÃ‰ COMPACTE
+   ActivÃ©e par la classe body.density-compact
    ========================================================= */
 
 body.density-compact .parametres-content {
@@ -586,7 +586,7 @@ body.density-compact .volume-control input[type="range"] {
 }
 
 /* =========================================================
-   PETITS ÉCRANS
+   PETITS Ã‰CRANS
    ========================================================= */
 
 @media (max-width: 380px) {
@@ -612,7 +612,7 @@ body.density-compact .volume-control input[type="range"] {
 }
 
 /* =========================================================
-   ACCESSIBILITÉ : RÉDUCTION DES ANIMATIONS
+   ACCESSIBILITÃ‰ : RÃ‰DUCTION DES ANIMATIONS
    ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {

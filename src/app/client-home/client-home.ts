@@ -5,7 +5,6 @@ import {
 } from '@angular/core';
 
 import { Router } from '@angular/router';
-
 import { Subject } from 'rxjs';
 
 import {
@@ -19,28 +18,29 @@ import { Categorie } from '../models/categorie';
 
 import { ClientCategoriesService } from '../services/client-categories';
 import { ClientProduitsService } from '../services/client-produits';
-
-// =====================================================
-// INTERFACE PRODUIT DE LA PAGE D'ACCUEIL
-// =====================================================
+import { AdminImagedacceuilService } from '../services/admin-imagedacceuil';
 
 interface ProduitHome extends Produit {
   imageUrl?: string;
   imageFileId?: string;
 }
 
-// =====================================================
-// INTERFACE CATÉGORIE DE LA PAGE D'ACCUEIL
-// =====================================================
-
 interface CategorieHome extends Categorie {
   imageUrl?: string;
   imageFileId?: string;
 }
 
-// =====================================================
-// COMPOSANT CLIENT HOME
-// =====================================================
+interface HeroSlide {
+  id: string;
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  imageUrl: string;
+  imageFileId?: string;
+  link?: string;
+  sortOrder?: number;
+  isActive: boolean;
+}
 
 @Component({
   selector: 'app-client-home',
@@ -50,66 +50,39 @@ interface CategorieHome extends Categorie {
 })
 export class ClientHome implements OnInit, OnDestroy {
 
-  // =====================================================
-  // DONNÉES
-  // =====================================================
+  private readonly apiBaseUrl = 'http://localhost:3000';
 
   produitsPopulaires: ProduitHome[] = [];
-
-  /**
-   * La page d'accueil conserve uniquement les catégories
-   * principales. Les sous-catégories restent disponibles
-   * dans le catalogue.
-   */
   categories: CategorieHome[] = [];
+  slidesAccueil: HeroSlide[] = [];
 
-  // =====================================================
-  // ÉTATS DE CHARGEMENT
-  // =====================================================
+  slideActuelle = 0;
 
   chargementProduits = false;
-
   chargementCategories = false;
+  chargementSlides = false;
 
   erreurProduits = '';
-
   erreurCategories = '';
-
-  // =====================================================
-  // CONFIGURATION DES IMAGES
-  // =====================================================
+  erreurSlides = '';
 
   private readonly imageParDefaut =
     'assets/images/products/product-default.jpg';
 
-  // =====================================================
-  // GESTION DES ABONNEMENTS
-  // =====================================================
-
   private readonly destroy$ = new Subject<void>();
-
-  // =====================================================
-  // CONSTRUCTEUR
-  // =====================================================
 
   constructor(
     private readonly router: Router,
     private readonly categoriesService: ClientCategoriesService,
-    private readonly produitsService: ClientProduitsService
+    private readonly produitsService: ClientProduitsService,
+    private readonly adminImageService: AdminImagedacceuilService
   ) {}
 
-  // =====================================================
-  // INITIALISATION
-  // =====================================================
-
   ngOnInit(): void {
+    this.chargerSlidesAccueil();
     this.chargerCategories();
     this.chargerProduits();
   }
-
-  // =====================================================
-  // DESTRUCTION DU COMPOSANT
-  // =====================================================
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -117,14 +90,195 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   // =====================================================
-  // CHARGEMENT DES CATÉGORIES
+  // CHARGEMENT DES IMAGES D'ACCUEIL
+  // =====================================================
+
+  chargerSlidesAccueil(): void {
+
+    if (this.chargementSlides) {
+      return;
+    }
+
+    this.chargementSlides = true;
+    this.erreurSlides = '';
+
+    this.adminImageService
+      .getImagesActives()
+      .pipe(
+        take(1),
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.chargementSlides = false;
+        })
+      )
+      .subscribe({
+
+        next: (reponse: any) => {
+
+          console.log('RÉPONSE API IMAGES ACCUEIL :', reponse);
+
+          if (reponse?.success === false) {
+            this.slidesAccueil = [];
+            this.erreurSlides =
+              reponse?.error?.message ||
+              reponse?.message ||
+              'Impossible de charger les images d’accueil.';
+            return;
+          }
+
+          const slidesBackend = this.extraireListe<any>(
+            reponse,
+            ['slides', 'heroSlides', 'hero', 'images']
+          );
+
+          console.log('SLIDES EXTRAITS :', slidesBackend);
+
+          this.slidesAccueil = slidesBackend
+            .filter((slide: any) => slide?.isActive !== false)
+            .map((slide: any): HeroSlide => {
+
+              const fileId = this.getHeroFileId(slide);
+
+              const urlExistante =
+                slide?.imageUrl ||
+                slide?.image_url ||
+                slide?.image?.url ||
+                slide?.file?.url ||
+                slide?.url ||
+                '';
+
+              const imageUrl = fileId
+                ? this.construireUrlFichier(fileId)
+                : (
+                    urlExistante
+                      ? this.normaliserUrlImage(urlExistante)
+                      : this.imageParDefaut
+                  );
+
+              return {
+                ...slide,
+                id: String(slide.id ?? slide._id ?? ''),
+                title: slide.title ?? slide.titre ?? '',
+                subtitle: slide.subtitle ?? slide.sousTitre ?? '',
+                description: slide.description ?? '',
+                imageFileId: fileId || undefined,
+                imageUrl,
+                sortOrder: Number(
+                  slide.sortOrder ??
+                  slide.sort_order ??
+                  0
+                ),
+                isActive: slide.isActive !== false
+              };
+            })
+            .sort((a, b) =>
+              (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+            );
+
+          this.slideActuelle = 0;
+
+          console.log('SLIDES ACCUEIL NORMALISÉS :', this.slidesAccueil);
+        },
+
+        error: (error: any) => {
+
+          console.error('ERREUR CHARGEMENT SLIDES ACCUEIL :', error);
+
+          this.slidesAccueil = [];
+
+          this.erreurSlides =
+            error?.error?.error?.message ||
+            error?.error?.message ||
+            'Impossible de charger les images de la page d’accueil.';
+        }
+      });
+  }
+
+  // =====================================================
+  // IDENTIFIANT FICHIER HERO
+  // =====================================================
+
+  private getHeroFileId(slide: any): string {
+
+    const valeur =
+      slide?.fileId ||
+      slide?.file_id ||
+      slide?.imageFileId ||
+      slide?.image_file_id ||
+      slide?.imageId ||
+      slide?.image_id ||
+      slide?.image?.fileId ||
+      slide?.image?.file_id ||
+      slide?.image?.file?.id ||
+      slide?.file?.id ||
+      slide?.file?._id ||
+      '';
+
+    if (valeur && typeof valeur === 'object') {
+      return String(
+        valeur.id ??
+        valeur._id ??
+        valeur.fileId ??
+        ''
+      );
+    }
+
+    return valeur ? String(valeur) : '';
+  }
+
+  // =====================================================
+  // CARROUSEL
+  // =====================================================
+
+  slideSuivant(): void {
+    if (this.slidesAccueil.length <= 1) return;
+
+    this.slideActuelle =
+      (this.slideActuelle + 1) % this.slidesAccueil.length;
+  }
+
+  slidePrecedent(): void {
+    if (this.slidesAccueil.length <= 1) return;
+
+    this.slideActuelle =
+      (this.slideActuelle - 1 + this.slidesAccueil.length) %
+      this.slidesAccueil.length;
+  }
+
+  allerAuSlide(index: number): void {
+    if (index >= 0 && index < this.slidesAccueil.length) {
+      this.slideActuelle = index;
+    }
+  }
+
+  imageErreurHero(slide: HeroSlide): void {
+    if (slide && slide.imageUrl !== this.imageParDefaut) {
+      slide.imageUrl = this.imageParDefaut;
+    }
+  }
+
+  cliquerSlide(slide: HeroSlide): void {
+
+    if (!slide?.link) {
+      this.rechercher();
+      return;
+    }
+
+    if (slide.link.startsWith('/')) {
+      this.router.navigateByUrl(slide.link);
+      return;
+    }
+
+    this.rechercher();
+  }
+
+  // =====================================================
+  // CHARGEMENT CATÉGORIES
   // =====================================================
 
   chargerCategories(): void {
 
-    if (this.chargementCategories) {
-      return;
-    }
+    if (this.chargementCategories) return;
 
     this.chargementCategories = true;
     this.erreurCategories = '';
@@ -144,49 +298,35 @@ export class ClientHome implements OnInit, OnDestroy {
 
           if (reponse?.success === false) {
             this.categories = [];
-
             this.erreurCategories =
               reponse?.message ||
               'Impossible de charger les catégories.';
-
             return;
           }
 
-          const categoriesBackend =
-            this.extraireListe<any>(
-              reponse,
-              [
-                'categories',
-                'category',
-                'catégories'
-              ]
-            );
+          const categoriesBackend = this.extraireListe<any>(
+            reponse,
+            ['categories', 'category', 'catégories']
+          );
 
-          // Normalisation des catégories et de leurs images.
           const categoriesNormalisees =
             this.normaliserCategories(categoriesBackend);
 
-          // IMPORTANT :
-          // Afficher uniquement les catégories sans parent.
-          this.categories =
-            categoriesNormalisees.filter(
-              (categorie: CategorieHome) =>
-                this.estCategoriePrincipale(categorie)
-            );
+          this.categories = categoriesNormalisees.filter(
+            (categorie: CategorieHome) =>
+              this.estCategoriePrincipale(categorie)
+          );
         },
 
         error: (error: any) => {
 
-          console.error(
-            'ERREUR CHARGEMENT CATÉGORIES :',
-            error
-          );
+          console.error('ERREUR CHARGEMENT CATÉGORIES :', error);
 
           this.categories = [];
 
           this.erreurCategories =
             error?.status === 0
-              ? 'Le serveur est inaccessible. Vérifiez votre connexion.'
+              ? 'Le serveur local est inaccessible.'
               : (
                   error?.error?.error?.message ||
                   error?.error?.message ||
@@ -196,13 +336,7 @@ export class ClientHome implements OnInit, OnDestroy {
       });
   }
 
-  // =====================================================
-  // DÉTECTION DES CATÉGORIES PRINCIPALES
-  // =====================================================
-
-  private estCategoriePrincipale(
-    categorie: CategorieHome
-  ): boolean {
+  private estCategoriePrincipale(categorie: CategorieHome): boolean {
 
     const parentId = categorie.parentId;
 
@@ -213,13 +347,7 @@ export class ClientHome implements OnInit, OnDestroy {
     );
   }
 
-  // =====================================================
-  // NORMALISATION DES CATÉGORIES
-  // =====================================================
-
-  private normaliserCategories(
-    liste: any[]
-  ): CategorieHome[] {
+  private normaliserCategories(liste: any[]): CategorieHome[] {
 
     const resultat = new Map<string, CategorieHome>();
 
@@ -230,32 +358,13 @@ export class ClientHome implements OnInit, OnDestroy {
 
       for (const element of elements) {
 
-        if (!element || typeof element !== 'object') {
-          continue;
-        }
+        if (!element || typeof element !== 'object') continue;
 
-        const idBrut =
-          element.id ??
-          element._id;
+        const idBrut = element.id ?? element._id;
+        if (idBrut === null || idBrut === undefined) continue;
 
-        if (
-          idBrut === null ||
-          idBrut === undefined ||
-          String(idBrut).trim() === ''
-        ) {
-          continue;
-        }
-
-        const nom =
-          element.name ??
-          element.nom;
-
-        if (
-          typeof nom !== 'string' ||
-          nom.trim() === ''
-        ) {
-          continue;
-        }
+        const nom = element.name ?? element.nom;
+        if (typeof nom !== 'string' || nom.trim() === '') continue;
 
         const id = String(idBrut);
 
@@ -270,17 +379,11 @@ export class ClientHome implements OnInit, OnDestroy {
           null;
 
         const parentId =
-          parentBrut === null ||
-          parentBrut === undefined ||
-          parentBrut === ''
+          parentBrut === null || parentBrut === undefined || parentBrut === ''
             ? null
             : (
                 typeof parentBrut === 'object'
-                  ? String(
-                      parentBrut.id ??
-                      parentBrut._id ??
-                      ''
-                    ) || null
+                  ? String(parentBrut.id ?? parentBrut._id ?? '') || null
                   : String(parentBrut)
               );
 
@@ -289,72 +392,42 @@ export class ClientHome implements OnInit, OnDestroy {
           element.is_active !== false &&
           element.active !== false;
 
-        // Récupération de l'identifiant du fichier image.
-        const imageFileId =
-          this.getCategoryFileId(element);
+        const imageFileId = this.getCategoryFileId(element);
 
-        // Récupération de l'URL si elle existe déjà.
         const imageUrlExistante =
           this.getExistingCategoryImageUrl(element);
 
         const imageUrl = imageFileId
           ? this.construireUrlFichier(imageFileId)
-          : (
-              imageUrlExistante ||
-              this.imageParDefaut
-            );
+          : (imageUrlExistante || this.imageParDefaut);
 
         const categorie = {
           ...element,
-
           id,
-
           name: nom.trim(),
-
           parentId,
-
-          description:
-            element.description ?? null,
-
+          description: element.description ?? null,
           imageId:
             imageFileId ||
             element.imageId ||
             element.image_id ||
             null,
-
-          imageFileId:
-            imageFileId || undefined,
-
+          imageFileId: imageFileId || undefined,
           imageUrl,
-
-          sortOrder: Number(
-            element.sortOrder ??
-            element.sort_order ??
-            0
-          ),
-
+          sortOrder: Number(element.sortOrder ?? element.sort_order ?? 0),
           isActive: estActive,
-
           parent: element.parent
             ? {
                 ...element.parent,
-                id: String(
-                  element.parent.id ??
-                  element.parent._id ??
-                  ''
-                )
+                id: String(element.parent.id ?? element.parent._id ?? '')
               }
             : null
-
         } as CategorieHome;
 
         if (estActive) {
           resultat.set(id, categorie);
         }
 
-        // Les sous-catégories sont normalisées pour identifier
-        // correctement leurs parents, mais ne seront pas affichées
-        // sur la page d'accueil.
         const enfants =
           element.children ??
           element.subcategories ??
@@ -376,14 +449,12 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   // =====================================================
-  // CHARGEMENT DES PRODUITS
+  // CHARGEMENT PRODUITS
   // =====================================================
 
   chargerProduits(): void {
 
-    if (this.chargementProduits) {
-      return;
-    }
+    if (this.chargementProduits) return;
 
     this.chargementProduits = true;
     this.erreurProduits = '';
@@ -402,68 +473,46 @@ export class ClientHome implements OnInit, OnDestroy {
         next: (reponse: any) => {
 
           if (reponse?.success === false) {
-
             this.produitsPopulaires = [];
-
             this.erreurProduits =
               reponse?.message ||
               'Impossible de charger les produits.';
-
             return;
           }
 
-          const produitsBackend =
-            this.extraireListe<any>(
-              reponse,
-              [
-                'products',
-                'produits',
-                'product'
-              ]
-            );
+          const produitsBackend = this.extraireListe<any>(
+            reponse,
+            ['products', 'produits', 'product']
+          );
 
-          // Préparation des produits et de leurs images.
-          this.produitsPopulaires =
-            produitsBackend.map(
-              (produit: any): ProduitHome => {
+          this.produitsPopulaires = produitsBackend.map(
+            (produit: any): ProduitHome => {
 
-                const fileId =
-                  this.getFileId(produit);
+              const fileId = this.getFileId(produit);
 
-                const imageUrl = fileId
-                  ? this.construireUrlFichier(fileId)
-                  : this.getExistingImageUrl(produit);
+              const imageUrl = fileId
+                ? this.construireUrlFichier(fileId)
+                : this.getExistingImageUrl(produit);
 
-                return {
-                  ...produit,
-
-                  id:
-                    produit.id ??
-                    produit._id,
-
-                  imageFileId:
-                    fileId || undefined,
-
-                  imageUrl:
-                    imageUrl || this.imageParDefaut
-
-                } as ProduitHome;
-              }
-            );
+              return {
+                ...produit,
+                id: produit.id ?? produit._id,
+                imageFileId: fileId || undefined,
+                imageUrl: imageUrl || this.imageParDefaut
+              } as ProduitHome;
+            }
+          );
         },
 
         error: (error: any) => {
 
-          console.error(
-            'ERREUR CHARGEMENT PRODUITS :',
-            error
-          );
+          console.error('ERREUR CHARGEMENT PRODUITS :', error);
 
           this.produitsPopulaires = [];
 
           this.erreurProduits =
             error?.status === 0
-              ? 'Le serveur est inaccessible. Vérifiez votre connexion.'
+              ? 'Le serveur local est inaccessible.'
               : (
                   error?.error?.error?.message ||
                   error?.error?.message ||
@@ -475,7 +524,7 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   // =====================================================
-  // EXTRACTION DES LISTES DE L'API
+  // EXTRACTION DES LISTES API
   // =====================================================
 
   private extraireListe<T>(
@@ -484,9 +533,7 @@ export class ClientHome implements OnInit, OnDestroy {
     profondeur = 0
   ): T[] {
 
-    if (Array.isArray(reponse)) {
-      return reponse as T[];
-    }
+    if (Array.isArray(reponse)) return reponse as T[];
 
     if (
       !reponse ||
@@ -496,8 +543,7 @@ export class ClientHome implements OnInit, OnDestroy {
       return [];
     }
 
-    const objet =
-      reponse as Record<string, unknown>;
+    const objet = reponse as Record<string, unknown>;
 
     const clesListes = [
       ...clesMetier,
@@ -509,29 +555,17 @@ export class ClientHome implements OnInit, OnDestroy {
     ];
 
     for (const cle of clesListes) {
-
       const valeur = objet[cle];
-
-      if (Array.isArray(valeur)) {
-        return valeur as T[];
-      }
+      if (Array.isArray(valeur)) return valeur as T[];
     }
 
-    const clesEnveloppes = [
-      'data',
-      'result',
-      'payload',
-      'response'
-    ];
+    const clesEnveloppes = ['data', 'result', 'payload', 'response'];
 
     for (const cle of clesEnveloppes) {
 
       const valeur = objet[cle];
 
-      if (
-        valeur !== null &&
-        typeof valeur === 'object'
-      ) {
+      if (valeur !== null && typeof valeur === 'object') {
 
         const resultat = this.extraireListe<T>(
           valeur,
@@ -539,13 +573,9 @@ export class ClientHome implements OnInit, OnDestroy {
           profondeur + 1
         );
 
-        if (resultat.length > 0) {
-          return resultat;
-        }
+        if (resultat.length > 0) return resultat;
 
-        if (Array.isArray(valeur)) {
-          return valeur as T[];
-        }
+        if (Array.isArray(valeur)) return valeur as T[];
       }
     }
 
@@ -553,24 +583,42 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   // =====================================================
-  // CONSTRUCTION DES URLS DE FICHIERS
+  // URL LOCALE DES FICHIERS
   // =====================================================
 
-  /**
-   * Même route de fichiers que celle utilisée par le catalogue.
-   */
   private construireUrlFichier(fileId: string): string {
+    return `${this.apiBaseUrl}/api/v1/files/${encodeURIComponent(fileId)}`;
+  }
 
-    return `/api/v1/files/${encodeURIComponent(fileId)}`;
+  private normaliserUrlImage(url: string): string {
+
+    if (!url) return '';
+
+    const urlNettoyee = url.trim();
+
+    try {
+
+      const parsedUrl = new URL(urlNettoyee, this.apiBaseUrl);
+
+      if (
+        parsedUrl.hostname === 'api.commecheznous.fr' ||
+        parsedUrl.hostname === 'localhost' ||
+        parsedUrl.hostname === '127.0.0.1'
+      ) {
+        return `${this.apiBaseUrl}${parsedUrl.pathname}${parsedUrl.search}`;
+      }
+
+      return urlNettoyee;
+
+    } catch {
+      return urlNettoyee;
+    }
   }
 
   // =====================================================
-  // IMAGES DES CATÉGORIES
+  // IMAGES CATÉGORIES
   // =====================================================
 
-  /**
-   * Récupère l'identifiant du fichier image d'une catégorie.
-   */
   private getCategoryFileId(categorie: any): string {
 
     const image =
@@ -591,34 +639,20 @@ export class ClientHome implements OnInit, OnDestroy {
       image?.file?.id ||
       image?.file?._id ||
       image?.file?.fileId ||
-      image?.file?.file_id ||
       categorie?.images?.[0]?.fileId ||
       categorie?.images?.[0]?.file_id ||
       categorie?.images?.[0]?.file?.id ||
-      categorie?.images?.[0]?.file?._id ||
-      categorie?.images?.[0]?.file?.fileId ||
       null;
 
     if (valeur && typeof valeur === 'object') {
-
-      const id =
-        valeur.id ??
-        valeur._id ??
-        valeur.fileId ??
-        valeur.file_id;
-
+      const id = valeur.id ?? valeur._id ?? valeur.fileId ?? valeur.file_id;
       return id == null ? '' : String(id);
     }
 
     return valeur == null ? '' : String(valeur);
   }
 
-  /**
-   * Récupère une URL d'image déjà fournie par le backend.
-   */
-  private getExistingCategoryImageUrl(
-    categorie: any
-  ): string {
+  private getExistingCategoryImageUrl(categorie: any): string {
 
     let url =
       categorie?.imageUrl ||
@@ -626,60 +660,28 @@ export class ClientHome implements OnInit, OnDestroy {
       categorie?.image_url ||
       categorie?.image?.url ||
       categorie?.image?.imageUrl ||
-      categorie?.image?.image_url ||
       categorie?.imageFile?.url ||
       categorie?.image_file?.url ||
       categorie?.images?.[0]?.url ||
-      categorie?.images?.[0]?.imageUrl ||
       '';
 
-    if (typeof url !== 'string') {
-      return '';
-    }
+    if (typeof url !== 'string') return '';
 
     url = url.trim();
 
-    if (!url) {
-      return '';
-    }
-
-    return this.normaliserUrlImage(url);
+    return url ? this.normaliserUrlImage(url) : '';
   }
 
-  /**
-   * Remplace une URL locale absolue par son chemin relatif
-   * lorsque le backend répond avec localhost:3000.
-   */
-  private normaliserUrlImage(url: string): string {
-
-    return url.replace(
-      /^http:\/\/(localhost|127\.0\.0\.1):3000/,
-      ''
-    );
-  }
-
-  /**
-   * Appelée par le HTML lorsqu'une image de catégorie échoue.
-   */
   imageErreurCategorie(categorie: CategorieHome): void {
-
-    if (!categorie) {
-      return;
-    }
-
-    if (categorie.imageUrl !== this.imageParDefaut) {
+    if (categorie) {
       categorie.imageUrl = this.imageParDefaut;
     }
   }
 
   // =====================================================
-  // IMAGES DES PRODUITS
+  // IMAGES PRODUITS
   // =====================================================
 
-  /**
-   * Reprend les différents formats d'identifiants rencontrés
-   * dans les données du catalogue.
-   */
   getFileId(produit: any): string {
 
     const valeur =
@@ -689,7 +691,6 @@ export class ClientHome implements OnInit, OnDestroy {
       produit?.primaryImage?.file_id ||
       produit?.primaryImage?.file?.id ||
       produit?.primaryImage?.file?._id ||
-      produit?.primaryImage?.file?.fileId ||
       produit?.imageFileId ||
       produit?.image_file_id ||
       produit?.imageId ||
@@ -698,39 +699,21 @@ export class ClientHome implements OnInit, OnDestroy {
       produit?.image?.file_id ||
       produit?.image?.file?.id ||
       produit?.image?.file?._id ||
-      produit?.image?.file?.fileId ||
       produit?.images?.[0]?.fileId ||
       produit?.images?.[0]?.file_id ||
       produit?.images?.[0]?.file?.id ||
-      produit?.images?.[0]?.file?._id ||
-      produit?.images?.[0]?.file?.fileId ||
       produit?.productImages?.[0]?.fileId ||
-      produit?.productImages?.[0]?.file_id ||
       produit?.productImages?.[0]?.file?.id ||
-      produit?.productImages?.[0]?.file?._id ||
-      produit?.productImages?.[0]?.file?.fileId ||
-      produit?.imagesProduit?.[0]?.fileId ||
-      produit?.imagesProduit?.[0]?.file?.id ||
-      produit?.imagesProduit?.[0]?.file?.fileId ||
       '';
 
     if (valeur && typeof valeur === 'object') {
-
-      const id =
-        valeur.id ??
-        valeur._id ??
-        valeur.fileId ??
-        valeur.file_id;
-
+      const id = valeur.id ?? valeur._id ?? valeur.fileId ?? valeur.file_id;
       return id == null ? '' : String(id);
     }
 
     return valeur == null ? '' : String(valeur);
   }
 
-  /**
-   * Récupère une URL d'image déjà présente dans le produit.
-   */
   getExistingImageUrl(produit: any): string {
 
     const url =
@@ -746,50 +729,29 @@ export class ClientHome implements OnInit, OnDestroy {
       produit?.images?.[0]?.url ||
       produit?.images?.[0]?.imageUrl ||
       produit?.productImages?.[0]?.url ||
-      produit?.productImages?.[0]?.imageUrl ||
-      produit?.imagesProduit?.[0]?.url ||
       '';
 
-    if (typeof url !== 'string') {
-      return '';
-    }
+    if (typeof url !== 'string') return '';
 
     const urlNettoyee = url.trim();
 
-    if (!urlNettoyee) {
-      return '';
-    }
-
-    return this.normaliserUrlImage(urlNettoyee);
+    return urlNettoyee
+      ? this.normaliserUrlImage(urlNettoyee)
+      : '';
   }
 
-  /**
-   * Renvoie l'image à afficher dans la carte du produit.
-   */
   getImage(produit: ProduitHome): string {
-
-    return (
-      produit?.imageUrl ||
-      this.imageParDefaut
-    );
+    return produit?.imageUrl || this.imageParDefaut;
   }
 
-  /**
-   * Remplace une image de produit qui n'a pas pu être chargée.
-   */
   imageErreur(produit: ProduitHome): void {
-
-    if (!produit) {
-      return;
-    }
-
-    if (produit.imageUrl !== this.imageParDefaut) {
+    if (produit) {
       produit.imageUrl = this.imageParDefaut;
     }
   }
 
   // =====================================================
-  // NOM DU PRODUIT
+  // INFORMATIONS PRODUITS
   // =====================================================
 
   nomProduit(produit: Produit): string {
@@ -805,17 +767,10 @@ export class ClientHome implements OnInit, OnDestroy {
       p?.product_name ??
       p?.nomProduit;
 
-    return (
-      typeof nom === 'string' &&
-      nom.trim() !== ''
-    )
+    return typeof nom === 'string' && nom.trim() !== ''
       ? nom.trim()
       : 'Produit';
   }
-
-  // =====================================================
-  // DESCRIPTION DU PRODUIT
-  // =====================================================
 
   descriptionProduit(produit: Produit): string {
 
@@ -832,10 +787,6 @@ export class ClientHome implements OnInit, OnDestroy {
       ? description.trim()
       : '';
   }
-
-  // =====================================================
-  // PRIX DU PRODUIT
-  // =====================================================
 
   prixProduit(produit: Produit): string {
 
@@ -854,63 +805,38 @@ export class ClientHome implements OnInit, OnDestroy {
 
     const montant =
       typeof brut === 'object' && brut !== null
-        ? (
-            brut.amount ??
-            brut.value ??
-            brut.price
-          )
+        ? (brut.amount ?? brut.value ?? brut.price)
         : brut;
 
-    if (
-      montant === null ||
-      montant === undefined ||
-      montant === ''
-    ) {
+    if (montant === null || montant === undefined || montant === '') {
       return '';
     }
 
     const nombre = Number(montant);
 
-    if (!Number.isFinite(nombre)) {
-      return String(montant);
-    }
+    if (!Number.isFinite(nombre)) return String(montant);
 
     return (
       new Intl.NumberFormat('fr-FR', {
         maximumFractionDigits: 0
-      }).format(nombre) +
-      ' FCFA'
+      }).format(nombre) + ' FCFA'
     );
   }
 
   // =====================================================
-  // NAVIGATION VERS LA BOUTIQUE
+  // NAVIGATION
   // =====================================================
 
   rechercher(): void {
-
-    this.router.navigate([
-      '/client/produitcatalogue'
-    ]);
+    this.router.navigate(['/client/produitcatalogue']);
   }
-
-  // =====================================================
-  // NAVIGATION VERS UNE CATÉGORIE
-  // =====================================================
 
   voirCategorie(categorie: Categorie): void {
 
     const valeur = categorie as any;
+    const id = valeur?.id ?? valeur?._id;
 
-    const id =
-      valeur?.id ??
-      valeur?._id;
-
-    if (
-      id === undefined ||
-      id === null ||
-      String(id).trim() === ''
-    ) {
+    if (id === undefined || id === null || String(id).trim() === '') {
       return;
     }
 
@@ -924,80 +850,33 @@ export class ClientHome implements OnInit, OnDestroy {
     );
   }
 
-  // =====================================================
-  // NAVIGATION VERS UN PRODUIT
-  // =====================================================
-
   voirProduit(produit: Produit): void {
 
     const valeur = produit as any;
+    const id = valeur?.id ?? valeur?._id;
 
-    const id =
-      valeur?.id ??
-      valeur?._id;
-
-    if (
-      id === undefined ||
-      id === null ||
-      String(id).trim() === ''
-    ) {
+    if (id === undefined || id === null || String(id).trim() === '') {
       return;
     }
 
-    this.router.navigate([
-      '/client/produit',
-      String(id)
-    ]);
+    this.router.navigate(['/client/produit', String(id)]);
   }
 
-  // =====================================================
-  // TRACKBY CATÉGORIES
-  // =====================================================
-
-  suivreCategorie(
-    index: number,
-    categorie: Categorie
-  ): string | number {
+  suivreCategorie(index: number, categorie: Categorie): string | number {
 
     const valeur = categorie as any;
 
-    return (
-      valeur?.id ??
-      valeur?._id ??
-      index
-    );
+    return valeur?.id ?? valeur?._id ?? index;
   }
 
-  // =====================================================
-  // TRACKBY PRODUITS
-  // =====================================================
-
-  suivreProduit(
-    index: number,
-    produit: Produit
-  ): string | number {
+  suivreProduit(index: number, produit: Produit): string | number {
 
     const valeur = produit as any;
 
-    return (
-      valeur?.id ??
-      valeur?._id ??
-      index
-    );
+    return valeur?.id ?? valeur?._id ?? index;
   }
 
-  // =====================================================
-  // AJOUT AU PANIER
-  // =====================================================
-
   ajouterAuPanier(produit: Produit): void {
-
-    // À raccorder au service ClientPanier si l'ajout rapide
-    // au panier est activé sur la page d'accueil.
-
-    console.info(
-      'Produit sélectionné pour le panier :',
-      produit
-    );
+    console.info('Produit sélectionné pour le panier :', produit);
   }
 }

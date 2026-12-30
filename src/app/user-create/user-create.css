@@ -1,6 +1,6 @@
-.page {
+﻿.page {
 padding: 28px;
-background: #f5f7fb;
+background: var(--mm-background);
 min-height: 100vh;
 box-sizing: border-box;
 }
@@ -25,7 +25,7 @@ text-decoration: underline;
 
 .page-header h1 {
 margin: 12px 0 0;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 28px;
 font-weight: 700;
 }
@@ -66,7 +66,7 @@ font-weight: 600;
 .form-group select {
 width: 100%;
 height: 44px;
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 border-radius: 8px;
 padding: 0 13px;
 outline: none;
@@ -82,7 +82,7 @@ color: #a0a8b5;
 
 .form-group input:focus,
 .form-group select:focus {
-border-color: #102a56;
+border-color: var(--mm-primary);
 box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.08);
 }
 
@@ -143,7 +143,7 @@ font-size: 12px;
 
 .temporary-password strong {
 display: block;
-color: #102a56;
+color: var(--mm-primary);
 font-size: 17px;
 letter-spacing: 0.5px;
 word-break: break-all;
@@ -171,7 +171,7 @@ transition: 0.2s ease;
 
 .primary-button {
 border: none;
-background: #102a56;
+background: var(--mm-primary);
 color: white;
 }
 
@@ -191,7 +191,7 @@ cursor: not-allowed;
 
 .secondary-button {
 background: white;
-border: 1px solid #d8deea;
+border: 1px solid var(--mm-border);
 color: #4e5b6e;
 }
 

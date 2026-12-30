@@ -1,9 +1,9 @@
-.inscription-page {
+﻿.inscription-page {
 min-height: 100vh;
 display: flex;
 justify-content: center;
 align-items: center;
-background: #f5f7fb;
+background: var(--mm-background);
 padding: 40px 20px;
 box-sizing: border-box;
 }

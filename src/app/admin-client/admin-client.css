@@ -1,37 +1,38 @@
-
+﻿
 /* =====================================================
-   GESTION DES CLIENTS — BLEU PROFOND SANS CONTOURS
+   GESTION DES CLIENTS — IDENTITÉ MAK & MEL
+   PALETTE : CAFÉ • CHAMPAGNE • IVOIRE
 ===================================================== */
 
 :host {
   display: block;
   min-width: 0;
 
-  --bleu-profond: #142b4a;
-  --bleu-fonce: #0d1f38;
-  --bleu-secondaire: #203e65;
-  --bleu-clair: #edf3fa;
+  --bleu-profond: #352116;
+  --bleu-fonce: #24160f;
+  --bleu-secondaire: #5b3d2b;
+  --bleu-clair: #f3ede4;
 
-  --texte-principal: #243247;
-  --texte-secondaire: #718096;
+  --texte-principal: #44372d;
+  --texte-secondaire: #898075;
 
-  --fond-page: #f5f7fb;
+  --fond-page: #faf8f4;
   --fond-carte: #ffffff;
 
-  --vert: #16845b;
-  --vert-fond: #e8f7ef;
+  --vert: #26704e;
+  --vert-fond: #edf8f2;
 
   --rouge: #c03942;
   --rouge-fond: #fff0f0;
 
-  --orange: #b76a13;
-  --orange-fond: #fff5e6;
+  --orange: #a97116;
+  --orange-fond: #faf3e5;
 
   --rayon: 12px;
-  --ombre: 0 4px 18px rgba(20, 43, 74, 0.05);
+  --ombre: 0 4px 18px rgba(53, 33, 22, 0.05);
 }
 
-/* Réinitialisation locale */
+/* RÉINITIALISATION LOCALE */
 
 .clients-page,
 .clients-page * {
@@ -41,7 +42,7 @@
 .clients-page {
   width: 100%;
   min-height: 100vh;
-  padding: 30px;
+  padding: 110px 30px 30px;
   background: var(--fond-page);
   color: var(--texte-principal);
   font-family: Arial, Helvetica, sans-serif;
@@ -62,7 +63,7 @@
 .page-eyebrow {
   display: inline-block;
   margin-bottom: 10px;
-  color: var(--bleu-profond);
+  color: #b99a6b;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.6px;
@@ -84,7 +85,7 @@
   line-height: 1.6;
 }
 
-/* Total des clients — sans contour */
+/* TOTAL DES CLIENTS */
 
 .total-clients {
   display: flex;
@@ -113,7 +114,7 @@
 }
 
 /* =====================================================
-   FILTRES — SANS CONTOUR
+   FILTRES
 ===================================================== */
 
 .filtres-card {
@@ -151,14 +152,14 @@
   min-height: 46px;
   padding: 4px 5px 4px 13px;
   background: #ffffff;
-  border: 1px solid #d7e0eb;
+  border: 1px solid #e7e0d5;
   border-radius: 8px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .recherche-box:focus-within {
-  border-color: var(--bleu-profond);
-  box-shadow: 0 0 0 3px rgba(20, 43, 74, 0.08);
+  border-color: #b99a6b;
+  box-shadow: 0 0 0 3px rgba(185, 154, 107, 0.12);
 }
 
 .recherche-box svg {
@@ -166,7 +167,7 @@
   width: 19px;
   height: 19px;
   fill: none;
-  stroke: #7d8da3;
+  stroke: #898075;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -187,7 +188,7 @@
 }
 
 .recherche-box input::placeholder {
-  color: #9aa7b8;
+  color: #aaa195;
 }
 
 .recherche-box input:disabled {
@@ -200,7 +201,7 @@
   padding: 0 13px;
   color: var(--bleu-profond);
   background: #ffffff;
-  border: 1px solid #d7e0eb;
+  border: 1px solid #e7e0d5;
   border-radius: 8px;
   outline: none;
   font-family: inherit;
@@ -210,16 +211,16 @@
 }
 
 .filtre-container select:focus {
-  border-color: var(--bleu-profond);
-  box-shadow: 0 0 0 3px rgba(20, 43, 74, 0.08);
+  border-color: #b99a6b;
+  box-shadow: 0 0 0 3px rgba(185, 154, 107, 0.12);
 }
 
 .filtre-container select:disabled {
-  background: #f1f4f8;
+  background: #f3ede4;
   cursor: not-allowed;
 }
 
-/* Bouton rechercher */
+/* BOUTON RECHERCHER */
 
 .btn-rechercher {
   display: inline-flex;
@@ -229,7 +230,7 @@
   min-height: 36px;
   padding: 0 17px;
   color: #ffffff;
-  background: var(--bleu-profond);
+  background: #493021;
   border: none;
   border-radius: 6px;
   font-family: inherit;
@@ -240,7 +241,7 @@
 }
 
 .btn-rechercher:hover:not(:disabled) {
-  background: var(--bleu-fonce);
+  background: #352116;
 }
 
 .btn-rechercher:active:not(:disabled) {
@@ -322,8 +323,8 @@
   width: 43px;
   height: 43px;
   margin-bottom: 20px;
-  border: 4px solid #e1e9f3;
-  border-top-color: var(--bleu-profond);
+  border: 4px solid #ead9bd;
+  border-top-color: #493021;
   border-radius: 50%;
   animation: rotation 0.8s linear infinite;
 }
@@ -348,7 +349,7 @@
 }
 
 /* =====================================================
-   CARTE PRINCIPALE — SANS CONTOUR
+   CARTE PRINCIPALE
 ===================================================== */
 
 .clients-card {
@@ -361,7 +362,7 @@
   box-shadow: var(--ombre);
 }
 
-/* En-tête du tableau */
+/* EN-TÊTE DU TABLEAU */
 
 .card-header {
   display: flex;
@@ -369,7 +370,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 23px 25px;
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid #e7e0d5;
 }
 
 .card-header h2 {
@@ -392,8 +393,8 @@
   justify-content: center;
   flex-shrink: 0;
   padding: 7px 12px;
-  color: var(--bleu-profond);
-  background: var(--bleu-clair);
+  color: #493021;
+  background: #f3ede4;
   border: none;
   border-radius: 20px;
   font-size: 11px;
@@ -408,6 +409,8 @@
   width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scrollbar-color: #d2b58b #f3ede4;
+  scrollbar-width: thin;
 }
 
 .table-container table {
@@ -418,13 +421,13 @@
 }
 
 .table-container thead {
-  background: #f5f8fc;
+  background: #f3ede4;
 }
 
 .table-container th {
   padding: 16px 20px;
-  color: #64748b;
-  border-bottom: 1px solid #e9eef5;
+  color: #76543e;
+  border-bottom: 1px solid #e7e0d5;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.8px;
@@ -434,7 +437,7 @@
 .table-container td {
   padding: 17px 20px;
   color: var(--texte-principal);
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid #f0ece6;
   font-size: 12px;
   vertical-align: middle;
 }
@@ -444,7 +447,7 @@
 }
 
 .table-container tbody tr:hover {
-  background: #f7faff;
+  background: #faf8f4;
 }
 
 .table-container tbody tr:last-child td {
@@ -469,8 +472,8 @@
   flex: 0 0 42px;
   width: 42px;
   height: 42px;
-  color: #ffffff;
-  background: var(--bleu-profond);
+  color: #faf8f4;
+  background: #493021;
   border: none;
   border-radius: 50%;
   font-size: 15px;
@@ -487,13 +490,13 @@
 
 .client-informations strong {
   overflow-wrap: anywhere;
-  color: var(--bleu-profond);
+  color: #352116;
   font-size: 12px;
   font-weight: 700;
 }
 
 .client-informations span {
-  color: #8a97a9;
+  color: #898075;
   font-size: 10px;
 }
 
@@ -504,14 +507,14 @@
 .information {
   display: inline-block;
   max-width: 230px;
-  color: #536176;
+  color: #5b4b3e;
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .information.email {
-  color: #334b6c;
+  color: #76543e;
 }
 
 /* =====================================================
@@ -524,8 +527,8 @@
   justify-content: center;
   gap: 7px;
   padding: 7px 11px;
-  color: #14764f;
-  background: #eaf8f0;
+  color: #26704e;
+  background: #edf8f2;
   border: none;
   border-radius: 20px;
   font-size: 10px;
@@ -601,26 +604,26 @@
 
 .btn-action:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 3px 8px rgba(20, 43, 74, 0.1);
+  box-shadow: 0 3px 8px rgba(53, 33, 22, 0.1);
 }
 
-/* Consulter */
+/* CONSULTER */
 
 .btn-voir {
-  color: var(--bleu-profond);
-  background: #edf3fa;
+  color: #493021;
+  background: #f3ede4;
 }
 
 .btn-voir:hover:not(:disabled) {
   color: #ffffff;
-  background: var(--bleu-profond);
+  background: #493021;
 }
 
-/* Modifier */
+/* MODIFIER */
 
 .btn-modifier {
   color: #9b6915;
-  background: #fff7e8;
+  background: #faf3e5;
 }
 
 .btn-modifier:hover:not(:disabled) {
@@ -628,7 +631,7 @@
   background: #a97116;
 }
 
-/* Supprimer */
+/* SUPPRIMER */
 
 .btn-supprimer {
   color: #c03942;
@@ -668,8 +671,8 @@
   width: 72px;
   height: 72px;
   margin-bottom: 20px;
-  color: var(--bleu-profond);
-  background: #edf3fa;
+  color: #493021;
+  background: #f3ede4;
   border: none;
   border-radius: 50%;
 }
@@ -686,7 +689,7 @@
 
 .empty-state h3 {
   margin: 0 0 10px;
-  color: var(--bleu-profond);
+  color: #352116;
   font-size: 18px;
   font-weight: 800;
 }
@@ -706,7 +709,7 @@
   min-height: 39px;
   padding: 0 17px;
   color: #ffffff;
-  background: var(--bleu-profond);
+  background: #493021;
   border: none;
   border-radius: 7px;
   font-family: inherit;
@@ -717,7 +720,7 @@
 }
 
 .btn-reinitialiser:hover {
-  background: var(--bleu-fonce);
+  background: #352116;
 }
 
 /* =====================================================
@@ -732,7 +735,7 @@
   gap: 18px;
   padding: 20px 24px;
   background: #ffffff;
-  border-top: 1px solid #edf1f6;
+  border-top: 1px solid #e7e0d5;
 }
 
 .pagination-info {
@@ -745,7 +748,7 @@
 }
 
 .pagination-info strong {
-  color: var(--bleu-profond);
+  color: #352116;
   font-weight: 800;
 }
 
@@ -764,7 +767,7 @@
   min-width: 36px;
   height: 36px;
   padding: 0 11px;
-  color: var(--bleu-profond);
+  color: #493021;
   background: #ffffff;
   border: none;
   border-radius: 7px;
@@ -780,24 +783,24 @@
 
 .pagination-btn:hover:not(:disabled) {
   color: #ffffff;
-  background: var(--bleu-profond);
-  box-shadow: 0 3px 8px rgba(20, 43, 74, 0.13);
+  background: #493021;
+  box-shadow: 0 3px 8px rgba(53, 33, 22, 0.13);
 }
 
 .pagination-btn.pagination-number.active {
   color: #ffffff;
-  background: var(--bleu-profond);
+  background: #493021;
   font-weight: 800;
-  box-shadow: 0 3px 8px rgba(20, 43, 74, 0.16);
+  box-shadow: 0 3px 8px rgba(53, 33, 22, 0.16);
 }
 
 .pagination-btn.pagination-number.active:hover {
-  background: var(--bleu-fonce);
+  background: #352116;
 }
 
 .pagination-btn:disabled {
-  color: #a6b0bf;
-  background: #f3f5f9;
+  color: #aaa195;
+  background: #f3ede4;
   cursor: not-allowed;
   box-shadow: none;
   opacity: 0.75;
@@ -809,12 +812,12 @@
   justify-content: center;
   min-width: 18px;
   height: 36px;
-  color: #8190a5;
+  color: #898075;
   font-size: 14px;
   font-weight: 700;
 }
 
-/* Nombre de clients par page */
+/* NOMBRE DE CLIENTS PAR PAGE */
 
 .pagination-limit {
   display: flex;
@@ -827,7 +830,7 @@
 }
 
 .pagination-limit label {
-  color: #637188;
+  color: #76543e;
   font-weight: 600;
 }
 
@@ -835,9 +838,9 @@
   min-width: 62px;
   height: 35px;
   padding: 0 9px;
-  color: var(--bleu-profond);
+  color: #493021;
   background: #ffffff;
-  border: 1px solid #dbe4ef;
+  border: 1px solid #e7e0d5;
   border-radius: 7px;
   outline: none;
   font-family: inherit;
@@ -846,12 +849,12 @@
 }
 
 .pagination-limit select:focus {
-  border-color: var(--bleu-profond);
-  box-shadow: 0 0 0 3px rgba(20, 43, 74, 0.08);
+  border-color: #b99a6b;
+  box-shadow: 0 0 0 3px rgba(185, 154, 107, 0.12);
 }
 
 .pagination-limit select:disabled {
-  background: #f3f5f9;
+  background: #f3ede4;
   cursor: not-allowed;
 }
 
@@ -863,7 +866,7 @@
 .btn-rechercher:focus-visible,
 .btn-reinitialiser:focus-visible,
 .pagination-btn:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.3);
+  outline: 3px solid rgba(185, 154, 107, 0.45);
   outline-offset: 3px;
 }
 
@@ -873,7 +876,7 @@
 
 @media (max-width: 1024px) {
   .clients-page {
-    padding: 24px;
+    padding: 105px 24px 24px;
   }
 
   .filtres-card {
@@ -900,7 +903,7 @@
 
 @media (max-width: 768px) {
   .clients-page {
-    padding: 16px;
+    padding: 100px 16px 16px;
   }
 
   .page-header {
@@ -982,7 +985,7 @@
 
 @media (max-width: 480px) {
   .clients-page {
-    padding: 12px;
+    padding: 100px 12px 12px;
   }
 
   .page-header h1 {

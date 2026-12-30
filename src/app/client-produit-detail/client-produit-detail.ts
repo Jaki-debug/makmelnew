@@ -42,6 +42,9 @@ export class ClientProduitDetail implements OnInit {
   messagePanier = '';
   erreurAjoutPanier = '';
 
+  // API LOCALE UNIQUEMENT
+  private readonly apiBaseUrl = 'http://localhost:3000';
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -55,39 +58,36 @@ export class ClientProduitDetail implements OnInit {
     const state = navigation?.extras?.state;
 
     if (state?.['imageUrl']) {
-      this.imageUrl = state['imageUrl'];
+      this.imageUrl = this.normaliserUrlImage(
+        String(state['imageUrl'])
+      );
     }
 
     if (state?.['imageFileId']) {
-      this.imageFileIdNavigation = String(state['imageFileId']);
+      this.imageFileIdNavigation = String(
+        state['imageFileId']
+      );
     }
 
     this.chargerProduit();
   }
 
   /**
-   * Adresse du backend selon l'environnement.
-   * En local, le backend doit écouter sur le port 3000.
+   * Retourner l'adresse du backend local.
    */
   private getApiBaseUrl(): string {
-    const isLocal =
-      window.location.hostname === 'localhost' ||
-      window.location.hostname === '127.0.0.1';
-
-    return isLocal
-      ? 'http://localhost:3000'
-      : 'http://localhost:3000';
+    return this.apiBaseUrl;
   }
 
   /**
-   * Construire l'adresse complète d'une image stockée par le backend.
+   * Construire l'adresse locale d'une image.
    */
   private getFileUrl(fileId: string): string {
     return `${this.getApiBaseUrl()}/api/v1/files/${fileId}`;
   }
 
   /**
-   * Charger les informations du produit et ses variantes.
+   * Charger les informations du produit.
    */
   chargerProduit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -173,7 +173,6 @@ export class ClientProduitDetail implements OnInit {
       }
     };
 
-    // Image principale : priorité à l'identifiant transmis.
     const primaryFileId =
       this.imageFileIdNavigation ||
       this.getFileId(produit);
@@ -182,7 +181,6 @@ export class ClientProduitDetail implements OnInit {
       ajouterImage(this.getFileUrl(primaryFileId));
     }
 
-    // Image transmise depuis le catalogue.
     if (
       !primaryFileId &&
       this.imageUrl &&
@@ -191,7 +189,6 @@ export class ClientProduitDetail implements OnInit {
       ajouterImage(this.normaliserUrlImage(this.imageUrl));
     }
 
-    // Images supplémentaires.
     const listesImages = [
       ...(Array.isArray(produit?.images) ? produit.images : []),
       ...(Array.isArray(produit?.productImages)
@@ -224,7 +221,6 @@ export class ClientProduitDetail implements OnInit {
       }
     });
 
-    // Autres structures possibles.
     const imageSimpleFileId =
       produit?.image?.fileId ||
       produit?.image?.file?.id ||
@@ -245,7 +241,6 @@ export class ClientProduitDetail implements OnInit {
       ajouterImage(this.normaliserUrlImage(imageSimpleUrl));
     }
 
-    // Dernier recours.
     if (images.length === 0) {
       const existingImage = this.getExistingImageUrl(produit);
 
@@ -259,6 +254,8 @@ export class ClientProduitDetail implements OnInit {
     this.imageUrl = images.length > 0
       ? images[0]
       : 'assets/images/products/product-default.jpg';
+
+    console.log('IMAGES PRODUIT LOCALES :', this.imagesProduit);
 
     this.changeDetectorRef.detectChanges();
   }
@@ -276,30 +273,31 @@ export class ClientProduitDetail implements OnInit {
   }
 
   /**
-   * Normaliser une URL d'image.
+   * Convertir les anciennes URL de production en URL locales.
    */
   private normaliserUrlImage(url: string): string {
     if (!url) {
       return '';
     }
 
-    // Les chemins API relatifs doivent pointer vers le backend.
+    const apiBaseUrl = this.getApiBaseUrl();
+
     if (url.startsWith('/api/v1/')) {
-      return `${this.getApiBaseUrl()}${url}`;
+      return `${apiBaseUrl}${url}`;
     }
 
     try {
       const parsedUrl = new URL(url);
 
       if (
+        parsedUrl.hostname === 'api.commecheznous.fr' ||
         parsedUrl.hostname === 'localhost' ||
-        parsedUrl.hostname === '127.0.0.1' ||
-        parsedUrl.hostname === 'api.commecheznous.fr'
+        parsedUrl.hostname === '127.0.0.1'
       ) {
-        return `${this.getApiBaseUrl()}${parsedUrl.pathname}${parsedUrl.search}`;
+        return `${apiBaseUrl}${parsedUrl.pathname}${parsedUrl.search}`;
       }
     } catch {
-      // Conserver les chemins qui ne sont pas des URL absolues.
+      // Conserver les chemins relatifs classiques.
     }
 
     return url;
@@ -516,7 +514,6 @@ export class ClientProduitDetail implements OnInit {
       v?.quantity_available ??
       v?.stock;
 
-    // Si le stock n'est pas fourni, l'API confirmera la disponibilité.
     if (stock == null) {
       return true;
     }
@@ -566,7 +563,6 @@ export class ClientProduitDetail implements OnInit {
 
   /**
    * Ajouter le produit au panier.
-   * L'API attend variantId et quantity.
    */
   ajouterAuPanier(): void {
     if (!this.produit) {
