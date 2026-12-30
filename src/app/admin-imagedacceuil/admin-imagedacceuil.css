@@ -1,5 +1,4 @@
-﻿
-:host {
+﻿:host {
   display: block;
   width: 100%;
   min-height: 100%;
@@ -203,6 +202,88 @@ button:disabled {
 }
 
 /* ==========================================
+   FORMULAIRE HERO
+========================================== */
+
+.form-hero {
+  margin-top: 22px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  color: #493021;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid #e7e0d5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #44372d;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #b99a6b;
+  box-shadow: 0 0 0 3px rgba(185, 154, 107, 0.12);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-secondary {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid #e7e0d5;
+  border-radius: 8px;
+  background: #f3ede4;
+  color: #493021;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ead9bd;
+}
+
+/* ==========================================
    LISTE DES IMAGES
 ========================================== */
 
@@ -311,6 +392,14 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.image-info p {
+  margin: 7px 0;
+  color: #898075;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* ==========================================
    STATUT
 ========================================== */
@@ -340,12 +429,14 @@ button:disabled {
 
 .image-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 9px;
   margin-top: 17px;
 }
 
 .btn-status,
-.btn-delete {
+.btn-delete,
+.btn-edit {
   flex: 1;
   min-height: 36px;
   padding: 0 10px;
@@ -360,8 +451,18 @@ button:disabled {
   border: 1px solid #e7e0d5;
 }
 
-.btn-status:hover {
+.btn-status:hover:not(:disabled) {
   background: #ead9bd;
+}
+
+.btn-edit {
+  color: #493021;
+  background: #f8f0df;
+  border: 1px solid #e8d8b8;
+}
+
+.btn-edit:hover:not(:disabled) {
+  background: #efe1c6;
 }
 
 .btn-delete {
@@ -370,7 +471,7 @@ button:disabled {
   border: 1px solid #f3d0cc;
 }
 
-.btn-delete:hover {
+.btn-delete:hover:not(:disabled) {
   background: #ffe5e1;
 }
 
@@ -406,6 +507,14 @@ button:disabled {
   .images-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full-width {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 480px) {
@@ -429,5 +538,17 @@ button:disabled {
   .preview img {
     width: 100%;
     height: 180px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .image-actions {
+    flex-direction: column;
   }
 }

@@ -50,6 +50,7 @@ interface HeroSlide {
 })
 export class ClientHome implements OnInit, OnDestroy {
 
+  // URL API : à remplacer par l'URL de production au déploiement.
   private readonly apiBaseUrl = 'http://localhost:3000';
 
   produitsPopulaires: ProduitHome[] = [];
@@ -66,6 +67,11 @@ export class ClientHome implements OnInit, OnDestroy {
   erreurCategories = '';
   erreurSlides = '';
 
+  // Image par défaut du HERO.
+  private readonly imageHeroParDefaut =
+    'assets/images/hero-default.png';
+
+  // Image par défaut des produits et catégories.
   private readonly imageParDefaut =
     'assets/images/products/product-default.jpg';
 
@@ -118,11 +124,13 @@ export class ClientHome implements OnInit, OnDestroy {
           console.log('RÉPONSE API IMAGES ACCUEIL :', reponse);
 
           if (reponse?.success === false) {
-            this.slidesAccueil = [];
+            this.afficherHeroParDefaut();
+
             this.erreurSlides =
               reponse?.error?.message ||
               reponse?.message ||
               'Impossible de charger les images d’accueil.';
+
             return;
           }
 
@@ -152,7 +160,7 @@ export class ClientHome implements OnInit, OnDestroy {
                 : (
                     urlExistante
                       ? this.normaliserUrlImage(urlExistante)
-                      : this.imageParDefaut
+                      : this.imageHeroParDefaut
                   );
 
               return {
@@ -177,6 +185,11 @@ export class ClientHome implements OnInit, OnDestroy {
 
           this.slideActuelle = 0;
 
+          // Aucune image active : afficher le HERO par défaut.
+          if (this.slidesAccueil.length === 0) {
+            this.afficherHeroParDefaut();
+          }
+
           console.log('SLIDES ACCUEIL NORMALISÉS :', this.slidesAccueil);
         },
 
@@ -184,7 +197,7 @@ export class ClientHome implements OnInit, OnDestroy {
 
           console.error('ERREUR CHARGEMENT SLIDES ACCUEIL :', error);
 
-          this.slidesAccueil = [];
+          this.afficherHeroParDefaut();
 
           this.erreurSlides =
             error?.error?.error?.message ||
@@ -192,6 +205,27 @@ export class ClientHome implements OnInit, OnDestroy {
             'Impossible de charger les images de la page d’accueil.';
         }
       });
+  }
+
+  // =====================================================
+  // AFFICHER LE HERO PAR DÉFAUT
+  // =====================================================
+
+  private afficherHeroParDefaut(): void {
+
+    this.slidesAccueil = [
+      {
+        id: 'hero-default',
+        title: '',
+        subtitle: '',
+        description: '',
+        imageUrl: this.imageHeroParDefaut,
+        isActive: true,
+        sortOrder: 0
+      }
+    ];
+
+    this.slideActuelle = 0;
   }
 
   // =====================================================
@@ -231,6 +265,7 @@ export class ClientHome implements OnInit, OnDestroy {
   // =====================================================
 
   slideSuivant(): void {
+
     if (this.slidesAccueil.length <= 1) return;
 
     this.slideActuelle =
@@ -238,6 +273,7 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   slidePrecedent(): void {
+
     if (this.slidesAccueil.length <= 1) return;
 
     this.slideActuelle =
@@ -246,14 +282,16 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   allerAuSlide(index: number): void {
+
     if (index >= 0 && index < this.slidesAccueil.length) {
       this.slideActuelle = index;
     }
   }
 
   imageErreurHero(slide: HeroSlide): void {
-    if (slide && slide.imageUrl !== this.imageParDefaut) {
-      slide.imageUrl = this.imageParDefaut;
+
+    if (slide && slide.imageUrl !== this.imageHeroParDefaut) {
+      slide.imageUrl = this.imageHeroParDefaut;
     }
   }
 
@@ -298,9 +336,11 @@ export class ClientHome implements OnInit, OnDestroy {
 
           if (reponse?.success === false) {
             this.categories = [];
+
             this.erreurCategories =
               reponse?.message ||
               'Impossible de charger les catégories.';
+
             return;
           }
 
@@ -361,9 +401,11 @@ export class ClientHome implements OnInit, OnDestroy {
         if (!element || typeof element !== 'object') continue;
 
         const idBrut = element.id ?? element._id;
+
         if (idBrut === null || idBrut === undefined) continue;
 
         const nom = element.name ?? element.nom;
+
         if (typeof nom !== 'string' || nom.trim() === '') continue;
 
         const id = String(idBrut);
@@ -474,9 +516,11 @@ export class ClientHome implements OnInit, OnDestroy {
 
           if (reponse?.success === false) {
             this.produitsPopulaires = [];
+
             this.erreurProduits =
               reponse?.message ||
               'Impossible de charger les produits.';
+
             return;
           }
 
@@ -555,11 +599,20 @@ export class ClientHome implements OnInit, OnDestroy {
     ];
 
     for (const cle of clesListes) {
+
       const valeur = objet[cle];
-      if (Array.isArray(valeur)) return valeur as T[];
+
+      if (Array.isArray(valeur)) {
+        return valeur as T[];
+      }
     }
 
-    const clesEnveloppes = ['data', 'result', 'payload', 'response'];
+    const clesEnveloppes = [
+      'data',
+      'result',
+      'payload',
+      'response'
+    ];
 
     for (const cle of clesEnveloppes) {
 
@@ -587,6 +640,7 @@ export class ClientHome implements OnInit, OnDestroy {
   // =====================================================
 
   private construireUrlFichier(fileId: string): string {
+
     return `${this.apiBaseUrl}/api/v1/files/${encodeURIComponent(fileId)}`;
   }
 
@@ -645,7 +699,13 @@ export class ClientHome implements OnInit, OnDestroy {
       null;
 
     if (valeur && typeof valeur === 'object') {
-      const id = valeur.id ?? valeur._id ?? valeur.fileId ?? valeur.file_id;
+
+      const id =
+        valeur.id ??
+        valeur._id ??
+        valeur.fileId ??
+        valeur.file_id;
+
       return id == null ? '' : String(id);
     }
 
@@ -673,6 +733,7 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   imageErreurCategorie(categorie: CategorieHome): void {
+
     if (categorie) {
       categorie.imageUrl = this.imageParDefaut;
     }
@@ -707,7 +768,13 @@ export class ClientHome implements OnInit, OnDestroy {
       '';
 
     if (valeur && typeof valeur === 'object') {
-      const id = valeur.id ?? valeur._id ?? valeur.fileId ?? valeur.file_id;
+
+      const id =
+        valeur.id ??
+        valeur._id ??
+        valeur.fileId ??
+        valeur.file_id;
+
       return id == null ? '' : String(id);
     }
 
@@ -741,10 +808,12 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   getImage(produit: ProduitHome): string {
+
     return produit?.imageUrl || this.imageParDefaut;
   }
 
   imageErreur(produit: ProduitHome): void {
+
     if (produit) {
       produit.imageUrl = this.imageParDefaut;
     }
@@ -828,6 +897,7 @@ export class ClientHome implements OnInit, OnDestroy {
   // =====================================================
 
   rechercher(): void {
+
     this.router.navigate(['/client/produitcatalogue']);
   }
 
@@ -836,7 +906,11 @@ export class ClientHome implements OnInit, OnDestroy {
     const valeur = categorie as any;
     const id = valeur?.id ?? valeur?._id;
 
-    if (id === undefined || id === null || String(id).trim() === '') {
+    if (
+      id === undefined ||
+      id === null ||
+      String(id).trim() === ''
+    ) {
       return;
     }
 
@@ -855,21 +929,31 @@ export class ClientHome implements OnInit, OnDestroy {
     const valeur = produit as any;
     const id = valeur?.id ?? valeur?._id;
 
-    if (id === undefined || id === null || String(id).trim() === '') {
+    if (
+      id === undefined ||
+      id === null ||
+      String(id).trim() === ''
+    ) {
       return;
     }
 
     this.router.navigate(['/client/produit', String(id)]);
   }
 
-  suivreCategorie(index: number, categorie: Categorie): string | number {
+  suivreCategorie(
+    index: number,
+    categorie: Categorie
+  ): string | number {
 
     const valeur = categorie as any;
 
     return valeur?.id ?? valeur?._id ?? index;
   }
 
-  suivreProduit(index: number, produit: Produit): string | number {
+  suivreProduit(
+    index: number,
+    produit: Produit
+  ): string | number {
 
     const valeur = produit as any;
 
@@ -877,6 +961,7 @@ export class ClientHome implements OnInit, OnDestroy {
   }
 
   ajouterAuPanier(produit: Produit): void {
+
     console.info('Produit sélectionné pour le panier :', produit);
   }
 }

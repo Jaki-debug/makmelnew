@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectorRef,
   Component,
@@ -10,22 +9,42 @@ import { AdminImagedacceuilService } from '../services/admin-imagedacceuil';
 import { FilesService } from '../services/files';
 
 import Swal from 'sweetalert2';
-
 import { finalize } from 'rxjs/operators';
+
+// ==========================================
+// INTERFACE IMAGE ACCUEIL
+// ==========================================
 
 interface ImageAccueil {
   id: string;
-  fileId?: string;
   imageId?: string;
+  fileId?: string;
   title?: string;
   subtitle?: string;
   description?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+  altText?: string;
   imageUrl?: string;
   url?: string;
   isActive: boolean;
   sortOrder?: number;
   file?: any;
   image?: any;
+}
+
+// ==========================================
+// INTERFACE FORMULAIRE
+// ==========================================
+
+interface FormulaireImage {
+  title: string;
+  subtitle: string;
+  buttonLabel: string;
+  buttonUrl: string;
+  altText: string;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 @Component({
@@ -48,6 +67,28 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
 
   fileIdTeleverse: string | null = null;
 
+  imageId: string | null = null;
+
+  imageEnModification: ImageAccueil | null = null;
+
+  // ==========================================
+  // FORMULAIRE
+  // ==========================================
+
+  formulaire: FormulaireImage = this.formulaireVide();
+
+  private formulaireVide(): FormulaireImage {
+    return {
+      title: '',
+      subtitle: '',
+      buttonLabel: '',
+      buttonUrl: '',
+      altText: '',
+      sortOrder: 0,
+      isActive: true
+    };
+  }
+
   // ==========================================
   // ÉTATS
   // ==========================================
@@ -56,9 +97,16 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
 
   envoiEnCours = false;
 
+  enregistrementEnCours = false;
+
   messageSucces = '';
 
   messageErreur = '';
+
+  // Indique la progression de préparation.
+  // La progression réseau réelle nécessite
+  // un upload HTTP avec observe: 'events'.
+  progressionPreparation = 0;
 
   // ==========================================
   // CONSTRUCTEUR
@@ -113,24 +161,48 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
 
   private normaliserImage(image: any): ImageAccueil {
 
+    const identifiantImage =
+      image?.imageId ||
+      image?.fileId ||
+      image?.file?.id ||
+      image?.image?.id ||
+      '';
+
+    const urlImage =
+      image?.imageUrl ||
+      image?.url ||
+      image?.file?.url ||
+      image?.image?.url ||
+      '';
+
     return {
       ...image,
 
-      fileId:
-        image?.fileId ||
-        image?.imageId ||
-        image?.file?.id ||
-        image?.image?.id ||
-        undefined,
+      id: String(image?.id || image?._id || ''),
 
-      imageUrl:
-        image?.imageUrl ||
-        image?.url ||
-        image?.file?.url ||
-        image?.image?.url ||
-        undefined,
+      imageId: identifiantImage,
 
-      isActive: image?.isActive === true
+      fileId: identifiantImage,
+
+      title: image?.title || '',
+
+      subtitle: image?.subtitle || '',
+
+      description: image?.description || '',
+
+      buttonLabel: image?.buttonLabel || '',
+
+      buttonUrl: image?.buttonUrl || '',
+
+      altText: image?.altText || '',
+
+      imageUrl: urlImage,
+
+      url: urlImage,
+
+      isActive: image?.isActive === true,
+
+      sortOrder: Number(image?.sortOrder ?? 0)
     };
 
   }
@@ -141,8 +213,11 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
 
   chargerImages(): void {
 
-    this.chargement = true;
+    if (this.chargement) {
+      return;
+    }
 
+    this.chargement = true;
     this.messageErreur = '';
 
     this.adminImageService.getImages()
@@ -179,11 +254,6 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
           console.error(
             'ERREUR CHARGEMENT IMAGES :',
             error
-          );
-
-          console.error(
-            'RÉPONSE BACKEND :',
-            JSON.stringify(error?.error, null, 2)
           );
 
           this.messageErreur =
@@ -235,7 +305,6 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
       });
 
       input.value = '';
-
       return;
     }
 
@@ -249,7 +318,6 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
       });
 
       input.value = '';
-
       return;
     }
 
@@ -260,9 +328,9 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
     this.urlApercu = URL.createObjectURL(fichier);
 
     this.fileIdTeleverse = null;
+    this.imageId = null;
 
     this.messageErreur = '';
-
     this.messageSucces = '';
 
     input.value = '';
@@ -288,239 +356,662 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
   }
 
   // ==========================================
+  // COMPRESSER L'IMAGE
+  // ==========================================
+
+  private compresserImage(fichier: File): Promise<File> {
+
+    return new Promise((resolve, reject) => {
+
+      // Ne pas convertir les GIF :
+      // cela pourrait supprimer leur animation.
+      if (fichier.type === 'image/gif') {
+        resolve(fichier);
+        return;
+      }
+
+      const url = URL.createObjectURL(fichier);
+
+      const image = new Image();
+
+      image.onload = () => {
+
+        try {
+
+          const largeurMax = 1920;
+          const hauteurMax = 1920;
+
+          let largeur = image.naturalWidth;
+          let hauteur = image.naturalHeight;
+
+          if (!largeur || !hauteur) {
+            URL.revokeObjectURL(url);
+            resolve(fichier);
+            return;
+          }
+
+          // Redimensionnement proportionnel.
+          const facteur = Math.min(
+            1,
+            largeurMax / largeur,
+            hauteurMax / hauteur
+          );
+
+          largeur = Math.round(largeur * facteur);
+          hauteur = Math.round(hauteur * facteur);
+
+          const canvas = document.createElement('canvas');
+
+          canvas.width = largeur;
+          canvas.height = hauteur;
+
+          const contexte = canvas.getContext('2d');
+
+          if (!contexte) {
+            URL.revokeObjectURL(url);
+            resolve(fichier);
+            return;
+          }
+
+          contexte.drawImage(
+            image,
+            0,
+            0,
+            largeur,
+            hauteur
+          );
+
+          // Conversion en WebP pour réduire le poids.
+          canvas.toBlob(
+            (blob) => {
+
+              URL.revokeObjectURL(url);
+
+              if (!blob) {
+                resolve(fichier);
+                return;
+              }
+
+              // Ne pas remplacer l'original si le résultat
+              // compressé est plus lourd.
+              if (blob.size >= fichier.size) {
+                resolve(fichier);
+                return;
+              }
+
+              const nomSansExtension = fichier.name
+                .replace(/\.[^/.]+$/, '');
+
+              const fichierCompresse = new File(
+                [blob],
+                `${nomSansExtension}.webp`,
+                {
+                  type: 'image/webp',
+                  lastModified: Date.now()
+                }
+              );
+
+              console.log(
+                'COMPRESSION IMAGE :',
+                {
+                  avant: this.formaterTaille(fichier.size),
+                  apres: this.formaterTaille(fichierCompresse.size),
+                  reduction: Math.round(
+                    (1 - fichierCompresse.size / fichier.size) * 100
+                  ) + '%'
+                }
+              );
+
+              resolve(fichierCompresse);
+
+            },
+            'image/webp',
+            0.82
+          );
+
+        } catch (error) {
+
+          URL.revokeObjectURL(url);
+
+          // En cas d'échec de compression,
+          // envoyer le fichier original.
+          console.warn(
+            'Compression impossible, utilisation de l’original :',
+            error
+          );
+
+          resolve(fichier);
+
+        }
+
+      };
+
+      image.onerror = () => {
+
+        URL.revokeObjectURL(url);
+
+        // Ne pas bloquer le téléversement.
+        resolve(fichier);
+
+      };
+
+      image.src = url;
+
+    });
+
+  }
+
+  // ==========================================
+  // FORMATER LA TAILLE
+  // ==========================================
+
+  private formaterTaille(taille: number): string {
+
+    if (taille < 1024 * 1024) {
+      return `${(taille / 1024).toFixed(0)} Ko`;
+    }
+
+    return `${(taille / (1024 * 1024)).toFixed(2)} Mo`;
+
+  }
+
+  // ==========================================
   // EXTRAIRE LE FILE ID
   // ==========================================
 
   private extraireFileId(response: any): string | null {
 
-    return (
+    const identifiant =
       response?.data?.id ||
       response?.data?.fileId ||
       response?.data?.file?.id ||
+      response?.data?.file?._id ||
       response?.id ||
       response?.fileId ||
-      null
-    );
+      response?.file?.id ||
+      null;
+
+    return identifiant ? String(identifiant) : null;
 
   }
 
   // ==========================================
-  // TÉLÉVERSER PUIS ENREGISTRER
+  // TÉLÉVERSER L'IMAGE HERO
   // ==========================================
 
-  envoyerImage(): void {
+  async envoyerImage(): Promise<void> {
+
+    if (this.envoiEnCours) {
+      return;
+    }
 
     this.messageErreur = '';
-
     this.messageSucces = '';
+
+    this.progressionPreparation = 0;
 
     if (!this.imageSelectionnee) {
 
+      this.messageErreur =
+        'Veuillez sélectionner une image.';
+
+      return;
+    }
+
+    this.envoiEnCours = true;
+
+    this.progressionPreparation = 10;
+
+    this.cdr.detectChanges();
+
+    try {
+
+      const fichierOriginal = this.imageSelectionnee;
+
+      console.log(
+        'TAILLE IMAGE ORIGINALE :',
+        this.formaterTaille(fichierOriginal.size)
+      );
+
+      // Compression avant l'envoi.
+      this.progressionPreparation = 30;
+      this.cdr.detectChanges();
+
+      const fichierAEnvoyer =
+        await this.compresserImage(fichierOriginal);
+
+      this.progressionPreparation = 70;
+      this.cdr.detectChanges();
+
+      console.log(
+        'TAILLE IMAGE À ENVOYER :',
+        this.formaterTaille(fichierAEnvoyer.size)
+      );
+
+      // Vérification de la taille après compression.
+      if (fichierAEnvoyer.size > 5 * 1024 * 1024) {
+
+        throw new Error(
+          'L’image dépasse encore la taille maximale de 5 Mo après compression.'
+        );
+
+      }
+
+      // Téléversement sur le serveur.
+      this.filesService.upload(
+        fichierAEnvoyer,
+        'HERO_IMAGE'
+      )
+      .pipe(
+        finalize(() => {
+
+          this.envoiEnCours = false;
+
+          this.progressionPreparation = 0;
+
+          this.cdr.detectChanges();
+
+        })
+      )
+      .subscribe({
+
+        next: (response: any) => {
+
+          console.log(
+            'RÉPONSE UPLOAD HERO :',
+            response
+          );
+
+          const fileId = this.extraireFileId(response);
+
+          if (!fileId) {
+
+            this.imageId = null;
+            this.fileIdTeleverse = null;
+
+            this.messageErreur =
+              'Le serveur n’a retourné aucun identifiant de fichier.';
+
+            this.cdr.detectChanges();
+
+            return;
+          }
+
+          this.fileIdTeleverse = fileId;
+
+          this.imageId = fileId;
+
+          this.messageSucces =
+            'Image téléversée avec succès ! Vous pouvez maintenant ajouter le visuel.';
+
+          this.messageErreur = '';
+
+          console.log(
+            'FILE ID HERO :',
+            this.imageId
+          );
+
+          this.cdr.detectChanges();
+
+        },
+
+        error: (error: any) => {
+
+          console.error(
+            'ERREUR UPLOAD HERO :',
+            error
+          );
+
+          this.imageId = null;
+          this.fileIdTeleverse = null;
+
+          this.messageErreur =
+            error?.error?.error?.message ||
+            error?.error?.message ||
+            'Erreur lors du téléversement de l’image.';
+
+          this.messageSucces = '';
+
+          this.cdr.detectChanges();
+
+        }
+
+      });
+
+    } catch (error: any) {
+
+      console.error(
+        'ERREUR PRÉPARATION IMAGE :',
+        error
+      );
+
+      this.envoiEnCours = false;
+
+      this.progressionPreparation = 0;
+
+      this.messageErreur =
+        error?.message ||
+        'Impossible de préparer cette image.';
+
+      this.cdr.detectChanges();
+
+    }
+
+  }
+
+  // ==========================================
+  // VALIDER LE LIEN DU BOUTON
+  // ==========================================
+
+  private validerButtonUrl(url: string): boolean {
+
+    const lien = url.trim();
+
+    if (!lien) {
+      return false;
+    }
+
+    if (lien.startsWith('/')) {
+      return true;
+    }
+
+    if (lien.startsWith('https://')) {
+
+      try {
+
+        const urlValidee = new URL(lien);
+
+        return !!urlValidee.hostname;
+
+      } catch {
+
+        return false;
+
+      }
+
+    }
+
+    return false;
+
+  }
+
+  // ==========================================
+  // ENREGISTRER UN VISUEL
+  // ==========================================
+
+  enregistrerImage(): void {
+
+    if (this.enregistrementEnCours || this.envoiEnCours) {
+      return;
+    }
+
+    if (!this.imageId) {
+
       Swal.fire({
         icon: 'warning',
-        title: 'Aucune image sélectionnée',
-        text: 'Veuillez choisir une image avant de continuer.',
+        title: 'Image manquante',
+        text: 'Veuillez d’abord téléverser une image.',
         confirmButtonColor: '#172b4d'
       });
 
       return;
     }
 
-    if (this.envoiEnCours) {
+    const buttonUrl =
+      this.formulaire.buttonUrl.trim();
+
+    if (!this.validerButtonUrl(buttonUrl)) {
+
+      Swal.fire({
+        icon: 'warning',
+        title: 'Lien du bouton invalide',
+        html: `
+          Le lien doit commencer par <strong>/</strong>
+          pour une page interne ou par
+          <strong>https://</strong> pour un site externe.
+          <br><br>
+          Exemple interne : <strong>/produits</strong>
+          <br>
+          Exemple externe :
+          <strong>https://makmel.com/produits</strong>
+        `,
+        confirmButtonColor: '#172b4d'
+      });
+
       return;
     }
 
-    this.envoiEnCours = true;
+    this.enregistrementEnCours = true;
 
-    const fichier = this.imageSelectionnee;
+    this.messageErreur = '';
+
+    const donneesImage = {
+
+      imageId: this.imageId,
+
+      title: this.formulaire.title.trim(),
+
+      subtitle: this.formulaire.subtitle.trim(),
+
+      buttonLabel: this.formulaire.buttonLabel.trim(),
+
+      buttonUrl: buttonUrl,
+
+      altText: this.formulaire.altText.trim(),
+
+      sortOrder: Number(this.formulaire.sortOrder) || 0,
+
+      isActive: this.formulaire.isActive
+
+    };
 
     console.log(
-      'IMAGE À TÉLÉVERSER :',
-      fichier
+      'DONNÉES ENVOYÉES POUR LE HERO :',
+      donneesImage
     );
 
-    // ==========================================
-    // ÉTAPE 1 : TÉLÉVERSER LE FICHIER
-    // ==========================================
+    const requete = this.imageEnModification
+      ? this.adminImageService.modifierImage(
+          this.imageEnModification.id,
+          donneesImage
+        )
+      : this.adminImageService.ajouterImage(donneesImage);
 
-    this.filesService.upload(
-      fichier,
-      'PRODUCT_IMAGE'
-    ).subscribe({
+    requete
+      .pipe(
+        finalize(() => {
 
-      next: (response: any) => {
-
-        console.log(
-          'RÉPONSE UPLOAD IMAGE :',
-          response
-        );
-
-        const fileId = this.extraireFileId(response);
-
-        if (!fileId) {
-
-          this.envoiEnCours = false;
-
-          this.messageErreur =
-            'Le serveur n’a retourné aucun identifiant de fichier.';
+          this.enregistrementEnCours = false;
 
           this.cdr.detectChanges();
 
+        })
+      )
+      .subscribe({
+
+        next: (response: any) => {
+
+          console.log(
+            'VISUEL HERO ENREGISTRÉ :',
+            response
+          );
+
+          const modification =
+            !!this.imageEnModification;
+
+          this.reinitialiserFormulaire();
+
+          this.chargerImages();
+
           Swal.fire({
-            icon: 'error',
-            title: 'Téléversement incomplet',
-            text: this.messageErreur,
+
+            icon: 'success',
+
+            title: modification
+              ? 'Visuel modifié !'
+              : 'Visuel ajouté !',
+
+            text: modification
+              ? 'Les modifications ont été enregistrées.'
+              : 'Le visuel a été ajouté à la page d’accueil.',
+
             confirmButtonColor: '#172b4d'
+
           });
 
-          return;
+        },
+
+        error: (error: any) => {
+
+          console.error(
+            'ERREUR ENREGISTREMENT HERO :',
+            error
+          );
+
+          console.error(
+            'DÉTAILS BACKEND :',
+            JSON.stringify(error?.error, null, 2)
+          );
+
+          const detailsValidation =
+            error?.error?.error?.details;
+
+          const detailButtonUrl =
+            Array.isArray(detailsValidation)
+              ? detailsValidation.find(
+                  (detail: any) =>
+                    detail?.path === 'buttonUrl'
+                )
+              : null;
+
+          this.messageErreur =
+            detailButtonUrl?.message ||
+            error?.error?.error?.message ||
+            error?.error?.message ||
+            'Impossible d’enregistrer le visuel.';
+
+          Swal.fire({
+
+            icon: 'error',
+
+            title: 'Enregistrement impossible',
+
+            text: this.messageErreur,
+
+            confirmButtonColor: '#172b4d'
+
+          });
+
         }
 
-        this.fileIdTeleverse = fileId;
+      });
 
-        console.log(
-          'FILE ID IMAGE ACCUEIL :',
-          fileId
-        );
+  }
 
-        // ==========================================
-        // ÉTAPE 2 : CRÉER L'IMAGE D'ACCUEIL
-        // IMPORTANT : LE BACKEND ATTEND imageId
-        // ==========================================
+  // ==========================================
+  // MODIFIER UN VISUEL
+  // ==========================================
 
-        const donneesImage = {
-          imageId: fileId,
-          isActive: true,
-          sortOrder: this.images.length
-        };
+  modifierImage(image: ImageAccueil): void {
 
-        console.log(
-          'DONNÉES ENVOYÉES POUR ENREGISTREMENT :',
-          JSON.stringify(donneesImage, null, 2)
-        );
+    if (!image?.id) {
 
-        this.adminImageService
-          .ajouterImage(donneesImage)
-          .pipe(
-            finalize(() => {
-              this.envoiEnCours = false;
-              this.cdr.detectChanges();
-            })
-          )
-          .subscribe({
+      Swal.fire({
+        icon: 'error',
+        title: 'Identifiant manquant',
+        text: 'Impossible de modifier ce visuel.',
+        confirmButtonColor: '#172b4d'
+      });
 
-            next: (reponseEnregistrement: any) => {
+      return;
+    }
 
-              console.log(
-                'IMAGE ACCUEIL ENREGISTRÉE :',
-                reponseEnregistrement
-              );
+    this.imageEnModification = image;
 
-              this.imageSelectionnee = null;
+    this.imageId =
+      image.imageId ||
+      image.fileId ||
+      image.file?.id ||
+      image.image?.id ||
+      null;
 
-              this.fileIdTeleverse = null;
+    this.fileIdTeleverse = this.imageId;
 
-              this.libererApercu();
+    this.formulaire = {
 
-              this.messageSucces =
-                'Image enregistrée avec succès.';
+      title: image.title || '',
 
-              // ==========================================
-              // ÉTAPE 3 : RECHARGER LA LISTE
-              // ==========================================
+      subtitle: image.subtitle || '',
 
-              this.chargerImages();
+      buttonLabel: image.buttonLabel || '',
 
-              Swal.fire({
-                icon: 'success',
-                title: 'Image enregistrée !',
-                text: 'Votre image a été ajoutée à la gestion des images d’accueil.',
-                confirmButtonText: 'OK',
-                confirmButtonColor: '#172b4d'
-              });
+      buttonUrl: image.buttonUrl || '',
 
-            },
+      altText: image.altText || '',
 
-            // ==========================================
-            // ERREUR ENREGISTREMENT : DÉTAIL DTO
-            // ==========================================
+      sortOrder: image.sortOrder ?? 0,
 
-            error: (error: any) => {
+      isActive: image.isActive
 
-              console.error(
-                'ERREUR ENREGISTREMENT IMAGE ACCUEIL :',
-                error
-              );
+    };
 
-              console.error(
-                'RÉPONSE BACKEND COMPLÈTE :',
-                JSON.stringify(error?.error, null, 2)
-              );
+    this.libererApercu();
 
-              console.error(
-                'DÉTAILS VALIDATION DTO :',
-                JSON.stringify(
-                  error?.error?.error?.details,
-                  null,
-                  2
-                )
-              );
+    this.urlApercu = this.obtenirUrlImage(image);
 
-              this.messageErreur =
-                error?.error?.error?.message ||
-                error?.error?.message ||
-                'Le fichier est téléversé, mais son enregistrement dans les images d’accueil a échoué.';
+    this.imageSelectionnee = null;
 
-              Swal.fire({
-                icon: 'error',
-                title: 'Enregistrement impossible',
-                text: this.messageErreur,
-                confirmButtonText: 'Fermer',
-                confirmButtonColor: '#172b4d'
-              });
+    this.messageErreur = '';
+    this.messageSucces = '';
 
-            }
-
-          });
-
-      },
-
-      // ==========================================
-      // ERREUR TÉLÉVERSEMENT
-      // ==========================================
-
-      error: (error: any) => {
-
-        console.error(
-          'ERREUR UPLOAD IMAGE :',
-          error
-        );
-
-        console.error(
-          'RÉPONSE BACKEND UPLOAD :',
-          JSON.stringify(error?.error, null, 2)
-        );
-
-        this.envoiEnCours = false;
-
-        this.messageErreur =
-          error?.error?.error?.message ||
-          error?.error?.message ||
-          error?.message ||
-          'Erreur lors du téléversement de l’image.';
-
-        this.cdr.detectChanges();
-
-        Swal.fire({
-          icon: 'error',
-          title: 'Échec du téléversement',
-          text: this.messageErreur,
-          confirmButtonColor: '#172b4d'
-        });
-
-      }
-
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
     });
+
+    this.cdr.detectChanges();
+
+  }
+
+  // ==========================================
+  // ANNULER LA MODIFICATION
+  // ==========================================
+
+  annulerModification(): void {
+
+    this.reinitialiserFormulaire();
+
+  }
+
+  // ==========================================
+  // RÉINITIALISER LE FORMULAIRE
+  // ==========================================
+
+  private reinitialiserFormulaire(): void {
+
+    this.libererApercu();
+
+    this.imageSelectionnee = null;
+
+    this.fileIdTeleverse = null;
+
+    this.imageId = null;
+
+    this.imageEnModification = null;
+
+    this.formulaire = this.formulaireVide();
+
+    this.messageErreur = '';
+
+    this.messageSucces = '';
+
+    this.progressionPreparation = 0;
+
+    this.envoiEnCours = false;
+
+    this.enregistrementEnCours = false;
+
+    this.cdr.detectChanges();
 
   }
 
@@ -554,13 +1045,17 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
     }
 
     const fileId =
-      image.fileId ||
       image.imageId ||
+      image.fileId ||
       image.file?.id ||
       image.image?.id;
 
     if (fileId) {
-      return this.adminImageService.getImageUrl(fileId);
+
+      return this.adminImageService.getImageUrl(
+        String(fileId)
+      );
+
     }
 
     return imageParDefaut;
@@ -580,19 +1075,29 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
     const nouveauStatut = !image.isActive;
 
     Swal.fire({
+
       icon: 'question',
+
       title: nouveauStatut
-        ? 'Activer cette image ?'
-        : 'Désactiver cette image ?',
+        ? 'Activer ce visuel ?'
+        : 'Désactiver ce visuel ?',
+
       text: nouveauStatut
-        ? 'Cette image pourra être affichée sur la page d’accueil.'
-        : 'Cette image ne sera plus affichée.',
+        ? 'Ce visuel pourra être affiché sur la page d’accueil.'
+        : 'Ce visuel ne sera plus affiché.',
+
       showCancelButton: true,
+
       confirmButtonText: 'Confirmer',
+
       cancelButtonText: 'Annuler',
+
       confirmButtonColor: '#172b4d',
+
       cancelButtonColor: '#6b7280',
+
       reverseButtons: true
+
     }).then(result => {
 
       if (!result.isConfirmed) {
@@ -614,7 +1119,7 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
             Swal.fire({
               icon: 'success',
               title: 'Statut modifié',
-              text: 'Le statut de cette image a été modifié.',
+              text: 'Le statut du visuel a été modifié.',
               confirmButtonColor: '#172b4d'
             });
 
@@ -627,18 +1132,15 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
               error
             );
 
-            console.error(
-              'DÉTAILS BACKEND :',
-              JSON.stringify(error?.error, null, 2)
-            );
-
             Swal.fire({
               icon: 'error',
               title: 'Modification impossible',
+
               text:
                 error?.error?.error?.message ||
                 error?.error?.message ||
                 'Impossible de modifier le statut.',
+
               confirmButtonColor: '#172b4d'
             });
 
@@ -651,7 +1153,7 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
   }
 
   // ==========================================
-  // SUPPRIMER UNE IMAGE
+  // SUPPRIMER UN VISUEL
   // ==========================================
 
   supprimerImage(image: ImageAccueil): void {
@@ -661,16 +1163,27 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
     }
 
     Swal.fire({
+
       icon: 'warning',
-      title: 'Supprimer cette image ?',
+
+      title: 'Supprimer ce visuel ?',
+
       text: 'Cette action est irréversible.',
+
       showCancelButton: true,
+
       confirmButtonText: 'Oui, supprimer',
+
       cancelButtonText: 'Annuler',
+
       confirmButtonColor: '#dc2626',
+
       cancelButtonColor: '#6b7280',
+
       reverseButtons: true,
+
       allowOutsideClick: false
+
     }).then(result => {
 
       if (!result.isConfirmed) {
@@ -691,8 +1204,8 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
 
             Swal.fire({
               icon: 'success',
-              title: 'Image supprimée',
-              text: 'L’image a été supprimée avec succès.',
+              title: 'Visuel supprimé',
+              text: 'Le visuel a été supprimé avec succès.',
               confirmButtonColor: '#172b4d'
             });
 
@@ -701,22 +1214,19 @@ export class AdminImagedacceuil implements OnInit, OnDestroy {
           error: (error: any) => {
 
             console.error(
-              'ERREUR SUPPRESSION IMAGE :',
+              'ERREUR SUPPRESSION HERO :',
               error
-            );
-
-            console.error(
-              'DÉTAILS BACKEND :',
-              JSON.stringify(error?.error, null, 2)
             );
 
             Swal.fire({
               icon: 'error',
               title: 'Suppression impossible',
+
               text:
                 error?.error?.error?.message ||
                 error?.error?.message ||
-                'Impossible de supprimer cette image.',
+                'Impossible de supprimer ce visuel.',
+
               confirmButtonColor: '#172b4d'
             });
 

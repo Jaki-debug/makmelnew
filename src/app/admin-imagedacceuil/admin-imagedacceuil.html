@@ -4,14 +4,15 @@
 
   <div class="page-header">
     <div>
-      <h1>Gestion de l'image d'accueil</h1>
+      <h1>Gestion des visuels d'accueil</h1>
       <p>
-        Gérez les images et les diapositives affichées sur la page
-        d'accueil de votre boutique.
+        Gérez les images, les titres, les descriptions et les boutons
+        affichés sur la page d'accueil de votre boutique.
       </p>
     </div>
 
     <button
+      type="button"
       class="btn-refresh"
       (click)="chargerImages()"
       [disabled]="chargement"
@@ -20,42 +21,95 @@
     </button>
   </div>
 
-  <!-- ========================= AJOUT IMAGE ========================= -->
+  <!-- ========================= MESSAGES ========================= -->
+
+  <div
+    class="alert alert-success"
+    *ngIf="messageSucces"
+  >
+    {{ messageSucces }}
+  </div>
+
+  <div
+    class="alert alert-error"
+    *ngIf="messageErreur"
+  >
+    {{ messageErreur }}
+  </div>
+
+  <!-- ========================= AJOUT / MODIFICATION ========================= -->
 
   <section class="upload-section">
 
-    <h2>Ajouter une image</h2>
-    <p>Sélectionnez une image depuis votre ordinateur.</p>
+    <h2>
+      {{
+        imageEnModification
+          ? 'Modifier le visuel'
+          : 'Ajouter un visuel'
+      }}
+    </h2>
 
-    <div class="upload-content">
+    <p>
+      Téléversez une image et renseignez les informations qui seront
+      affichées sur votre page d'accueil.
+    </p>
 
-      <label class="file-label">
+    <!-- ========================= IMAGE ========================= -->
 
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          (change)="selectionnerImage($event)"
-        />
+    <div class="form-group">
 
-        <span>Choisir une image</span>
+      <label>Image principale</label>
 
-      </label>
+      <div class="upload-content">
 
-      <span class="file-name" *ngIf="imageSelectionnee">
-        {{ imageSelectionnee?.name }}
-      </span>
+        <label class="file-label">
 
-      <button
-        class="btn-primary"
-        (click)="envoyerImage()"
-        [disabled]="!imageSelectionnee || envoiEnCours"
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            (change)="selectionnerImage($event)"
+          />
+
+          <span>Choisir une image</span>
+
+        </label>
+
+        <span
+          class="file-name"
+          *ngIf="imageSelectionnee"
+        >
+          {{ imageSelectionnee.name }}
+        </span>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="envoyerImage()"
+          [disabled]="!imageSelectionnee || envoiEnCours"
+        >
+          {{
+            envoiEnCours
+              ? 'Téléversement en cours...'
+              : 'Téléverser l’image'
+          }}
+        </button>
+
+      </div>
+
+      <small>
+        Formats acceptés : JPG, PNG, WEBP et GIF.
+        Taille maximale : 5 Mo.
+      </small>
+
+      <!-- ÉTAT DU TÉLÉVERSEMENT -->
+
+      <div
+        class="upload-success"
+        *ngIf="imageId"
       >
-        {{
-          envoiEnCours
-            ? 'Téléversement en cours...'
-            : 'Téléverser l’image'
-        }}
-      </button>
+        ✓ Image téléversée avec succès.
+        Vous pouvez maintenant enregistrer le visuel.
+      </div>
 
     </div>
 
@@ -63,19 +117,204 @@
 
     <div
       class="preview"
-      *ngIf="imageSelectionnee && urlApercu"
+      *ngIf="urlApercu"
     >
 
-      <p>Aperçu du fichier sélectionné :</p>
+      <p>Aperçu de l'image :</p>
 
       <img
         [src]="urlApercu"
-        alt="Aperçu de l'image sélectionnée"
+        alt="Aperçu du visuel"
       />
 
-      <span>{{ imageSelectionnee?.name }}</span>
+    </div>
+
+    <!-- ========================= FORMULAIRE ========================= -->
+
+    <div class="form-grid">
+
+      <!-- TITRE -->
+
+      <div class="form-group">
+
+        <label for="title">
+          Titre principal
+        </label>
+
+        <input
+          id="title"
+          type="text"
+          [(ngModel)]="formulaire.title"
+          placeholder="Ex : Bienvenue chez Makmel"
+        />
+
+      </div>
+
+      <!-- SOUS-TITRE -->
+
+      <div class="form-group">
+
+        <label for="subtitle">
+          Sous-titre
+        </label>
+
+        <input
+          id="subtitle"
+          type="text"
+          [(ngModel)]="formulaire.subtitle"
+          placeholder="Ex : Découvrez nos nouvelles collections"
+        />
+
+      </div>
+
+      <!-- TEXTE DU BOUTON -->
+
+      <div class="form-group">
+
+        <label for="buttonLabel">
+          Texte du bouton
+        </label>
+
+        <input
+          id="buttonLabel"
+          type="text"
+          [(ngModel)]="formulaire.buttonLabel"
+          placeholder="Ex : Découvrir"
+        />
+
+      </div>
+
+      <!-- LIEN DU BOUTON -->
+
+      <div class="form-group">
+
+        <label for="buttonUrl">
+          Lien du bouton
+        </label>
+
+        <input
+          id="buttonUrl"
+          type="text"
+          [(ngModel)]="formulaire.buttonUrl"
+          placeholder="Ex : /produits"
+        />
+
+        <small>
+          Le lien doit commencer par / pour une page interne
+          ou par https:// pour un site externe.
+        </small>
+
+        <small>
+          Exemple interne : /produits
+        </small>
+
+        <small>
+          Exemple externe : https://makmel.com/produits
+        </small>
+
+      </div>
+
+      <!-- TEXTE ALTERNATIF -->
+
+      <div class="form-group">
+
+        <label for="altText">
+          Texte alternatif de l'image
+        </label>
+
+        <input
+          id="altText"
+          type="text"
+          [(ngModel)]="formulaire.altText"
+          placeholder="Description de l'image"
+        />
+
+      </div>
+
+      <!-- ORDRE -->
+
+      <div class="form-group">
+
+        <label for="sortOrder">
+          Ordre d'affichage
+        </label>
+
+        <input
+          id="sortOrder"
+          type="number"
+          min="0"
+          [(ngModel)]="formulaire.sortOrder"
+          placeholder="0"
+        />
+
+      </div>
+
+      <!-- STATUT -->
+
+      <div class="form-group">
+
+        <label for="isActive">
+          Statut du visuel
+        </label>
+
+        <select
+          id="isActive"
+          [(ngModel)]="formulaire.isActive"
+        >
+
+          <option [ngValue]="true">
+            Actif
+          </option>
+
+          <option [ngValue]="false">
+            Inactif
+          </option>
+
+        </select>
+
+      </div>
 
     </div>
+
+    <!-- ========================= ACTIONS FORMULAIRE ========================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        *ngIf="imageEnModification"
+        (click)="annulerModification()"
+      >
+        Annuler
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="enregistrerImage()"
+        [disabled]="enregistrementEnCours || envoiEnCours"
+      >
+        {{
+          enregistrementEnCours
+            ? 'Enregistrement...'
+            : imageEnModification
+              ? 'Enregistrer les modifications'
+              : 'Ajouter le visuel'
+        }}
+      </button>
+
+    </div>
+
+    <!-- INFORMATION IMAGE -->
+
+    <small
+      class="form-help"
+      *ngIf="!imageId"
+    >
+      Pour enregistrer, choisissez une image puis cliquez sur
+      « Téléverser l’image ».
+    </small>
 
   </section>
 
@@ -86,11 +325,13 @@
     <div class="section-header">
 
       <div>
-        <h2>Images enregistrées</h2>
+        <h2>
+          Visuels enregistrés
+        </h2>
 
         <p>
           {{ images.length }}
-          image(s) enregistrée(s)
+          visuel(s) enregistré(s)
         </p>
       </div>
 
@@ -98,26 +339,35 @@
 
     <!-- CHARGEMENT -->
 
-    <div class="loading" *ngIf="chargement">
-      Chargement des images...
+    <div
+      class="loading"
+      *ngIf="chargement"
+    >
+      Chargement des visuels...
     </div>
 
-    <!-- AUCUNE IMAGE -->
+    <!-- AUCUN VISUEL -->
 
     <div
       class="empty-state"
       *ngIf="!chargement && images.length === 0"
     >
 
-      <div class="empty-icon">🖼️</div>
+      <div class="empty-icon">
+        🖼️
+      </div>
 
-      <h3>Aucune image enregistrée</h3>
+      <h3>
+        Aucun visuel enregistré
+      </h3>
 
-      <p>Commencez par téléverser une image.</p>
+      <p>
+        Commencez par ajouter un visuel pour votre page d'accueil.
+      </p>
 
     </div>
 
-    <!-- GRILLE DES IMAGES -->
+    <!-- GRILLE DES VISUELS -->
 
     <div
       class="images-grid"
@@ -135,7 +385,7 @@
 
           <img
             [src]="obtenirUrlImage(image)"
-            [alt]="image.title || 'Image d’accueil'"
+            [alt]="image.altText || image.title || 'Image d’accueil'"
           />
 
         </div>
@@ -145,8 +395,27 @@
         <div class="image-info">
 
           <h3>
-            {{ image.title || 'Image d’accueil' }}
+            {{ image.title || 'Sans titre' }}
           </h3>
+
+          <p class="image-subtitle">
+            {{ image.subtitle || 'Aucun sous-titre' }}
+          </p>
+
+          <p *ngIf="image.buttonLabel">
+            <strong>Bouton :</strong>
+            {{ image.buttonLabel }}
+          </p>
+
+          <p *ngIf="image.buttonUrl">
+            <strong>Lien :</strong>
+            {{ image.buttonUrl }}
+          </p>
+
+          <p>
+            <strong>Ordre :</strong>
+            {{ image.sortOrder }}
+          </p>
 
           <!-- STATUT -->
 
@@ -155,7 +424,11 @@
             [class.active]="image.isActive"
             [class.inactive]="!image.isActive"
           >
-            {{ image.isActive ? 'Active' : 'Inactive' }}
+            {{
+              image.isActive
+                ? 'Active'
+                : 'Inactive'
+            }}
           </span>
 
           <!-- ACTIONS -->
@@ -163,6 +436,15 @@
           <div class="image-actions">
 
             <button
+              type="button"
+              class="btn-edit"
+              (click)="modifierImage(image)"
+            >
+              Modifier
+            </button>
+
+            <button
+              type="button"
               class="btn-status"
               (click)="changerStatut(image)"
             >
@@ -174,6 +456,7 @@
             </button>
 
             <button
+              type="button"
               class="btn-delete"
               (click)="supprimerImage(image)"
             >
